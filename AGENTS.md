@@ -63,7 +63,7 @@ distinguishes, so a session does not have to open the index for one of these.
 | An accepted skill departure or gap | [docs/governance/skill-departures.md](./docs/governance/skill-departures.md) |
 | Working branches and review gates | [Deliver a change](./docs/contributing/change-delivery.md) |
 | A branch flagged by GitHub | [Branch audit](./docs/operations/branch-audit.md) |
-| CI reviewer setup or a missing response | [Review automation](./docs/operations/review-automation.md) |
+| CI reviewer setup, its head reader and workflow check, or a missing response | [Review automation](./docs/operations/review-automation.md) |
 | Permission to publish or monitor a change | [docs/governance/delivery-authorization.md](./docs/governance/delivery-authorization.md) |
 
 ## Response Approach
