@@ -207,7 +207,8 @@ The [Claude Code reviewer procedure](../../CLAUDE.md#reviewer-instances) follows
     subagents", "Neither" and "Route declined" answers.
   - `professional-behavior` › Asking the Human › Returning a Question You Cannot
     Ask: Host Mechanics, the `AskUserQuestion` bullet.
-  - `loop-engineering` › Post-Push Review and Readiness › Waiting Bound:
+  - `loop-engineering` › Post-Push Review and Readiness › Waiting Bound, and
+    › Phase Progression › Injected Instructions and Gates:
     - Host Mechanics: the bullet on the completion notification.
     - Waiting on a Pull Request: the subscribe bullet, the unsubscribe bullet and
       the list of scheduling tools.
@@ -216,17 +217,17 @@ The [Claude Code reviewer procedure](../../CLAUDE.md#reviewer-instances) follows
     subject of [the reviewer-instances entry](#deviation--reviewer-instances-that-cannot-be-closed-or-checked).
 - **Why:** two reasons, one for each kind of passage.
   - Most passages pair a Claude Code instrument with the rule they carry: a
-    tool, a tool parameter, a host notification or the wording or an answer of
+    tool, a host notification or the wording or an answer of
     the host's question. A skill cannot name that instrument, and the template
     places Claude Code guidance in `CLAUDE.md`.
   - Three passages name no Claude Code instrument: the closing sentence and the
     Guidelines bullet of Project gates within Claude Code, and the carry-forward
     bullet of Subagents Before the Plan Gate. They connect the host's
     explicit-request condition to the skill rules, which the skills state only
-    generically, so they stay where the host mechanics live. At the adopting
-    run's stop condition the maintainer chose to register the first two rather
-    than reduce them to pointers, and the carry-forward bullet is registered on
-    the same terms.
+    generically, so they stay where the host mechanics live. When this entry
+    was adopted, the maintainer chose to register the first two rather than
+    reduce them to pointers, and the carry-forward bullet is registered on the
+    same terms (see the adopting pull request's audit table).
 - **Scope:** exactly the passages listed above. Any other `CLAUDE.md` passage
   that restates a skill-owned rule is judged under the installed contract.
   Reviewer Instances departs from the installed cleanup rule only as

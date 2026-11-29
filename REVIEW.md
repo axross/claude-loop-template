@@ -35,10 +35,9 @@ defines, and none of the internal triage vocabulary.
 ## Mandatory Checks
 
 Run every mandatory check on every review and raise a finding for each miss —
-they are not skippable. Grade each miss by its real impact: a miss that violates a
-hard project rule, as the posted-review policy defines it, or breaks a hard
-requirement is **Important**, a gap that does not is a **Nit**. Cite the
-owning skill in the finding. [Code Review](.claude/skills/code-review/SKILL.md)
+they are not skippable. Label each miss under the
+[two-label severity](.claude/skills/code-review/references/posted-review-policy.md#two-label-severity)
+above, and cite the owning skill in the finding. [Code Review](.claude/skills/code-review/SKILL.md)
 owns the finding format.
 
 - **Skill conformance** — verify the change conforms to **every** skill whose
