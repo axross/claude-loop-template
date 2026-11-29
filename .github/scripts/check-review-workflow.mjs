@@ -2,7 +2,9 @@
 // docs/operations/review-automation.md records: the exact tools the reviewer may
 // run, the denied git command, one copy path shared by the copy step, the allowlist
 // entry and the prompt, the copy step's place between the checkout and the action and
-// its lack of a condition, and the prompt's two prohibitions.
+// its lack of a condition, and the prompt's two prohibitions. it also checks that
+// claude_args sets the default permission mode exactly once, that the action gets
+// exactly one credential input, and that claude_args holds no # outside quotes.
 //
 //   node .github/scripts/check-review-workflow.mjs [workflow file]
 //
@@ -65,11 +67,16 @@ function argument(claudeArgs, flag) {
   return match ? match[1] : null;
 }
 
-// the value each use of `flag` outside quotes takes: `flag value` or `flag=value`; null when it has none
-function flagValues(claudeArgs, flag) {
-  const unquoted = claudeArgs.replace(/"[^"]*"/g, '""');
-  const pattern = new RegExp(`(?:^|\\s)${flag}(?:=(\\S*)|\\s+(\\S+))?(?=\\s|$)`, "g");
-  return [...unquoted.matchAll(pattern)].map((match) => match[1] ?? match[2] ?? null);
+// the value each use of `flag` in the text with its quoted spans stripped: `flag value` or
+// `flag=value`; null when it has none. the flag is a constant with no regex metacharacter.
+function flagValues(unquoted, flag) {
+  const pattern = new RegExp(
+    `(?:^|\\s)${flag}(?:=(\\S*)|\\s+(\\S+))?(?=\\s|$)`,
+    "g",
+  );
+  return [...unquoted.matchAll(pattern)].map(
+    (match) => match[1] ?? match[2] ?? null,
+  );
 }
 
 function sameSet(actual, expected) {
@@ -159,14 +166,27 @@ function checkWorkflow(workflow) {
       );
   }
 
-  const modes = flagValues(claudeArgs, PERMISSION_MODE_FLAG);
+  // the action splits claude_args like a shell, so an unquoted # starts a comment that
+  // drops every argument after it
+  if (/(?:^|\s)#/.test(unquoted))
+    problems.push(
+      "claude_args holds a # outside quotes, which the action reads as a comment",
+    );
+
+  const modes = flagValues(unquoted, PERMISSION_MODE_FLAG);
   if (modes.length !== 1)
-    problems.push(`${PERMISSION_MODE_FLAG} must appear exactly once in claude_args, found ${modes.length}`);
+    problems.push(
+      `${PERMISSION_MODE_FLAG} must appear exactly once in claude_args, found ${modes.length}`,
+    );
   else if (modes[0] !== EXPECTED_PERMISSION_MODE)
-    problems.push(`${PERMISSION_MODE_FLAG} must be ${EXPECTED_PERMISSION_MODE}, found ${JSON.stringify(modes[0])}`);
+    problems.push(
+      `${PERMISSION_MODE_FLAG} must be ${EXPECTED_PERMISSION_MODE}, found ${JSON.stringify(modes[0])}`,
+    );
   const credentials = CREDENTIAL_INPUTS.filter((name) => name in action.with);
   if (credentials.length !== 1)
-    problems.push(`the Claude Review step must set exactly one of ${CREDENTIAL_INPUTS.join(", ")}, found ${credentials.length}`);
+    problems.push(
+      `the Claude Review step must set exactly one of ${CREDENTIAL_INPUTS.join(", ")}, found ${credentials.length}`,
+    );
 
   const allowed = (argument(claudeArgs, "--allowedTools") ?? "").split(",");
   const denied = (argument(claudeArgs, "--disallowedTools") ?? "").split(",");

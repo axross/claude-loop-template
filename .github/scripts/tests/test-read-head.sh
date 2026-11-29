@@ -6,6 +6,11 @@
 # extractor part, which also always runs, checks that the helper that reads the copy
 # step out of the workflow fails clearly when it cannot find what it is asked for.
 #
+# the guard cases include the permission-mode rule (exactly one use, set to default), the
+# credential rule (exactly one credential input) and the no-# rule (no # outside quotes
+# in claude_args). each case edits an anchor text of the workflow, and an edit replaces
+# only the first occurrence, so the derived anchors are checked to occur exactly once.
+#
 # the copy part runs the workflow's own copy step, read from the workflow, as root with
 # the destination moved under a fresh root-owned directory directly under / and a stand-in
 # gh first on the search path, then runs the installed copy against that stand-in. it needs
@@ -92,8 +97,64 @@ alter() {
   reject "$name" "${workflow_text/"$old"/"$new"}" "$want"
 }
 
+# the texts the guard cases edit. an adopter may change the credential input and the turn
+# limit, so those are read from the workflow under test. a missing one does not abort
+# here: the guard run above reports a missing credential input, and a workflow without a
+# turn limit is a valid adaptation whose turn-limit cases are skipped.
 copy_path="/usr/local/libexec/claude-review/read-head"
-max_turns="$(grep -oE -- '--max-turns [0-9]+' <<<"$workflow_text" | head -n 1)"
+max_turns="$(grep -oE -- '--max-turns [0-9]+' <<<"$workflow_text" | head -n 1 || true)"
+# the credential input the workflow sets, and the other one an adopter may swap it for
+credential_line="$(grep -oE '(claude_code_oauth_token|anthropic_api_key): .*' <<<"$workflow_text" | head -n 1 || true)"
+credential_name="${credential_line%%:*}"
+if [[ $credential_name == claude_code_oauth_token ]]; then
+  other_line='anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}'
+else
+  other_line='claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}'
+fi
+
+# occurrences <text> <anchor>: how many times the anchor occurs in the text
+occurrences() {
+  local rest="$1" count=0
+  while [[ $rest == *"$2"* ]]; do
+    count=$((count + 1))
+    rest="${rest#*"$2"}"
+  done
+  printf '%s' "$count"
+}
+# anchor_problem <anchor>: prints why the anchor cannot be edited reliably, if it cannot
+anchor_problem() {
+  local count
+  count="$(occurrences "$workflow_text" "$1")"
+  if [[ $count -ne 1 ]]; then
+    printf "the anchor '%s' occurs %s times in the workflow, not once" "$1" "$count"
+  fi
+}
+# every anchor the cases below derive must occur exactly once; the cases stop here when
+# one does not, because their results could not be trusted
+anchors=('--permission-mode default' 'claude_args: >-')
+[[ -z $max_turns ]] || anchors+=("$max_turns")
+[[ -z $credential_line ]] || anchors+=("$credential_line")
+anchor_failures=0
+for anchor in "${anchors[@]}"; do
+  problem="$(anchor_problem "$anchor")"
+  if [[ -n $problem ]]; then
+    flunk "$problem"
+    anchor_failures=$((anchor_failures + 1))
+  fi
+done
+if [[ $anchor_failures -ne 0 ]]; then
+  echo "error: the guard cases edit text that is not unique in the" \
+    "workflow, so they cannot be trusted; stopping" >&2
+  exit 1
+fi
+if [[ -z $max_turns ]]; then
+  echo "note: the workflow sets no --max-turns, so the turn-limit case is skipped"
+fi
+if [[ -z $credential_line ]]; then
+  echo "note: the workflow sets no credential input, which the guard run" \
+    "above reports, so the credential cases are skipped"
+fi
+
 alter "an added allowlist entry fails the guard" \
   "Bash(gh pr view:*)," "Bash(gh pr view:*),Bash(gh api:*)," "extra: [Bash(gh api:*)]"
 alter "a bare Bash allowlist entry fails the guard" \
@@ -132,53 +193,64 @@ alter "an added action input fails the guard" \
   "claude_args: >-" "github_token: other
           claude_args: >-" "the input github_token"
 alter "a repeated allowed-tools flag fails the guard" \
-  "$max_turns" "--allowedTools \"Bash(ls:*)\" $max_turns" "--allowedTools must appear exactly once"
+  "--permission-mode default" "--allowedTools \"Bash(ls:*)\" --permission-mode default" "--allowedTools must appear exactly once"
 alter "a repeated disallowed-tools flag fails the guard" \
-  "$max_turns" "--disallowedTools \"Task\" $max_turns" "--disallowedTools must appear exactly once"
+  "--permission-mode default" "--disallowedTools \"Task\" --permission-mode default" "--disallowedTools must appear exactly once"
 alter "a hyphenated allowed-tools flag fails the guard" \
-  "$max_turns" "--allowed-tools \"Bash(ls:*)\" $max_turns" "spells a tool-permission flag --allowed-tools"
+  "--permission-mode default" "--allowed-tools \"Bash(ls:*)\" --permission-mode default" "spells a tool-permission flag --allowed-tools"
 alter "a hyphenated disallowed-tools flag fails the guard" \
-  "$max_turns" "--disallowed-tools \"Task\" $max_turns" "spells a tool-permission flag --disallowed-tools"
+  "--permission-mode default" "--disallowed-tools \"Task\" --permission-mode default" "spells a tool-permission flag --disallowed-tools"
 alter "an equals-form allowed-tools flag fails the guard" \
   "--permission-mode default" "--allowedTools=Bash(ls:*) --permission-mode default" "--allowedTools must appear exactly once"
 
 alter "a dropped permission mode fails the guard" \
-  "--permission-mode default" "" "--permission-mode must appear exactly once in claude_args, found 0"
+  "--permission-mode default" "" \
+  "--permission-mode must appear exactly once in claude_args, found 0"
 alter "an auto permission mode fails the guard" \
-  "--permission-mode default" "--permission-mode auto" "--permission-mode must be default, found \"auto\""
+  "--permission-mode default" "--permission-mode auto" \
+  "--permission-mode must be default, found \"auto\""
 alter "a later permission mode fails the guard" \
-  "$max_turns" "$max_turns --permission-mode auto" "--permission-mode must appear exactly once in claude_args, found 2"
+  "--permission-mode default" \
+  "--permission-mode default --permission-mode auto" \
+  "--permission-mode must appear exactly once in claude_args, found 2"
 alter "an equals-form permission mode fails the guard" \
-  "--permission-mode default" "--permission-mode=auto" "--permission-mode must be default, found \"auto\""
+  "--permission-mode default" "--permission-mode=auto" \
+  "--permission-mode must be default, found \"auto\""
 alter "a repeated equals-form permission mode fails the guard" \
-  "$max_turns" "$max_turns --permission-mode=auto" "--permission-mode must appear exactly once in claude_args, found 2"
-# the credential input the workflow sets, and the other one an adopter may swap it for
-credential_line="$(grep -oE '(claude_code_oauth_token|anthropic_api_key): .*' <<<"$workflow_text" | head -n 1)"
-credential_name="${credential_line%%:*}"
-if [[ $credential_name == claude_code_oauth_token ]]; then
-  other_line='anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}'
-else
-  other_line='claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}'
+  "--permission-mode default" \
+  "--permission-mode default --permission-mode=auto" \
+  "--permission-mode must appear exactly once in claude_args, found 2"
+if [[ -n $credential_line ]]; then
+  alter "both credential inputs fail the guard" \
+    "claude_args: >-" "${other_line}
+          claude_args: >-" \
+    "must set exactly one of claude_code_oauth_token, anthropic_api_key, found 2"
+  alter "no credential input fails the guard" \
+    "${credential_line}" "" "must set exactly one of"
 fi
-alter "both credential inputs fail the guard" \
-  "claude_args: >-" "${other_line}
-          claude_args: >-" "must set exactly one of claude_code_oauth_token, anthropic_api_key, found 2"
-alter "no credential input fails the guard" \
-  "${credential_line}" "" "must set exactly one of"
+alter "a # line inside claude_args fails the guard" \
+  "--permission-mode default" "# note
+            --permission-mode default" \
+  "claude_args holds a # outside quotes, which the action reads as a comment"
 # accept <name> <old text> <new text>: the guard must pass on a copy with the old text replaced.
 accept() {
-  local name="$1" old="$2" new="$3" output status=0
-  if [[ $workflow_text != *"$old"* ]]; then
-    flunk "${name}: the workflow does not contain '${old}'"
+  local name="$1" old="$2" new="$3" output status=0 problem
+  problem="$(anchor_problem "$old")"
+  if [[ -n $problem ]]; then
+    flunk "${name}: ${problem}"
     return
   fi
   printf '%s\n' "${workflow_text/"$old"/"$new"}" >"${work}/altered.yaml"
   output="$(node "$guard" "${work}/altered.yaml" 2>&1)" || status=$?
   if [[ $status -eq 0 ]]; then pass "$name"; else flunk "${name}: the guard failed: ${output}"; fi
 }
-accept "the other credential input passes the guard" \
-  "${credential_line}" "${other_line}"
-accept "another turn limit passes the guard" "$max_turns" "--max-turns 5"
+if [[ -n $credential_line ]]; then
+  accept "the other credential input passes the guard" \
+    "${credential_line}" "${other_line}"
+fi
+if [[ -n $max_turns ]]; then
+  accept "another turn limit passes the guard" "$max_turns" "--max-turns 5"
+fi
 
 alter "a copy step with a condition fails the guard" \
   "      - name: Install Head Reader

@@ -5,8 +5,8 @@ name: Review Workflow Check
 # tests need Linux tools and a root-owned directory, which a GitHub-hosted
 # Ubuntu runner provides; their root-only cases fail here rather than skip. see
 # docs/operations/review-automation.md. because the triggers are path-filtered,
-# this check cannot be a required status check. INIT.md keeps this workflow
-# with the CI reviewer it guards.
+# this check cannot be a required status check. keep this workflow with the CI
+# reviewer it guards.
 
 on:
   pull_request:
