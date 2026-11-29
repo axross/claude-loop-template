@@ -26,15 +26,17 @@ The template adopted shared skills in [PR #65](https://github.com/axross/claude-
 Run this command to refresh the set in [skills-lock.json](../../../skills-lock.json):
 
 ```bash
-npx skills add axross/skills --agent claude-code --yes --copy \
+npx --yes skills@1.9.1 add axross/skills --agent claude-code --yes --copy \
   $(node -p "Object.keys(require('./skills-lock.json').skills).map(s => '--skill ' + s).join(' ')")
 ```
 
 For a targeted refresh or a new adoption, pass one `--skill <name>` flag per
 selected skill. A comma-separated value matches no skills. The wildcard
 `--skill '*'` selects the entire upstream catalogue, including capabilities
-this template has never adopted. If npx reports `could not determine executable
-to run`, retry the command with `npx --yes skills@latest add`.
+this template has never adopted. Run, and record, the CLI version the lockfile
+was written with, currently 1.9.1, and do not substitute `latest`. If npx
+reports `could not determine executable to run`, retry with the explicit
+specifier, `npx --yes skills@1.9.1 add`.
 
 After the refresh finishes:
 
@@ -53,10 +55,11 @@ to verify and route a suspected defect.
 To restore the recorded revisions, run:
 
 ```bash
-npx skills install --agent claude-code
+npx --yes skills@1.9.1 install --agent claude-code
 ```
 
-The source-free `install` alias was verified with skills CLI 1.9.0. If the
+The source-free `install` alias was verified with skills CLI 1.9.0, and the
+lockfile is written and refreshed with 1.9.1. If the
 restore creates a staging `.agents/` directory, remove the generated staging
 files before committing. This template tracks only the Claude Code skill root.
 Running the [refresh command](#install-and-refresh) installs the latest upstream
@@ -71,8 +74,8 @@ the new name explicitly, then remove the stale name with the CLI so its
 lockfile entry is removed as well:
 
 ```text
-npx skills add axross/skills --agent claude-code --yes --copy --skill <surviving-skill> --skill <new-name>
-npx skills remove <old-name>
+npx --yes skills@1.9.1 add axross/skills --agent claude-code --yes --copy --skill <surviving-skill> --skill <new-name>
+npx --yes skills@1.9.1 remove <old-name>
 ```
 
 Use one flag for each survivor. Carry the rename through every workflow,
