@@ -42,7 +42,8 @@ code_changed() {
     return 0
   fi
   local upstream
-  upstream="$(git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)"
+  # --verify --quiet keep a stale upstream from printing the literal `@{upstream}`.
+  upstream="$(git rev-parse --verify --quiet --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)"
   if [ -n "$upstream" ] && git diff --name-only "$upstream...HEAD" 2>/dev/null | grep -qE "$CODE_GLOB"; then
     return 0
   fi
@@ -71,7 +72,8 @@ change_in_flight() {
   branch="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || true)"
   base="$(default_branch)" || return 1
   [ -n "$branch" ] && [ "$branch" != "${base#origin/}" ] || return 1
-  upstream="$(git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)"
+  # same flags as in code_changed: a deleted upstream must resolve to nothing.
+  upstream="$(git rev-parse --verify --quiet --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)"
   [ -n "$upstream" ] || return 1
   # commits exist beyond the default branch, and every one of them is pushed.
   [ -n "$(git rev-list "$base"..HEAD -n 1 2>/dev/null)" ] || return 1
