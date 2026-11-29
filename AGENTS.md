@@ -75,8 +75,7 @@ work:
 - MUST load [Software Development](./.claude/skills/software-development/SKILL.md) when a task touches the project.
 - MUST load [Code Maintainability](./.claude/skills/code-maintainability/SKILL.md) before a comment or a doc-comment is written or kept.
 - For code or document changes, MUST load [Loop Engineering](./.claude/skills/loop-engineering/SKILL.md) before planning or making changes and follow its change gates. Read-only work stays outside the change loop.
-- MUST load each matching skill's body, not act from its discovery description alone.
-- MUST read [README.md](./README.md) before running project commands. Software Development owns the procedure when a command is undocumented.
+- MUST read [README.md](./README.md) and any setup guide it links before running project commands. Software Development owns the procedure when a command is undocumented.
 - MUST read [docs/index.md](./docs/index.md) when a task depends on project terminology, behavior, conventions, or past decisions, then follow only the relevant routes.
 
 This agreement is the maintainer's standing request that agents delegate investigation, implementation, and the plan, pre-push, and post-push reviews to the subagents in `.claude/agents/` as the [Delegation Matrix](./.claude/skills/loop-engineering/references/subagent-delegation.md#delegation-matrix) sets out, wherever the host permits; the matrix grants no authorization, and a host that requires the request explicitly obtains it as that host's entry file states.

@@ -77,9 +77,10 @@ Check the condition that applies to your checkout:
   non-cached cloud builds; this was not reproduced here, so only that consumer
   has verified it, and only for such builds. Whether the copy survives in a
   session started from a cached snapshot is unverified and tracked in
-  [axross/juicio#2015](https://github.com/axross/juicio/issues/2015). Try two
-  consecutive sessions. In each, check for the file and verify a configured
-  effect, such as the
+  [axross/juicio#2015](https://github.com/axross/juicio/issues/2015).
+  <!-- INIT: replace this locator with your own tracking issue, or drop it. -->
+  Try two consecutive sessions. In each, check for the file and verify a
+  configured effect, such as the
   [startup hook](./session-startup.md#bootstrap-a-cloud-session).
 - **Worktrees.** A new `claude --worktree` session lacks the ignored copy
   unless `.worktreeinclude` lists `.claude/settings.json`. A subagent working

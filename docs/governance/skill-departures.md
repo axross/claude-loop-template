@@ -9,7 +9,7 @@ description: Approved local deviations, gaps in the installed skills, and the co
 Reviewers use this register to decide whether a departure from an installed
 rule has an accepted local resolution. A deviation records a deliberate
 collision with an installed rule. A gap records an uncovered concern the
-project has encountered. A departure without a matching entry is a review
+project has encountered. A departure that no Active entry lists is a review
 finding.
 
 [Agent Skill Management](../../.claude/skills/agent-skill-management/SKILL.md)
@@ -184,14 +184,16 @@ The [Claude Code reviewer procedure](../../CLAUDE.md#reviewer-instances) follows
   names three stops at which the run unsubscribes. The bullet adds a fourth, a
   run that ends without being able to reach ready, such as the unmet pre-push
   draft path, so it carries more than the rule it restates.
-- **What this project does instead:** `CLAUDE.md` states, beside the Claude Code
-  instrument that carries each, the rules below. Each group names its owning
-  section, and each passage is named by its `CLAUDE.md` section.
+- **What this project does instead:** `CLAUDE.md` states the rules below, most
+  of them beside the Claude Code instrument that carries them. Each group names
+  its owning section, and each passage is named by its `CLAUDE.md` section.
   - `loop-engineering` › Run State and Reporting › Scoped Operation Grants, and
     › Phase Progression › Injected Instructions and Gates:
     - Project gates within Claude Code: the closing sentence of the opening
       paragraph, and the Guidelines bullet that obtains the user's explicit
       request.
+    - Subagents Before the Plan Gate: the bullet that carries the answer
+      forward.
     - Confirming Delivery at the Plan Gate: the paragraph on the "pull request
       with subagents" answer.
   - `loop-engineering` › Plan Review: Subagents Before the Plan Gate, the
@@ -201,8 +203,8 @@ The [Claude Code reviewer procedure](../../CLAUDE.md#reviewer-instances) follows
     the "Plan declined" answer.
   - `loop-engineering` › Pre-Push Review › Checkpoint Qualification, and ›
     Post-Push Review and Readiness › Ready Gate: Confirming Delivery at the Plan
-    Gate, the "Pull request without subagents", "Neither" and "Route declined"
-    answers.
+    Gate, the delivery question's wording and the "Pull request without
+    subagents", "Neither" and "Route declined" answers.
   - `professional-behavior` › Asking the Human › Returning a Question You Cannot
     Ask: Host Mechanics, the `AskUserQuestion` bullet.
   - `loop-engineering` › Post-Push Review and Readiness › Waiting Bound:
@@ -214,15 +216,16 @@ The [Claude Code reviewer procedure](../../CLAUDE.md#reviewer-instances) follows
     subject of [the reviewer-instances entry](#deviation--reviewer-instances-that-cannot-be-closed-or-checked).
 - **Why:** two reasons, one for each kind of passage.
   - Most passages pair a Claude Code instrument with the rule they carry: a
-    tool, a tool parameter, a host notification or an answer the host's question
-    offers. A skill cannot name that instrument, and the template places Claude
-    Code guidance in `CLAUDE.md`.
-  - The two sentences of Project gates within Claude Code name no instrument.
-    They introduce the sections that follow by stating what those sections are
-    for, and connect the host's explicit-request condition to the skill rules.
-    The skills describe that condition only generically, so it is stated where
-    the host mechanics live. The maintainer decided to register them rather than
-    reduce them to pointers.
+    tool, a tool parameter, a host notification or the wording or an answer of
+    the host's question. A skill cannot name that instrument, and the template
+    places Claude Code guidance in `CLAUDE.md`.
+  - Three passages name no Claude Code instrument: the closing sentence and the
+    Guidelines bullet of Project gates within Claude Code, and the carry-forward
+    bullet of Subagents Before the Plan Gate. They connect the host's
+    explicit-request condition to the skill rules, which the skills state only
+    generically, so they stay where the host mechanics live. The maintainer
+    decided at the stop condition to register them rather than reduce them to
+    pointers.
 - **Scope:** exactly the passages listed above. Any other `CLAUDE.md` passage
   that restates a skill-owned rule is judged under the installed contract.
   Reviewer Instances departs from the installed cleanup rule only as

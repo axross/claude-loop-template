@@ -33,10 +33,9 @@ npx --yes skills@1.9.1 add axross/skills --agent claude-code --yes --copy \
 For a targeted refresh or a new adoption, pass one `--skill <name>` flag per
 selected skill. A comma-separated value matches no skills. The wildcard
 `--skill '*'` selects the entire upstream catalogue, including capabilities
-this template has never adopted. Run, and record, the CLI version the lockfile
-was written with, currently 1.9.1, and do not substitute `latest`. If npx
-reports `could not determine executable to run`, retry with the explicit
-specifier, `npx --yes skills@1.9.1 add`.
+this template has never adopted. These commands pin the CLI version the lockfile
+was written with, currently 1.9.1; bump it in every command together, never to
+`latest`.
 
 After the refresh finishes:
 
@@ -58,8 +57,8 @@ To restore the recorded revisions, run:
 npx --yes skills@1.9.1 install --agent claude-code
 ```
 
-The source-free `install` alias was verified with skills CLI 1.9.0, and the
-lockfile is written and refreshed with 1.9.1. If the
+The source-free `install` alias was verified with skills CLI 1.9.1, the version
+that writes and refreshes the lockfile. If the
 restore creates a staging `.agents/` directory, remove the generated staging
 files before committing. This template tracks only the Claude Code skill root.
 Running the [refresh command](#install-and-refresh) installs the latest upstream

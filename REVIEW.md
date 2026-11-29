@@ -35,16 +35,17 @@ defines, and none of the internal triage vocabulary.
 ## Mandatory Checks
 
 Run every mandatory check on every review and raise a finding for each miss —
-they are not skippable. Grade each miss by its real impact: a miss that breaks a
-hard requirement is **Important**, a gap that does not is a **Nit**. Cite the
+they are not skippable. Grade each miss by its real impact: a miss that violates a
+hard project rule, as the posted-review policy defines it, or breaks a hard
+requirement is **Important**, a gap that does not is a **Nit**. Cite the
 owning skill in the finding. [Code Review](.claude/skills/code-review/SKILL.md)
 owns the finding format.
 
 - **Skill conformance** — verify the change conforms to **every** skill whose
   discovery condition (`description`) matches the changed files, and flag any
   deviation from a skill's stated rule, citing the skill and the rule. A
-  departure the register in
-  [Skill departures](docs/governance/skill-departures.md) records, with an
+  departure that an Active entry in the register in
+  [Skill departures](docs/governance/skill-departures.md) lists, with an
   adoption locator and within its scope, is not a finding.
 
 The acceptance-criteria check runs as
