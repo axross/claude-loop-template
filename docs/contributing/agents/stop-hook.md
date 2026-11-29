@@ -34,8 +34,9 @@ lint errors that need an author's judgment belong in the blocking check.
 A session can also receive a reminder when the working branch has commits
 ahead of the default branch and every commit has reached its upstream. It
 can appear on a clean tree, including when the lint and unit checks had
-nothing to run. The reminder MUST remain non-blocking because the local
-hook cannot determine whether GitHub already has an open pull request.
+nothing to run. An upstream that no longer resolves, such as a deleted remote
+branch, gives no reminder. The reminder MUST remain non-blocking because the
+local hook cannot determine whether GitHub already has an open pull request.
 
 Check whether the change has an open pull request with its required review.
 For the next authorized action, consult the

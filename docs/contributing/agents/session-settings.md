@@ -73,9 +73,14 @@ example, compare it with the installed copy before testing a new session.
 Check the condition that applies to your checkout:
 
 - **Cached cloud environment.** A cached snapshot can [skip the setup script](https://code.claude.com/docs/en/cloud-environments#environment-caching).
-  Whether its untracked copy survives a fresh clone and whether the host
-  reads the setup-created copy are unverified. Try two consecutive sessions.
-  In each, check for the file and verify a configured effect, such as the
+  One consumer observed the setup-script copy loop working in fresh,
+  non-cached cloud builds; this was not reproduced here, so only that consumer
+  has verified it, and only for such builds. Whether the copy survives in a
+  session started from a cached snapshot is unverified and tracked in
+  [axross/juicio#2015](https://github.com/axross/juicio/issues/2015).
+  <!-- INIT: replace this locator with your own tracking issue, or drop it. -->
+  Try two consecutive sessions. In each, check for the file and verify a
+  configured effect, such as the
   [startup hook](./session-startup.md#bootstrap-a-cloud-session).
 - **Worktrees.** A new `claude --worktree` session lacks the ignored copy
   unless `.worktreeinclude` lists `.claude/settings.json`. A subagent working
