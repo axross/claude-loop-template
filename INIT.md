@@ -9,12 +9,10 @@ Code** project. It ships:
   skills route on their own `description`, and a second list would only be a
   ledger to keep in sync.
 - `CLAUDE.md` — the Claude Code entry. It loads `AGENTS.md` and holds the Claude
-  Code rules for the project's gates: the plan-gate confirmation, reviewer
-  instances, and waiting on a pull request. The settings, hooks, and subagent
-  roles are documented under
-  [`docs/contributing/agents/`](./docs/contributing/agents/index.md); the
-  [settings page](./docs/contributing/agents/session-settings.md) covers how to
-  activate the settings.
+  Code rules for the project's gates: the pre-gate subagent request, the
+  plan-gate confirmation, reviewer instances, and waiting on a pull request.
+  Settings, hooks and subagent roles are documented under
+  [`docs/contributing/agents/`](./docs/contributing/agents/index.md).
 - `.claude/skills/**` — **the core set of skills installed from
   [axross/skills](https://github.com/axross/skills)**, recorded in
   `skills-lock.json` with the upstream commit the last refresh installed; the
