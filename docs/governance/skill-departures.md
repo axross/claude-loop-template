@@ -233,7 +233,7 @@ The [Claude Code reviewer procedure](../../CLAUDE.md#reviewer-instances) follows
   Reviewer Instances departs from the installed cleanup rule only as
   [the reviewer-instances entry](#deviation--reviewer-instances-that-cannot-be-closed-or-checked)
   records.
-- **Adopted by:** the maintainer's merge of #TBD-PR.
+- **Adopted by:** the maintainer merged [PR #90](https://github.com/axross/claude-loop-template/pull/90).
 - **Reassess when:** the installed entry-file contract or a cited owning section
   changes, or `CLAUDE.md` changes a registered passage.
 - **Status:** Active.
