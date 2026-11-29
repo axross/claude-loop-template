@@ -223,9 +223,10 @@ The [Claude Code reviewer procedure](../../CLAUDE.md#reviewer-instances) follows
     Guidelines bullet of Project gates within Claude Code, and the carry-forward
     bullet of Subagents Before the Plan Gate. They connect the host's
     explicit-request condition to the skill rules, which the skills state only
-    generically, so they stay where the host mechanics live. The maintainer
-    decided at the stop condition to register them rather than reduce them to
-    pointers.
+    generically, so they stay where the host mechanics live. At the adopting
+    run's stop condition the maintainer chose to register the first two rather
+    than reduce them to pointers, and the carry-forward bullet is registered on
+    the same terms.
 - **Scope:** exactly the passages listed above. Any other `CLAUDE.md` passage
   that restates a skill-owned rule is judged under the installed contract.
   Reviewer Instances departs from the installed cleanup rule only as
