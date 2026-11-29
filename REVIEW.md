@@ -32,13 +32,6 @@ A posted review uses the two labels, **Important** and **Nit**, that
 [posted-review policy](.claude/skills/code-review/references/posted-review-policy.md#two-label-severity)
 defines, and none of the internal triage vocabulary.
 
-This repository adds one floor to that definition.
-
-**Guidelines:**
-
-- MUST label as Important every violated MUST rule of a matching skill, in
-  addition to what the posted-review policy makes Important.
-
 ## Mandatory Checks
 
 Run every mandatory check on every review and raise a finding for each miss —
@@ -50,7 +43,7 @@ owns the finding format.
 - **Skill conformance** — verify the change conforms to **every** skill whose
   discovery condition (`description`) matches the changed files, and flag any
   deviation from a skill's stated rule, citing the skill and the rule. A
-  violated skill **MUST** rule is Important. A departure the register in
+  departure the register in
   [Skill departures](docs/governance/skill-departures.md) records, with an
   adoption locator and within its scope, is not a finding.
 

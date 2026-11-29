@@ -33,9 +33,11 @@
   <!-- INIT: keep the marker and the retired-marker note, or replace both with the project's own marker and its retired predecessors. -->
   [GitHub Operation](./.claude/skills/github-operation/references/identity-and-targets.md#attribute-comments-without-inventing-a-bot)
   owns how an agent comment is marked and recognized.
-- Never push to the default branch. Work on a `claude/`-prefixed branch and
-  leave merging to the maintainer, `@<maintainer>`.
-  <!-- INIT: replace `@<maintainer>` with the connected operator's real handle. -->
+- The default branch is `main`, which agents never push to
+  ([Delivery Defaults](./.claude/skills/loop-engineering/references/phase-progression.md#delivery-defaults)).
+  Work on a `claude/`-prefixed branch and leave merging to the maintainer,
+  `@<maintainer>`.
+  <!-- INIT: replace `main` with the project's default branch, and `@<maintainer>` with the connected operator's real handle. -->
 - Repository artifacts — code, code comments, commit messages, issues, pull requests, reviews, and documentation — are written in English; the conversation with the human follows the language of the human's latest message.
   <!-- INIT: change the language here if the project writes its repository artifacts in another one. -->
 
@@ -71,13 +73,13 @@ work:
 
 - MUST load [Professional Behavior](./.claude/skills/professional-behavior/SKILL.md) first in every session, including read-only questions and investigations.
 - MUST load [Software Development](./.claude/skills/software-development/SKILL.md) when a task touches the project.
-- MUST load [Code Maintainability](./.claude/skills/code-maintainability/SKILL.md) before a comment or a doc-comment is written or kept, rather than relying on the skill's own trigger words to fire for a session that is only writing a comment.
+- MUST load [Code Maintainability](./.claude/skills/code-maintainability/SKILL.md) before a comment or a doc-comment is written or kept.
 - For code or document changes, MUST load [Loop Engineering](./.claude/skills/loop-engineering/SKILL.md) before planning or making changes and follow its change gates. Read-only work stays outside the change loop.
 - MUST load each matching skill's body, not act from its discovery description alone.
 - MUST read [README.md](./README.md) before running project commands. Software Development owns the procedure when a command is undocumented.
 - MUST read [docs/index.md](./docs/index.md) when a task depends on project terminology, behavior, conventions, or past decisions, then follow only the relevant routes.
 
-This agreement is the maintainer's standing request that agents delegate investigation, implementation, and the plan, pre-push, and post-push reviews to the subagents in `.claude/agents/` wherever the host permits; a host that requires the request explicitly obtains it as that host's entry file states.
+This agreement is the maintainer's standing request that agents delegate investigation, implementation, and the plan, pre-push, and post-push reviews to the subagents in `.claude/agents/` as the [Delegation Matrix](./.claude/skills/loop-engineering/references/subagent-delegation.md#delegation-matrix) sets out, wherever the host permits; the matrix grants no authorization, and a host that requires the request explicitly obtains it as that host's entry file states.
 
 ## Host and delivery routing
 
@@ -116,6 +118,5 @@ review, not a lighter path.
 [Agent Skill Management](./.claude/skills/agent-skill-management/SKILL.md) owns
 the rule against hand-editing an installed skill and the routing of a rule that
 is wrong, outdated, or missing; [skill departures](./docs/governance/skill-departures.md)
-holds this repository's register of departures. At completion, MUST report
-whether skill maintenance was performed, skipped, or blocked; this three-way
-report is this project's own convention.
+holds this repository's register of departures. Agent Skill Management also
+owns the skill-maintenance completion report.
