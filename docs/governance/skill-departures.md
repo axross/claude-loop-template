@@ -31,6 +31,8 @@ confirmation, the explicit request asked again, watching conditioned on the
 human's confirmation, reviewer instances that cannot be closed or checked, and
 Claude Code host mechanics restated in CLAUDE.md, for as long as `CLAUDE.md`
 keeps the behavior each records: each travels with the canonical `CLAUDE.md`.
+Keep the CI reviewer's App-token entry for as long as the project keeps the CI
+reviewer workflow, which INIT never deletes, and replace its adoption locator.
 Replace each entry's adoption locator with the pull request in which your
 maintainer adopted it. Keep the `application-security` gap while the project
 has authentication and the gap is still open at the installed commit. Keep the
@@ -60,6 +62,7 @@ status changed, and leaves this index.
 - [Deviation — watching conditioned on the human's confirmation](#deviation--watching-conditioned-on-the-humans-confirmation)
 - [Deviation — reviewer instances that cannot be closed or checked](#deviation--reviewer-instances-that-cannot-be-closed-or-checked)
 - [Deviation — Claude Code host mechanics restated in CLAUDE.md](#deviation--claude-code-host-mechanics-restated-in-claudemd)
+- [Deviation — the CI reviewer runs with the Claude App token](#deviation--the-ci-reviewer-runs-with-the-claude-app-token)
 - [Gap — `application-security` is silent on authentication lockout and session-cookie ownership](#gap--application-security-is-silent-on-authentication-lockout-and-session-cookie-ownership)
 
 ### Deviation — combined plan-gate confirmation
@@ -236,6 +239,37 @@ The [Claude Code reviewer procedure](../../CLAUDE.md#reviewer-instances) follows
 - **Adopted by:** the maintainer merged [PR #90](https://github.com/axross/claude-loop-template/pull/90).
 - **Reassess when:** the installed entry-file contract or a cited owning section
   changes, or `CLAUDE.md` changes a registered passage.
+- **Status:** Active.
+
+### Deviation — the CI reviewer runs with the Claude App token
+
+- **Installed rule:** `code-review` › Posted and CI Reviews › Running a Reviewer
+  Safely in CI, checked at b59906a. It asks for least-privilege credentials:
+  read code, write review comments, never write contents.
+- **Counterexample:** the reviewer's `gh` calls run under the Claude App token
+  that claude-code-action mints and exports as `GITHUB_TOKEN` and `GH_TOKEN`.
+  The App's installation grant includes contents write (claude-code-action
+  `docs/security.md`, read at the `v1` revision 4411a9e). The job's own scopes
+  do not bound those calls.
+- **What this project does instead:**
+  - the job holds only `contents: read` and `id-token: write`, and the checkout
+    persists no credentials;
+  - the reviewer runs under a strict tool list, with no general shell and no
+    Git;
+  - it reads head files only through the fixed, root-owned head reader.
+- **Why:** the workflow token changes the posting identity, and its effect on
+  inline comments and on the `id-token` exchange is unverified
+  ([axross/skills#773](https://github.com/axross/skills/issues/773) tracks the
+  question). The maintainer chose to keep the App token and record the
+  remaining exposure.
+- **Scope:** the token of `.github/workflows/claude-review.yaml`.
+- **Adopted by:** the maintainer merged this pull request.
+- **Reassess when:**
+  - axross/skills#773 concludes; adopting `github_token` brings back
+    `pull-requests: write` and `issues: write` for the job;
+  - the action changes its token exchange;
+  - the App's grant changes;
+  - the workflow's token inputs change.
 - **Status:** Active.
 
 ### Gap — `application-security` is silent on authentication lockout and session-cookie ownership
