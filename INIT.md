@@ -444,13 +444,13 @@ Consult the library's own catalog rather than a list copied here, which would
 go stale the moment upstream adds a skill:
 
 ```bash
-npx skills add axross/skills --list
+npx --yes skills@1.9.1 add axross/skills --list
 ```
 
 Install each one the project actually needs, naming them explicitly:
 
 ```bash
-npx skills add axross/skills --agent claude-code --yes --copy \
+npx --yes skills@1.9.1 add axross/skills --agent claude-code --yes --copy \
   --skill <name> --skill <name>
 ```
 
