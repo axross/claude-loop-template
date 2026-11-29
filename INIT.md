@@ -262,8 +262,9 @@ and conventions). Ask each area that applies:
 
     **Not on this list — fixed, do not ask:** GitHub operations
     (`github-operation`), the change loop (`loop-engineering`), and the
-    post-push review channel (`REVIEW.md` and the `.github/workflows/`) are
-    **fixed infrastructure** (see the "Fixed vs. configured" note at the top).
+    post-push review channel (`REVIEW.md`, the `.github/workflows/` and the
+    `.github/scripts/`) are **fixed infrastructure** (see the "Fixed vs.
+    configured" note at the top).
     INIT configures and adapts them but never offers them up for deletion;
     record them as kept, and resolve their markers as "keep + adapt" in Step 4.
 

@@ -6,12 +6,13 @@ description: Set up the GitHub reviewer, keep its head reader and review-workflo
 
 # Operate the CI reviewer
 
-Use this procedure when enabling the template's automated reviewer or when
-an authorized request has produced no review. The [review workflow](../../.github/workflows/claude-review.yaml)
+Use this procedure when enabling the template's automated reviewer, when
+changing the review workflow, or when an authorized request has produced no
+review. The [review workflow](../../.github/workflows/claude-review.yaml)
 runs a separate Claude Code session on GitHub under a bot identity. It
-reads the trusted review instructions from the base checkout, reads the
-proposed change only through a fixed head reader, and treats it as review
-material. [REVIEW.md](../../REVIEW.md#adopted-review-arrangements)
+reads the trusted review instructions from the base checkout, reads head
+files only through a fixed head reader, and treats the proposed change as
+review material. [REVIEW.md](../../REVIEW.md#adopted-review-arrangements)
 defines how the reviewer posts its findings and summary.
 
 ## Configure the reviewer
@@ -35,32 +36,28 @@ After adapting the workflow, [run the review-workflow check](#check-the-review-w
 
 ## Read head files through the fixed reader
 
-The reviewer runs under a strict tool list and reads the pull request head
-only through a fixed command:
+The reviewer runs under a strict tool list and reads head files only through
+a fixed command. When you change the workflow, keep these in place:
 
-- **Tool list.** The workflow passes `--allowedTools`, `--disallowedTools` and
-  `--permission-mode default`. The allowed tools are the inline-comment tool,
-  `Read`, `Grep`, `Glob`, three `gh pr` subcommands (`view`, `diff` and
-  `comment`) and the head reader. There is no general `Bash`, and `git`, `Task`
-  and `Agent` are denied. The action runs in auto mode unless told otherwise,
-  and in that mode a tool call outside the allow list can still run after a
-  safety review. The default permission mode denies it instead, so the list is
-  strict. Do not add `--permission-mode auto` or a second mode flag.
+- **Tool list.** `--allowedTools` names the inline-comment tool, `Read`, `Grep`,
+  `Glob`, three `gh pr` subcommands (`view`, `diff`, `comment`) and the head
+  reader. `--disallowedTools` denies `git`, `Task` and `Agent`. There is no
+  general `Bash`.
+- **Permission mode.** `--permission-mode default` makes the list strict. The
+  action's default is auto mode, where a call outside the list can still run
+  after a safety review. Do not add a second mode flag.
+- **No `#` in `claude_args`.** The action splits the block like a shell, so an
+  unquoted `#` starts a comment and drops every argument after it.
 - **Head reader.** The Install Head Reader step copies
-  `.github/scripts/read-head.sh` to `/usr/local/libexec/claude-review/read-head`.
-  It fills in the repository and the absolute paths of the tools the script
-  runs, installs the copy root-owned with mode 555 in a directory only root can
-  change, and fails the job unless the copy, every directory above it and
-  every tool it runs are owned by root and writable by neither their group nor
-  others. The reader takes a 40-character commit SHA, a path and an optional
-  line range, makes at most two read requests to the contents API, and writes
-  no files. The prompt tells the reviewer to take the SHA from
-  `gh pr view --json headRefOid`.
-- **Job permissions.** The workflow grants nothing by default. The job holds
-  `contents: read` for the checkout and `id-token: write` for the App-token
-  exchange, and the checkout keeps no Git credentials.
-- **Token.** The reviewer's `gh` calls run under the Claude App token, which
-  the job's scopes do not bound. The [deviation register](../governance/skill-departures.md#deviation--the-ci-reviewer-runs-with-the-claude-app-token)
+  `.github/scripts/read-head.sh` to `/usr/local/libexec/claude-review/read-head`,
+  root-owned with mode 555, and fails the job unless the copy, its directories
+  and the tools it runs are root-owned and not writable by others. The reader
+  takes the head SHA from `gh pr view --json headRefOid`, a path and an optional
+  line range, and writes no files.
+- **Job permissions.** The job holds `contents: read` and `id-token: write`,
+  and the checkout keeps no Git credentials.
+- **Token.** The reviewer's `gh` calls run under the Claude App token, which the
+  job's scopes do not bound. The [deviation register](../governance/skill-departures.md#deviation--the-ci-reviewer-runs-with-the-claude-app-token)
   records that exposure and when to reassess it.
 
 ## Check the review workflow
@@ -72,25 +69,21 @@ Run the check after any edit to `.github/workflows/claude-review.yaml` or
 bash .github/scripts/tests/test-read-head.sh
 ```
 
-The test runs `node .github/scripts/check-review-workflow.mjs`, which reads the
-workflow and fails on a change to the boundary above: the tool lists, the
-permission mode, the credential and action inputs, the copy path, the step's
-place and the prompt's two prohibitions. The test then checks that the guard
-rejects altered copies of the workflow, runs the workflow's own copy step and
-exercises the installed reader against a stand-in `gh`.
+The test runs `node .github/scripts/check-review-workflow.mjs`, which fails on a
+change to the boundary above. It then checks that the guard rejects altered
+copies of the workflow, runs the workflow's own copy step and exercises the
+installed reader against a stand-in `gh`.
 
-- The check accepts the adaptations the template documents: either
-  `claude_code_oauth_token` or `anthropic_api_key`, and any `--max-turns`.
+- It accepts the documented adaptations: either `claude_code_oauth_token` or
+  `anthropic_api_key`, and any `--max-turns`.
 - It needs Linux, `jq`, `setpriv`, `namei`, GNU `stat`, `readlink -f` and
   `base64 --wrap`.
 - Its root-only cases need root or passwordless `sudo`. Locally they skip with a
-  note when neither is available; on GitHub Actions they fail instead, so a
-  skipped boundary never reads as a pass.
+  note when neither is available; on GitHub Actions they fail instead.
 - The [review-workflow check workflow](../../.github/workflows/review-workflow-check.yaml)
   runs the same command on a pull request or a push to the default branch that
-  touches either workflow or `.github/scripts/`. Because its triggers are
-  path-filtered, a pull request that skips it leaves the check pending, so do
-  not make it a required status check.
+  touches either workflow or `.github/scripts/`. Its triggers are path-filtered,
+  so do not make it a required status check.
 - The check guards against a mistake. A pull request can also edit the check, so
   it does not replace human review of a change to this boundary.
 
@@ -116,9 +109,10 @@ run in GitHub Actions and the reviewer's posted result:
   it does not name, so a plugin update that needs another command posts nothing.
   Add that one command to the allow list only after review, and run the check,
   which fails until the guard's expected list changes with it.
-- If a step fails with a 403 "Resource not accessible by integration", an
-  action release has started writing with the job token. Restore the missing
-  scope on the job, or reassess the
+- If a step fails with a 403 "Resource not accessible by integration", the
+  likely cause is an action release that has started writing with the job
+  token. Check the step's log, then restore the missing scope on the job, or
+  reassess the
   [App-token deviation](../governance/skill-departures.md#deviation--the-ci-reviewer-runs-with-the-claude-app-token).
 - Look for the reviewer's summary on the pull request, with inline comments
   where it found issues on the diff. A successful job or a silent reviewer
