@@ -1,0 +1,45 @@
+name: Review Workflow Check
+
+# guards the CI reviewer's head-reading boundary: it runs the check that reads
+# claude-review.yaml, and the tests that exercise it and the head reader. the
+# tests need Linux tools and a root-owned directory, which a GitHub-hosted
+# Ubuntu runner provides; their root-only cases fail here rather than skip. see
+# docs/operations/review-automation.md. because the triggers are path-filtered,
+# this check cannot be a required status check. INIT.md keeps this workflow
+# with the CI reviewer it guards.
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/claude-review.yaml
+      - .github/workflows/review-workflow-check.yaml
+      - .github/scripts/**
+  push:
+    branches: [main] # the project's default branch
+    paths:
+      - .github/workflows/claude-review.yaml
+      - .github/workflows/review-workflow-check.yaml
+      - .github/scripts/**
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  review-workflow:
+    name: Review Workflow Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the Review Workflow
+        run: bash .github/scripts/tests/test-read-head.sh
