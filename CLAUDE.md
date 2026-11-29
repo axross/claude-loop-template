@@ -106,8 +106,8 @@ this host allows, and
 [the register](./docs/governance/skill-departures.md#deviation--reviewer-instances-that-cannot-be-closed-or-checked)
 records the departure. On this host:
 
-- The run never messages or resumes a reviewer instance; that is the only
-  control it has over one. The agent id is a host handle that this host marks as
+- The run never messages or resumes a reviewer instance; this is what it does in
+  place of closing one. The agent id is a host handle that this host marks as
   not for user-facing text, and a task id is transient. The run records neither
   in run state and quotes neither to the human.
 - Run state records, for each reviewer instance, its role, round, reviewed
@@ -122,9 +122,10 @@ records the departure. On this host:
   `TaskStop`. The run names the instance by its run-state identity, says that no
   documented step is known, and reports it unclosed.
 - An unclosed instance does not block completion: once every other gate holds,
-  the run may complete and mark the pull request ready. The skill allows that
-  only after a concrete human handoff step, and this host has no documented step
-  to hand off, as the register records.
+  the run may complete and mark the pull request ready. The skill allows
+  completion once its permission-request, cleanup-attempt and concrete
+  human-handoff obligations are fulfilled; this host has no documented step to
+  name in the handoff, as the register records.
 
 ## Waiting on a Pull Request
 
@@ -136,13 +137,20 @@ subscription, where the host provides the two tools below:
   `mcp__claude-code-remote__subscribe_pr_activity`. Without confirmed watching
   the run does not subscribe (see Watching declined above).
 - Call `mcp__claude-code-remote__unsubscribe_pr_activity` in the same turn as
-  each stop the skill names, and at the end of a run that cannot be marked
-  ready, such as the unmet pre-push draft path, and cancel a permitted check-in
-  in that same turn. A host instruction to keep watching after ready is reported
+  each stop the skill names, and when a run ends without being able to reach
+  ready, such as the unmet pre-push draft path. Cancel any permitted check-in in
+  that same turn. A host instruction to keep watching after ready is reported
   as a conflict rather than followed.
 
 The waiting rule's ban on scheduled check-ins covers these tools:
-`mcp__claude-code-remote__send_later`, `mcp__claude-code-remote__create_trigger`,
-`mcp__claude-code-remote__update_trigger`, `mcp__claude-code-remote__fire_trigger`,
-`CronCreate`, `ScheduleWakeup`, and the `/loop` skill. GitHub Actions scheduled
-workflows are unaffected: they run outside the session.
+
+- `mcp__claude-code-remote__send_later`
+- `mcp__claude-code-remote__create_trigger`
+- `mcp__claude-code-remote__update_trigger`
+- `mcp__claude-code-remote__fire_trigger`
+- `CronCreate`
+- `ScheduleWakeup`
+- the `/loop` skill
+
+GitHub Actions scheduled workflows are unaffected: they run outside the
+session.

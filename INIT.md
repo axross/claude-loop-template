@@ -710,8 +710,8 @@ The Claude Code binding is the only one to set up — there is no per-agent choi
 to make. A project that later wants to drive the same `AGENTS.md`, skills, and
 `docs/` from another agent adds that binding itself, outside INIT, by pointing
 the agent at `AGENTS.md`; the portable substance already supports it, which is
-why `AGENTS.md` holds the host-neutral agreement and `CLAUDE.md` holds what is
-specific to Claude Code.
+why `AGENTS.md` holds the host-neutral agreement and `CLAUDE.md` holds the
+Claude Code rules for the project's gates.
 
 ---
 
