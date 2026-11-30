@@ -204,6 +204,20 @@ jobs:
           require_root_chain "$READ_HEAD_COPY"
           echo "$READ_HEAD_COPY is root-owned, mode 555, in a directory that only root can change."
 
+      # the reviewer's effort is set here, in a settings file the CLI reads through
+      # --settings. the file lives outside the repository tree because the base
+      # tree has no repository settings file to carry it. it must hold only
+      # effortLevel: a settings file can also carry permissions and hooks, which
+      # would widen what the reviewer may run. written unconditionally so --settings
+      # never points at a missing path.
+      - name: Write Review Settings
+        run: |
+          cat > "${RUNNER_TEMP}/claude-review-settings.json" <<'JSON'
+          {
+            "effortLevel": "high"
+          }
+          JSON
+
       - name: Claude Review
         uses: anthropics/claude-code-action@v1
         with:
@@ -237,6 +251,7 @@ jobs:
             --disallowedTools "WebFetch,WebSearch,Task,Agent,Bash(git:*)"
             --permission-mode default
             --max-turns 200
+            --settings "${{ runner.temp }}/claude-review-settings.json"
           # LOAD-BEARING SAFETY PROPERTY 3 of 3 — background-task denial
           # (--disallowedTools above). Denying Task and Agent forces a
           # synchronous review that completes and posts within the one turn:

@@ -7,16 +7,24 @@
 # step out of the workflow fails clearly when it cannot find what it is asked for.
 #
 # the guard cases include the permission-mode rule (exactly one use, set to default), the
+# settings rule (exactly one --settings, set to the runner-temp review settings path: inline JSON,
+# a second flag, another path, an unquoted path and a missing flag each have a case), the
 # credential rule (exactly one credential input), the allowedTools rule (nothing but the
 # next flag follows the list) and the quote rules: no #, single quote, backslash, $ or
 # backtick outside double quotes in claude_args, and no quoted span glued to the text
 # beside it. each rejected character and the glue rule has a case of its own that no other
-# rule also fails, and prompts that hold escaped quotes must pass. each case edits an
-# anchor text of the workflow, and an edit replaces only the first occurrence, so an
-# anchor that the workflow does not hold exactly once fails the cases that edit it, saying
-# how many times it occurs, and the other cases still run. the anchors an adopter may
-# change are read from live lines of the workflow under test, so a comment that names them
-# is not an anchor.
+# rule also fails, and prompts that hold escaped quotes must pass. the scope cases cover the
+# workflow-level empty permissions, the single job, the job's two scopes and the checkout's
+# persist-credentials setting and the absence of any other input on it (a ref, a
+# repository, a token and an upper-case input name each have a case), a second checkout
+# whose action name is spelled in other case, and a workflow without a job, job
+# permissions or a checkout step, an empty or non-mapping file, a null step and job
+# permissions in a flow mapping must each yield an error line from the guard, not a stack
+# trace. each case edits an anchor text of the workflow, and an edit replaces only the
+# first occurrence, so an anchor that the workflow does not hold exactly once fails the
+# cases that edit it, saying how many times it occurs, and the other cases still run. the
+# anchors an adopter may change are read from live lines of the workflow under test, so a
+# comment that names them is not an anchor.
 #
 # the copy part runs the workflow's own copy step, read from the workflow, as root with
 # the destination moved under a fresh root-owned directory directly under / and a stand-in
@@ -87,6 +95,8 @@ reject() {
   output="$(node "$guard" "${work}/altered.yaml" 2>&1)" || status=$?
   if [[ $status -eq 0 ]]; then
     flunk "${name}: the guard passed"
+  elif [[ $output == *$'\n    at '* ]]; then
+    flunk "${name}: the guard threw instead of reporting: ${output}"
   elif [[ $output != *"$want"* ]]; then
     flunk "${name}: the guard did not say '${want}': ${output}"
   else
@@ -116,6 +126,9 @@ max_turns_indent="${max_turns_line%%--*}"
 # the permission mode line, read the same way: a comment that names the flag is not it
 permission_mode_line="$(grep -oE -- '^[[:space:]]+--permission-mode default' <<<"$workflow_text" | head -n 1 || true)"
 permission_mode_indent="${permission_mode_line%%--*}"
+# the settings line, read the same way: a comment that names the flag is not it
+settings_line="$(grep -oE -- '^[[:space:]]+--settings "[^"]*"' <<<"$workflow_text" | head -n 1 || true)"
+settings_indent="${settings_line%%--*}"
 # the credential input the workflow sets, and the other one an adopter may swap it for
 # the prompt's start and its end, read from the structure rather than its sentences, so an
 # adopter's rewording of the prompt prose does not move them: the prompt starts at the
@@ -168,6 +181,10 @@ fi
 if [[ -z $permission_mode_line ]]; then
   echo "note: the workflow has no --permission-mode default on a line of its own, which" \
     "the guard run above reports if it is missing, so the permission-mode cases are skipped"
+fi
+if [[ -z $settings_line ]]; then
+  echo "note: the workflow has no --settings on a line of its own, which" \
+    "the guard run above reports if it is missing, so the settings cases are skipped"
 fi
 if [[ -z $credential_line ]]; then
   echo "note: the workflow sets no live credential input, which the guard run" \
@@ -309,6 +326,28 @@ anchored alter "a bare Bash value after the allowedTools list fails the guard" \
 anchored alter "a quoted Bash value after the allowedTools list fails the guard" \
   "Bash(${copy_path}:*)\"" "Bash(${copy_path}:*)\" \"Bash\"" \
   "gives --allowedTools a value after its quoted list"
+# the settings flag: exactly one, with the runner-temp review settings path. the content
+# of the file it names is not checked, so only the flag and its path are edited here
+if [[ -n $settings_line ]]; then
+  st="$settings_line"
+  st_indent="$settings_indent"
+  st_want='--settings must be "${{ runner.temp }}/claude-review-settings.json", found'
+  anchored alter "inline JSON in --settings fails the guard" \
+    "$st" "${st_indent}--settings \"{\\\"permissions\\\":{\\\"allow\\\":[\\\"Bash\\\"]}}\"" \
+    "$st_want"
+  anchored alter "a second --settings fails the guard" \
+    "$st" "$st ${st#"$st_indent"}" \
+    "--settings must appear exactly once in claude_args, found 2"
+  anchored alter "a different --settings path fails the guard" \
+    "$st" "${st_indent}--settings \"\${{ runner.temp }}/other-settings.json\"" \
+    "$st_want"
+  anchored alter "an unquoted --settings path fails the guard" \
+    "$st" "${st_indent}--settings /tmp/claude-review-settings.json" \
+    "$st_want"
+  anchored alter "a dropped --settings fails the guard" \
+    "$st" "" \
+    "--settings must appear exactly once in claude_args, found 0"
+fi
 # accept <name> <old text> <new text>: the guard must pass on a copy with the old text replaced.
 accept() {
   local name="$1" old="$2" new="$3" output status=0 problem
@@ -365,6 +404,125 @@ if [[ $workflow_text == *"$copy_marker"* && $workflow_text == *"$action_marker"*
 ${copy_block}" "the copy step must come before the Claude Review step"
 else
   flunk "a copy step after the action step fails the guard: the workflow lacks the step markers"
+fi
+
+# the token scopes and the checkout. each anchor is a live line of the workflow: a whole
+# line, or the start of one with its newline and indentation, so a comment that mentions the
+# setting is not the anchor, and anchored fails the case when the anchor does not occur once.
+job_permissions_key=$'\n    permissions:\n'
+job_contents_line="      contents: read # actions/checkout reads the default branch"
+job_id_token_line="      id-token: write # claude-code-action exchanges this OIDC token for the Claude App token"
+anchored alter "workflow-level write scopes fail the guard" \
+  $'\npermissions: {}\n' $'\npermissions:\n  contents: write\n' \
+  "the workflow must set permissions: {} at workflow level, found {\"contents\":\"write\"}"
+anchored alter "a workflow without a permissions block fails the guard" \
+  $'\npermissions: {}\n' $'\n' \
+  "the workflow must set permissions: {} at workflow level, found none"
+anchored alter "a read-all workflow permission fails the guard" \
+  $'\npermissions: {}\n' $'\npermissions: read-all\n' \
+  "the workflow must set permissions: {} at workflow level, found \"read-all\""
+anchored alter "an added job scope fails the guard" \
+  "$job_permissions_key" "${job_permissions_key}      issues: write
+" "the job review must hold exactly contents: read and id-token: write"
+anchored alter "a raised job scope fails the guard" \
+  "$job_contents_line" "      contents: write # actions/checkout reads the default branch" \
+  "the job review must hold exactly contents: read and id-token: write, found {\"contents\":\"write\""
+anchored alter "a dropped job scope fails the guard" \
+  "${job_id_token_line}
+" "" "the job review must hold exactly contents: read and id-token: write, found {\"contents\":\"read\"}"
+anchored alter "a job without a permissions block fails the guard" \
+  "${job_permissions_key}${job_contents_line}
+${job_id_token_line}
+" $'\n' "the job review must hold exactly contents: read and id-token: write, found none"
+reject "a second job fails the guard" "${workflow_text}
+  other:
+    runs-on: ubuntu-latest" "the workflow must have exactly one job, found 2: review, other"
+anchored alter "a workflow without jobs fails the guard with a message" \
+  $'\njobs:\n' $'\nnojobs:\n' "the workflow must have exactly one job, found 0"
+anchored alter "a workflow without jobs reports its missing review job" \
+  $'\njobs:\n' $'\nnojobs:\n' "the workflow has no review job"
+anchored alter "a persist-credentials setting that is true fails the guard" \
+  "          persist-credentials: false
+" "          persist-credentials: true
+" "the checkout step in the job review must set persist-credentials to false, found \"true\""
+anchored alter "a checkout without a with block fails the guard" \
+  "        with:
+          persist-credentials: false
+" "" "the checkout step in the job review must set persist-credentials to false, found none"
+anchored alter "a second checkout without the setting fails the guard" \
+  "      - name: Install Head Reader
+" "      - name: Second Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Head Reader
+" "the checkout step in the job review must set persist-credentials to false, found none"
+anchored alter "a workflow without a checkout step fails the guard with a message" \
+  "uses: actions/checkout@" "uses: actions/cache@" "the job review has no checkout step"
+anchored alter "a checkout of another ref fails the guard" \
+  "          persist-credentials: false
+" "          persist-credentials: false
+          ref: refs/pull/1/head
+" "the checkout step in the job review must not set ref"
+anchored alter "a checkout of another repository fails the guard" \
+  "          persist-credentials: false
+" "          persist-credentials: false
+          repository: example/other
+" "the checkout step in the job review must not set repository"
+anchored alter "a checkout with a token input fails the guard" \
+  "          persist-credentials: false
+" "          persist-credentials: false
+          token: example
+" "the checkout step in the job review must not set token"
+anchored alter "a checkout with an upper-case input name fails the guard" \
+  "          persist-credentials: false
+" "          persist-credentials: false
+          REF: refs/pull/1/head
+" "the checkout step in the job review must not set REF"
+anchored alter "a second checkout with an upper-case action name fails the guard" \
+  "      - name: Install Head Reader
+" "      - name: Second Checkout
+        uses: Actions/Checkout@v4
+
+      - name: Install Head Reader
+" "the checkout step in the job review must set persist-credentials to false, found none"
+
+# a missing claude_args must not hide the scope problems found before it: the action step is
+# renamed, so it is not found, and the job's permissions are widened
+renamed_action="${workflow_text/"$action_marker"/"      - name: Renamed Review"}"
+widened_job="${renamed_action/"${job_permissions_key}${job_contents_line}
+${job_id_token_line}
+"/$'\n    permissions: read-all\n'}"
+if [[ -n "$(anchor_problem "$action_marker")" || -n "$(anchor_problem "${job_permissions_key}${job_contents_line}
+${job_id_token_line}
+")" ]]; then
+  flunk "a missing claude_args still reports the scope problems: an anchor does not occur once"
+else
+  reject "a missing claude_args still reports the scope problems" "$widened_job" \
+    "the job review must hold exactly contents: read and id-token: write, found \"read-all\""
+  reject "a missing claude_args is still reported beside the scope problems" "$widened_job" \
+    "the Claude Review step has no claude_args"
+fi
+
+# input the reader or the guard cannot take must give one error line, never a stack trace
+reject "an empty workflow file fails the guard with a message" "" \
+  "error: the workflow file must hold a mapping at its top level, found null"
+reject "a workflow file that is a sequence fails the guard with a message" "- review" \
+  "error: the workflow file must hold a mapping at its top level"
+anchored alter "a null step fails the guard with a message" \
+  "      - name: Install Head Reader
+" "      -
+      - name: Install Head Reader
+" "error: step 2 of the job review must be a mapping, found null"
+if [[ -n "$(anchor_problem "${job_permissions_key}${job_contents_line}
+${job_id_token_line}
+")" ]]; then
+  flunk "flow-style job permissions fail the guard with a message: the anchor does not occur once"
+else
+  reject "flow-style job permissions fail the guard with a message" \
+    "${workflow_text/"${job_permissions_key}${job_contents_line}
+${job_id_token_line}
+"/$'\n    permissions: {contents: read, id-token: write}\n'}" \
+    "error: ${work}/altered.yaml:"
 fi
 
 unconfigured_source_refuses() {
