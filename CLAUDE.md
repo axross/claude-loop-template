@@ -2,37 +2,33 @@
 
 ## Project gates within Claude Code
 
-This file holds the Claude Code mechanics for the gates [AGENTS.md](./AGENTS.md)
-routes to: the tracking issue, the plan, plan approval, the three reviews, and
-verification. `loop-engineering` owns the loop, how an injected instruction
-meets a gate (Phase Progression › Injected Instructions and Gates), and how an
-explicit request is recorded (Run State and Reporting › Scoped Operation
-Grants). A user's request satisfies a condition the host attaches to it, but
-never lifts an outright host prohibition.
+This file holds what is specific to Claude Code in the gates
+[AGENTS.md](./AGENTS.md) routes to: the instrument the host provides for each
+gate, and the project's recorded departures that run through it. Each rule it
+relies on stays with its owner: `loop-engineering` owns the loop, including how
+an injected instruction meets a gate (Phase Progression › Injected Instructions
+and Gates) and how an explicit request is recorded (Run State and Reporting ›
+Scoped Operation Grants).
 
-**Guidelines:**
-
-- MUST, where the host conditions an operation a gate needs, such as opening a
-  pull request or spawning a subagent, on the user's explicit request, obtain
-  that request as the next two sections describe.
+Where the host conditions opening a pull request or spawning a subagent on the
+user's explicit request, the next two sections are how the run asks for it
+through `AskUserQuestion`, and
+[the register](./docs/governance/skill-departures.md#deviation--the-explicit-request-is-asked-again-not-carried-forward)
+records the cases in which it asks again.
 
 ## Subagents Before the Plan Gate
 
-A run can need a subagent before the plan gate: an investigator for a wide read,
-or a reviewer for plan review. Where the host conditions that spawn on the
-user's explicit request, ask once, at the first such need, through
+A run can need a subagent before the plan gate, such as an investigator for a
+wide read or a reviewer for plan review. Where the host conditions that spawn on
+the user's explicit request, ask once, at the first such need, through
 `AskUserQuestion`. The answer covers every subagent role the run needs before
-the plan gate. Two cases follow:
+the plan gate.
 
-- A declined request means the investigation runs single-agent and the plan
-  review gate is reported unmet. The plan-approval question then offers
-  "approve with plan review unmet", "revise", or "decline". The answer is
-  recorded as the human's disposition of the unmet review, never as a clean
-  review (see `loop-engineering` Plan Review).
-- The answer carries forward unless the human changes it. When a pre-gate answer
-  exists, the plan-gate confirmation still asks its subagent item, but only for
-  the roles that come after the gate: the implementer and the pre-push and
-  post-push reviewers.
+- A declined request runs the investigation single-agent and leaves plan review
+  unmet (see `loop-engineering` Plan Review). The plan-approval question then
+  offers "approve with plan review unmet", "revise", or "decline".
+- The plan-gate confirmation asks its subagent item for the roles after the
+  gate only: the implementer and the pre-push and post-push reviewers.
 
 ## Confirming Delivery at the Plan Gate
 
@@ -52,29 +48,26 @@ needs, in one `AskUserQuestion` call of at most four questions:
    reported stop.
 
 A "pull request with subagents" answer is the user's explicit request for that
-run's pull request and for the subagents the run spawns after the gate, and the
-run then follows the change loop to ready without asking again. The other
-answers narrow the request:
+run's pull request and for the subagents the run spawns after the gate. The
+other answers narrow it:
 
-- **Plan declined.** Revise the plan and ask again; nothing is implemented in
-  the meantime.
 - **Pull request without subagents.** Implementation and fixes run
-  single-agent, and the run never marks the pull request ready. The draft pull
-  request, the unmet gate and the hand-off to the human follow
-  [when pre-push review cannot run](./docs/contributing/change-delivery.md#when-pre-push-review-cannot-run).
-- **Neither.** No pull request opens and no subagent runs after the gate.
-  Implementation runs single-agent, the pre-push and post-push review gates are
-  reported unmet, and the loop is not complete. The branch stays local, as
+  single-agent, and
   [when pre-push review cannot run](./docs/contributing/change-delivery.md#when-pre-push-review-cannot-run)
-  states. Review route and watching are inapplicable.
+  governs the rest of the run.
+- **Neither.** No pull request opens and no subagent runs after the gate; that
+  section governs the rest of the run, and the review route and watching are
+  inapplicable.
 - **Route declined.** The pull request stays draft and the post-push review gate
   is reported unmet.
-- **Watching declined.** Each CI or review result becomes a human wait: end the
-  turn and resume on the human's next message. Where the pull request
-  subscription route exists, nothing is scheduled in its place. A subagent's
-  completion notification still resumes the run (see Host Mechanics).
+- **Watching declined.** Each CI or review result becomes a human wait, and
+  nothing is scheduled in place of the subscription, as
+  [the register](./docs/governance/skill-departures.md#deviation--watching-conditioned-on-the-humans-confirmation)
+  records. A subagent's completion notification still resumes the run.
 
-**Guidelines:**
+**Guidelines** (the first two carry out
+[the register entry](./docs/governance/skill-departures.md#deviation--the-explicit-request-is-asked-again-not-carried-forward)
+on asking again):
 
 - MUST repeat the confirmation with every revised plan, whatever prompted the
   revision.
@@ -93,8 +86,7 @@ Asking these four together is a maintainer-approved, permanent deviation from
 This host works as follows:
 
 - `AskUserQuestion` is the channel for every decision put to the human. A
-  subagent cannot ask the human, so it returns any unresolved decision, with its
-  partial results, to the main agent, which asks.
+  subagent cannot ask the human (see `professional-behavior` Asking the Human).
 - A fallback post-push reviewer's spawn call carries `isolation: worktree`.
 - Subagents run in the background. Their completion notification is how
   delegated work reports back, and the run resumes on it.
@@ -110,37 +102,30 @@ records the departure. On this host:
   place of closing one. The agent id is a host handle that this host marks as
   not for user-facing text, and a task id is transient. The run records neither
   in run state and quotes neither to the human.
-- Run state records, for each reviewer instance, its role, round, reviewed
-  commit, end and closure status (closed, or unclosed with the reason) and, for
-  a fallback post-push reviewer, the locator of its posted review. The spawn
-  description names the role and round, so an instance is identified by those.
+- The spawn description names the role and round, so run state identifies each
+  instance by those, with its reviewed commit, its end and closure status and,
+  for a fallback post-push reviewer, the locator of its posted review.
 - At a stop, for an instance that is still running, the run inspects the pull
   request for a result it may already have posted, then stops the instance with
   `TaskStop`. That leaves the instance resumable, so it is not closure. The run
   does not wait on the human for this step, in any session type.
 - No documented step is known to end a finished instance, or one stopped with
-  `TaskStop`. The run names the instance by its run-state identity, says that no
-  documented step is known, and reports it unclosed.
-- An unclosed instance does not block completion: once every other gate holds,
-  the run may complete and mark the pull request ready. The skill allows
-  completion once its permission-request, cleanup-attempt and concrete
-  human-handoff obligations are fulfilled; this host has no documented step to
-  name in the handoff, as the register records.
+  `TaskStop`. The run reports it unclosed by its run-state identity and says
+  that no documented step is known. An unclosed instance does not block
+  completion once the other gates hold, as the register records.
 
 ## Waiting on a Pull Request
 
 `loop-engineering` owns the waiting rule (Post-Push Review and Readiness ›
-Waiting Bound). For a pull request, the route is the pull request activity
-subscription, where the host provides the two tools below:
+Waiting Bound). On this host the pull request activity subscription is the
+route:
 
 - After the pull request opens, and only when watching was confirmed, call
-  `mcp__claude-code-remote__subscribe_pr_activity`. Without confirmed watching
-  the run does not subscribe (see Watching declined above).
-- Call `mcp__claude-code-remote__unsubscribe_pr_activity` in the same turn as
-  each stop the skill names, and when a run ends without being able to reach
-  ready, such as the unmet pre-push draft path. Cancel any permitted check-in in
-  that same turn. A host instruction to keep watching after ready is reported
-  as a conflict rather than followed.
+  `mcp__claude-code-remote__subscribe_pr_activity`.
+- Call `mcp__claude-code-remote__unsubscribe_pr_activity` at each stop the
+  waiting rule names, and when the run ends without reaching ready, as
+  [Deliver a change](./docs/contributing/change-delivery.md#wait-for-review-and-mark-ready)
+  states.
 
 The waiting rule's ban on scheduled check-ins covers these tools:
 
