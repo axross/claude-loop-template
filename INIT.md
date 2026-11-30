@@ -533,9 +533,14 @@ Then configure the two fixed pieces:
 
   After adapting the workflow, run `bash .github/scripts/tests/test-read-head.sh`.
   The check accepts the documented adaptations, either credential input and any
-  `--max-turns`, and fails on a change to the head-reading boundary. It is
-  Linux only, and its root-only cases need root or passwordless sudo. Where it
-  cannot run locally, rely on `review-workflow-check.yaml` in the adapting pull
+  `--max-turns`, and fails on a change to the head-reading boundary. It also
+  fails on a change to the workflow or job permissions, a checkout input, a
+  second job, or the `--settings` flag or its path. The settings file that the
+  Write Review Settings step writes holds `effortLevel` only, and is where an
+  adopter changes the CI reviewer's effort; any other key could widen what the
+  reviewer may run. The check is Linux only, and its root-only cases need root
+  or passwordless sudo. Where it cannot run locally, rely on
+  `review-workflow-check.yaml` in the adapting pull
   request. If the project's default branch is not `main`, change `main` in the
   `push` trigger of `.github/workflows/review-workflow-check.yaml` to match.
   [Review automation](./docs/operations/review-automation.md) covers the check.
@@ -683,8 +688,11 @@ the `.claude/` binding. When changing the binding, update its
 
 - `.claude/settings.example.json` is the one committed settings file. It wires
   the `SessionStart` hook, sets the default reasoning effort (`effortLevel`;
-  ships as `xhigh`), and stamps `{{PROJECT_NAME}}` onto the OpenTelemetry
-  resource attributes. It configures no endpoint and no credential, so telemetry
+  ships as `xhigh` for the agent's own sessions, local and cloud; the CI
+  reviewer's effort is set in the review workflow's Write Review Settings
+  step), and stamps `{{PROJECT_NAME}}` onto the
+  OpenTelemetry resource attributes. It configures no endpoint and no
+  credential, so telemetry
   stays off until the project sets it up; delete the `env` block if the project
   wants no tagging at all. It also wires the quality hooks
   (format-on-edit + lint/test-before-stop) and pre-approves the two pull request

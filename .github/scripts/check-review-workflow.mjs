@@ -3,8 +3,9 @@
 // run, the denied git command, one copy path shared by the copy step, the allowlist
 // entry and the prompt, the copy step's place between the checkout and the action and
 // its lack of a condition, and the prompt's two prohibitions. it also checks that
-// claude_args sets the default permission mode exactly once, that the action gets
-// exactly one credential input, that nothing but the next flag follows the
+// claude_args sets the default permission mode exactly once, that it holds exactly one
+// --settings flag whose value is the runner-temp review settings path, that the
+// action gets exactly one credential input, that nothing but the next flag follows the
 // --allowedTools list (the action adds every value after that flag to the allow list),
 // and that claude_args holds no #, single quote, backslash, $ or backtick outside
 // double quotes and no quoted span glued to the text beside it, which the action's
@@ -12,12 +13,21 @@
 // quote that no backslash escapes, as in the first, chunking pass of the action's split;
 // a backslash inside a quoted value is otherwise not modelled.
 //
+// it also checks the token scopes and the checkout. the workflow sets an empty
+// permissions mapping, it has exactly one job, and that job holds exactly contents read
+// and id-token write. every checkout step, found by an action name matched without
+// regard to case, sets persist-credentials to false and sets no other input, so that
+// the workspace stays the default branch. a missing or malformed job, job permissions,
+// step or checkout step is reported as a problem, not thrown, and a file the reader
+// cannot parse is reported as one error line. it does not read the content of the file
+// that --settings names, which can carry permissions of its own.
+//
 //   node .github/scripts/check-review-workflow.mjs [workflow file]
 //
 // the workflow defaults to the one beside this script's repository; the test points
-// the check at altered copies. the check catches an accidental change to the boundary;
-// a pull request can edit the check itself, so it is a guard against mistakes and not
-// an enforcement point.
+// the check at altered copies. the check catches an accidental change to the boundary.
+// it is advisory, not a required status check, and a pull request can edit it, so it is
+// a guard against mistakes and not an enforcement point.
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readWorkflow } from "./workflow-reader.mjs";
@@ -34,9 +44,12 @@ const EXPECTED_CLAUDE_ARGS_FLAGS = [
   "--disallowedTools",
   "--max-turns",
   "--permission-mode",
+  "--settings",
 ];
 const PERMISSION_MODE_FLAG = "--permission-mode";
 const EXPECTED_PERMISSION_MODE = "default";
+const SETTINGS_FLAG = "--settings";
+const EXPECTED_SETTINGS_PATH = "${{ runner.temp }}/claude-review-settings.json";
 const CREDENTIAL_INPUTS = ["claude_code_oauth_token", "anthropic_api_key"];
 const EXPECTED_ACTION_INPUTS = [
   ...CREDENTIAL_INPUTS,
@@ -45,6 +58,9 @@ const EXPECTED_ACTION_INPUTS = [
   "prompt",
   "claude_args",
 ];
+
+const EXPECTED_JOB_PERMISSIONS = { contents: "read", "id-token": "write" };
+const CHECKOUT_ALLOWED_INPUTS = ["persist-credentials"];
 
 const EXPECTED_ALLOWED = [
   "mcp__github_inline_comment__create_inline_comment",
@@ -75,16 +91,22 @@ function argument(claudeArgs, flag) {
   return match ? match[1] : null;
 }
 
-// the value each use of `flag` in the text with its quoted spans stripped: `flag value` or
-// `flag=value`; null when it has none. the flag is a constant with no regex metacharacter.
-function flagValues(unquoted, flag) {
+// each use of `flag` in the text with its quoted spans stripped: `flag value` or
+// `flag=value`, with the value null when it has none, and the use's offset in the text.
+// the flag is a constant with no regex metacharacter.
+function flagUses(unquoted, flag) {
   const pattern = new RegExp(
     `(?:^|\\s)${flag}(?:=(\\S*)|\\s+(\\S+))?(?=\\s|$)`,
     "g",
   );
-  return [...unquoted.matchAll(pattern)].map(
-    (match) => match[1] ?? match[2] ?? null,
-  );
+  return [...unquoted.matchAll(pattern)].map((match) => ({
+    value: match[1] ?? match[2] ?? null,
+    index: match.index,
+  }));
+}
+
+function flagValues(unquoted, flag) {
+  return flagUses(unquoted, flag).map((use) => use.value);
 }
 
 function sameSet(actual, expected) {
@@ -94,15 +116,101 @@ function sameSet(actual, expected) {
   );
 }
 
+function isMapping(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+// a checkout step, whatever the case of its action name: GitHub resolves the name
+// without regard to case
+function isCheckout(step) {
+  return (
+    isMapping(step) &&
+    typeof step.uses === "string" &&
+    step.uses.toLowerCase().startsWith("actions/checkout@")
+  );
+}
+
+function describe(value) {
+  if (value === undefined) return "none";
+  const text = JSON.stringify(value) ?? String(value);
+  return text.length > 200 ? `${text.slice(0, 200)}...` : text;
+}
+
+// the workflow's token scopes, its job count and its checkout steps. nothing here throws:
+// a file that is not a mapping, or a missing or malformed job, permissions block, step or
+// checkout step, is a problem to report.
+function scopeProblems(workflow) {
+  if (!isMapping(workflow))
+    return [
+      `the workflow file must hold a mapping at its top level, found ${describe(workflow)}`,
+    ];
+  const problems = [];
+  const permissions = workflow.permissions;
+  if (!isMapping(permissions) || Object.keys(permissions).length !== 0)
+    problems.push(
+      `the workflow must set permissions: {} at workflow level, found ${describe(permissions)}`,
+    );
+  const jobs = isMapping(workflow.jobs) ? workflow.jobs : {};
+  const names = Object.keys(jobs);
+  if (names.length !== 1)
+    problems.push(
+      `the workflow must have exactly one job, found ${names.length}${names.length > 0 ? `: ${names.join(", ")}` : ""}`,
+    );
+  for (const name of names) {
+    const job = isMapping(jobs[name]) ? jobs[name] : {};
+    const jobPermissions = job.permissions;
+    const expectedEntries = Object.entries(EXPECTED_JOB_PERMISSIONS);
+    if (
+      !isMapping(jobPermissions) ||
+      Object.keys(jobPermissions).length !== expectedEntries.length ||
+      expectedEntries.some(([scope, level]) => jobPermissions[scope] !== level)
+    )
+      problems.push(
+        `the job ${name} must hold exactly ${expectedEntries.map(([scope, level]) => `${scope}: ${level}`).join(" and ")}, found ${describe(jobPermissions)}`,
+      );
+    const jobSteps = Array.isArray(job.steps) ? job.steps : [];
+    jobSteps.forEach((step, index) => {
+      if (!isMapping(step))
+        problems.push(
+          `step ${index + 1} of the job ${name} must be a mapping, found ${describe(step)}`,
+        );
+    });
+    const checkouts = jobSteps.filter(isCheckout);
+    if (checkouts.length === 0)
+      problems.push(
+        `the job ${name} has no checkout step, so the guard cannot confirm that checkout keeps no credential`,
+      );
+    for (const checkout of checkouts) {
+      const inputs = isMapping(checkout.with) ? checkout.with : {};
+      const persist = inputs["persist-credentials"];
+      if (persist !== "false")
+        problems.push(
+          `the checkout step in the job ${name} must set persist-credentials to false, found ${describe(persist)}`,
+        );
+      // the workflow promises a default-branch workspace, so the checkout takes the
+      // action's defaults for every input but persist-credentials
+      for (const key of Object.keys(inputs)) {
+        if (!CHECKOUT_ALLOWED_INPUTS.includes(key))
+          problems.push(
+            `the checkout step in the job ${name} must not set ${key}, so that the workspace stays the default branch`,
+          );
+      }
+    }
+  }
+  return problems;
+}
+
 function reviewSteps(workflow) {
-  const steps = workflow.jobs?.review?.steps;
+  const jobs = isMapping(workflow) ? workflow.jobs : null;
+  const review = isMapping(jobs) ? jobs.review : null;
+  const steps = isMapping(review) ? review.steps : null;
   if (!Array.isArray(steps)) throw new Error("the workflow has no review job");
   return steps;
 }
 
 function copyStep(workflow) {
   const step = reviewSteps(workflow).find(
-    (candidate) => candidate.name === COPY_STEP_NAME,
+    (candidate) => isMapping(candidate) && candidate.name === COPY_STEP_NAME,
   );
   if (!step || typeof step.run !== "string")
     throw new Error(`the workflow has no run step named ${COPY_STEP_NAME}`);
@@ -114,11 +222,7 @@ function copyStep(workflow) {
 function copyStepProblems(steps, copy, action) {
   const problems = [];
   const copyIndex = steps.indexOf(copy);
-  const checkoutIndex = steps.findIndex(
-    (step) =>
-      typeof step.uses === "string" &&
-      step.uses.startsWith("actions/checkout@"),
-  );
+  const checkoutIndex = steps.findIndex(isCheckout);
   if (checkoutIndex === -1 || checkoutIndex > copyIndex)
     problems.push(
       "the copy step must come after the checkout step, which supplies the script it copies",
@@ -135,12 +239,19 @@ function copyStepProblems(steps, copy, action) {
 }
 
 function checkWorkflow(workflow) {
-  const problems = [];
-  const steps = reviewSteps(workflow);
-  const action = steps.find((step) => step.name === "Claude Review");
-  const claudeArgs = action?.with?.claude_args;
+  const problems = scopeProblems(workflow);
+  let steps;
+  try {
+    steps = reviewSteps(workflow);
+  } catch (error) {
+    return [...problems, error.message];
+  }
+  const action = steps.find(
+    (step) => isMapping(step) && step.name === "Claude Review",
+  );
+  const claudeArgs = isMapping(action?.with) ? action.with.claude_args : null;
   if (typeof claudeArgs !== "string")
-    return ["the Claude Review step has no claude_args"];
+    return [...problems, "the Claude Review step has no claude_args"];
 
   for (const input of Object.keys(action.with)) {
     if (!EXPECTED_ACTION_INPUTS.includes(input))
@@ -152,7 +263,9 @@ function checkWorkflow(workflow) {
   // a span ends at the first quote that no backslash escapes, the way the chunking pass
   // of the action's shell-style split ends it. a run of backslashes before a quote is not
   // modelled further, so the prompt should hold a backslash only before a quote.
-  const unquoted = claudeArgs.replace(/"(?:\\"|[^"])*?"/g, '""');
+  const quotedSpan = /"((?:\\"|[^"])*?)"/g;
+  const spans = [...claudeArgs.matchAll(quotedSpan)].map((match) => match[1]);
+  const unquoted = claudeArgs.replace(quotedSpan, '""');
   for (const match of unquoted.matchAll(/(?:^|\s)(-{1,2}[A-Za-z][\w-]*)/g)) {
     if (!EXPECTED_CLAUDE_ARGS_FLAGS.includes(match[1]))
       problems.push(
@@ -212,6 +325,22 @@ function checkWorkflow(workflow) {
     problems.push(
       `${PERMISSION_MODE_FLAG} must be ${EXPECTED_PERMISSION_MODE}, found ${JSON.stringify(modes[0])}`,
     );
+  const settings = flagUses(unquoted, SETTINGS_FLAG);
+  if (settings.length !== 1)
+    problems.push(
+      `${SETTINGS_FLAG} must appear exactly once in claude_args, found ${settings.length}`,
+    );
+  else {
+    // the quoted span that the flag's value stands for, found by counting the spans before it
+    const spanIndex = (unquoted.slice(0, settings[0].index).match(/""/g) ?? [])
+      .length;
+    const quoted = settings[0].value === '""';
+    const found = quoted ? spans[spanIndex] : settings[0].value;
+    if (!quoted || found !== EXPECTED_SETTINGS_PATH)
+      problems.push(
+        `${SETTINGS_FLAG} must be "${EXPECTED_SETTINGS_PATH}", found ${JSON.stringify(found ?? null)}`,
+      );
+  }
   const credentials = CREDENTIAL_INPUTS.filter((name) => name in action.with);
   if (credentials.length !== 1)
     problems.push(
@@ -225,7 +354,7 @@ function checkWorkflow(workflow) {
   let copyEnvironment = {};
   try {
     const copy = copyStep(workflow);
-    copyEnvironment = copy.env ?? {};
+    copyEnvironment = isMapping(copy.env) ? copy.env : {};
     problems.push(...copyStepProblems(steps, copy, action));
   } catch (error) {
     problems.push(error.message);
@@ -279,7 +408,13 @@ const file = resolve(
   process.argv[2] ?? join(here, "..", "workflows", "claude-review.yaml"),
 );
 
-const problems = checkWorkflow(readWorkflow(file));
+let problems;
+try {
+  problems = checkWorkflow(readWorkflow(file));
+} catch (error) {
+  console.error(`error: ${error instanceof Error ? error.message : error}`);
+  process.exit(1);
+}
 for (const problem of problems) console.error(`error: ${problem}`);
 if (problems.length > 0) process.exit(1);
 console.log(`${file} keeps the head-reading boundary.`);
