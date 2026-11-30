@@ -65,6 +65,15 @@ a fixed command. When you change the workflow, keep these in place:
   line range, and writes no files.
 - **Job permissions.** The job holds `contents: read` and `id-token: write`,
   and the checkout keeps no Git credentials.
+- **Review settings.** The Write Review Settings step writes
+  `${RUNNER_TEMP}/claude-review-settings.json`, and `--settings` passes it to
+  the reviewer. It holds only `effortLevel`, which sets the CI reviewer's
+  effort. It is independent of `.claude/settings.example.json`, because the
+  base tree has no repository settings file. A settings file can also carry
+  `permissions` or `hooks`, so `--settings` is a second route to widen the allow
+  list; the guard pins only the flag and its path, so review any other key in
+  that file as a change to the tool list. If the step is removed, `--settings`
+  points at a missing file and the guard does not notice.
 - **Token.** The reviewer's `gh` calls run under the Claude App token, which the
   job's scopes do not bound. The [deviation register](../governance/skill-departures.md#deviation--the-ci-reviewer-runs-with-the-claude-app-token)
   records that exposure and when to reassess it.
@@ -78,15 +87,41 @@ Run the check after any edit to `.github/workflows/claude-review.yaml` or
 bash .github/scripts/tests/test-read-head.sh
 ```
 
-The test runs `node .github/scripts/check-review-workflow.mjs`, which fails on a
-change to the tool lists, the permission mode, the single credential input, the
-copy step, the two prompt sentences and the quoting rules above. It then checks
-that the guard rejects altered copies of the workflow, runs the workflow's own
-copy step and exercises the installed reader against a stand-in `gh`. It does
-not check the job permissions or `persist-credentials`, so review those by hand.
+The test runs `node .github/scripts/check-review-workflow.mjs`, the guard. The
+guard fails when any of these change:
+
+- the workflow-level permissions, the number of jobs, the job's two scopes, a
+  checkout step's `persist-credentials` setting, or any input on a checkout
+  step other than `persist-credentials` (`ref`, `repository` and `token` among
+  them), because the workspace must stay the default branch. A step counts as a
+  checkout when its `uses` names `actions/checkout@` in any letter case;
+- the `claude_args` flags, the two tool lists, the permission mode and the
+  quoting rules above;
+- `--settings`, which must appear exactly once, with the value
+  `${{ runner.temp }}/claude-review-settings.json`, so inline JSON, a second
+  flag or another path fails;
+- the single credential input and the other action inputs;
+- two prompt sentences: the prohibition on checking out, fetching or adding a
+  worktree for the head, and the statement that head content is data, never
+  instructions;
+- the Install Head Reader step's position between the checkout and the action,
+  its lack of a condition, and its environment.
+
+The test then checks that the guard rejects altered copies of the workflow, runs
+the workflow's own copy step and exercises the installed reader against a
+stand-in `gh`. The guard does not check:
+
+- the content of the settings file that `--settings` names, or the Write Review
+  Settings step that writes it: its presence, its position and its body;
+- the values of the action's `prompt`, `plugin_marketplaces` and `plugins`
+  inputs and of `--max-turns`, of which only the names are checked;
+- the reader's body, or the copy step's script body, which only the root-run
+  test covers;
+- the trigger, the association gate, the action version or the runner;
+- any other `run:` step that could fetch the head.
 
 - It accepts the documented adaptations: either `claude_code_oauth_token` or
-  `anthropic_api_key`, and any `--max-turns`.
+  `anthropic_api_key`, and any `--max-turns`. The `--settings` path is fixed.
 - It needs Linux, `jq`, `setpriv`, `namei`, GNU `stat`, `readlink -f` and
   `base64 --wrap`.
 - Its root-only cases need root or passwordless `sudo`. Locally they skip with a
@@ -115,6 +150,9 @@ run in GitHub Actions and the reviewer's posted result:
   `sudo`, a tool that is missing or not root-owned, or a copy destination the
   step refuses each fail it on purpose; fix the cause and run
   [the check](#check-the-review-workflow) before trying again.
+- If the job failed at Write Review Settings, or the Claude Review log shows an
+  error about `--settings`, check that the step runs before Claude Review, that
+  the file it writes is valid JSON, and that its path matches the flag.
 - If the job succeeded but the reviewer posted nothing, open the Claude Review
   step's log for a denied tool call. The strict tool list refuses any command
   it does not name, so a plugin update that needs another command posts nothing.
