@@ -26,19 +26,18 @@ or anticipated collision MUST NOT be entered: a deviation is recorded when it is
 accepted, not when it is expected.
 
 <!-- INIT: every entry below ships with the template and is real, not an
-example. Keep the five Claude Code entries, the combined plan-gate
-confirmation, the explicit request asked again, watching conditioned on the
-human's confirmation, reviewer instances that cannot be closed or checked, and
-Claude Code host mechanics restated in CLAUDE.md, for as long as `CLAUDE.md`
-keeps the behavior each records: each travels with the canonical `CLAUDE.md`.
-Keep the CI reviewer's App-token entry for as long as the project keeps the CI
-reviewer workflow, which INIT never deletes, and replace its adoption locator.
-Replace each entry's adoption locator with the pull request in which your
-maintainer adopted it. Keep the `application-security` gap while the project
-has authentication and the gap is still open at the installed commit. Keep the
-index of Active entries in step with the entries below it. Do not seed the
-section with anything else; a register holding only the entries that still
-apply is the correct state. -->
+example. Keep the four Claude Code entries, the combined plan-gate confirmation,
+the explicit request asked again, watching conditioned on the human's
+confirmation, and reviewer instances that cannot be closed or checked, for as
+long as `CLAUDE.md` keeps the behavior each records: each travels with the
+canonical `CLAUDE.md`. Keep the CI reviewer's App-token entry for as long as the
+project keeps the CI reviewer workflow, which INIT never deletes, and replace
+its adoption locator. Replace each entry's adoption locator with the pull
+request in which your maintainer adopted it. Keep the `application-security` gap
+while the project has authentication and the gap is still open at the installed
+commit. Keep the index of Active entries in step with the entries below it. Do
+not seed the section with anything else; a register holding only the entries
+that still apply is the correct state. -->
 
 Every departure entry names the installed rule by its heading path and the
 commit it was checked at, a concrete counterexample, what this project does
@@ -61,7 +60,6 @@ status changed, and leaves this index.
 - [Deviation — the explicit request is asked again, not carried forward](#deviation--the-explicit-request-is-asked-again-not-carried-forward)
 - [Deviation — watching conditioned on the human's confirmation](#deviation--watching-conditioned-on-the-humans-confirmation)
 - [Deviation — reviewer instances that cannot be closed or checked](#deviation--reviewer-instances-that-cannot-be-closed-or-checked)
-- [Deviation — Claude Code host mechanics restated in CLAUDE.md](#deviation--claude-code-host-mechanics-restated-in-claudemd)
 - [Deviation — the CI reviewer runs with the Claude App token](#deviation--the-ci-reviewer-runs-with-the-claude-app-token)
 - [Gap — `application-security` is silent on authentication lockout and session-cookie ownership](#gap--application-security-is-silent-on-authentication-lockout-and-session-cookie-ownership)
 
@@ -175,70 +173,6 @@ The [Claude Code reviewer procedure](../../CLAUDE.md#reviewer-instances) follows
   closing [issue #83](https://github.com/axross/claude-loop-template/issues/83).
 - **Reassess when:** the host documents a step that closes a reviewer instance or
   a checkable identity for one, or the installed section changes.
-- **Status:** Active.
-
-### Deviation — Claude Code host mechanics restated in CLAUDE.md
-
-- **Installed rule:** `agent-skill-management` › Agent entry-file contract ›
-  What an entry file carries, checked at b59906a. It keeps an entry file from
-  restating a rule a loaded skill owns.
-- **Counterexample:** the Claude Code waiting passage's unsubscribe bullet. The
-  installed `loop-engineering` › Post-Push Review and Readiness › Waiting Bound
-  names three stops at which the run unsubscribes. The bullet adds a fourth, a
-  run that ends without being able to reach ready, such as the unmet pre-push
-  draft path, so it carries more than the rule it restates.
-- **What this project does instead:** `CLAUDE.md` states the rules below, most
-  of them beside the Claude Code instrument that carries them. Each group names
-  its owning section, and each passage is named by its `CLAUDE.md` section.
-  - `loop-engineering` › Run State and Reporting › Scoped Operation Grants, and
-    › Phase Progression › Injected Instructions and Gates:
-    - Project gates within Claude Code: the closing sentence of the opening
-      paragraph, and the Guidelines bullet that obtains the user's explicit
-      request.
-    - Subagents Before the Plan Gate: the bullet that carries the answer
-      forward.
-    - Confirming Delivery at the Plan Gate: the paragraph on the "pull request
-      with subagents" answer.
-  - `loop-engineering` › Plan Review: Subagents Before the Plan Gate, the
-    declined-request bullet on the plan-approval question and the human's
-    disposition.
-  - `loop-engineering` › Phase Progression: Confirming Delivery at the Plan Gate,
-    the "Plan declined" answer.
-  - `loop-engineering` › Pre-Push Review › Checkpoint Qualification, and ›
-    Post-Push Review and Readiness › Ready Gate: Confirming Delivery at the Plan
-    Gate, the delivery question's wording and the "Pull request without
-    subagents", "Neither" and "Route declined" answers.
-  - `professional-behavior` › Asking the Human › Returning a Question You Cannot
-    Ask: Host Mechanics, the `AskUserQuestion` bullet.
-  - `loop-engineering` › Post-Push Review and Readiness › Waiting Bound, and
-    › Phase Progression › Injected Instructions and Gates:
-    - Host Mechanics: the bullet on the completion notification.
-    - Waiting on a Pull Request: the subscribe bullet, the unsubscribe bullet and
-      the list of scheduling tools.
-  - `loop-engineering` › Selecting Review Workflows › Review Session and Thread
-    Cleanup: the Reviewer Instances section, whose closure behavior is the
-    subject of [the reviewer-instances entry](#deviation--reviewer-instances-that-cannot-be-closed-or-checked).
-- **Why:** two reasons, one for each kind of passage.
-  - Most passages pair a Claude Code instrument with the rule they carry: a
-    tool, a host notification or the wording or an answer of
-    the host's question. A skill cannot name that instrument, and the template
-    places Claude Code guidance in `CLAUDE.md`.
-  - Three passages name no Claude Code instrument: the closing sentence and the
-    Guidelines bullet of Project gates within Claude Code, and the carry-forward
-    bullet of Subagents Before the Plan Gate. They connect the host's
-    explicit-request condition to the skill rules, which the skills state only
-    generically, so they stay where the host mechanics live. When this entry
-    was adopted, the maintainer chose to register the first two rather than
-    reduce them to pointers, and the carry-forward bullet is registered on the
-    same terms (see the adopting pull request's audit table).
-- **Scope:** exactly the passages listed above. Any other `CLAUDE.md` passage
-  that restates a skill-owned rule is judged under the installed contract.
-  Reviewer Instances departs from the installed cleanup rule only as
-  [the reviewer-instances entry](#deviation--reviewer-instances-that-cannot-be-closed-or-checked)
-  records.
-- **Adopted by:** the maintainer merged [PR #90](https://github.com/axross/claude-loop-template/pull/90).
-- **Reassess when:** the installed entry-file contract or a cited owning section
-  changes, or `CLAUDE.md` changes a registered passage.
 - **Status:** Active.
 
 ### Deviation — the CI reviewer runs with the Claude App token
