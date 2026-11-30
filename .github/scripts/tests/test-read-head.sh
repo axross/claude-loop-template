@@ -8,11 +8,15 @@
 #
 # the guard cases include the permission-mode rule (exactly one use, set to default), the
 # credential rule (exactly one credential input), the allowedTools rule (nothing but the
-# next flag follows the list) and the no-# rule (no #, single quote or backslash outside
-# double quotes in claude_args). each case edits an anchor text of the workflow, and an
-# edit replaces only the first occurrence, so an anchor that the workflow does not hold
-# exactly once fails the cases that edit it, saying how many times it occurs, and the
-# other cases still run.
+# next flag follows the list) and the quote rules: no #, single quote, backslash, $ or
+# backtick outside double quotes in claude_args, and no quoted span glued to the text
+# beside it. each rejected character and the glue rule has a case of its own that no other
+# rule also fails, and prompts that hold escaped quotes must pass. each case edits an
+# anchor text of the workflow, and an edit replaces only the first occurrence, so an
+# anchor that the workflow does not hold exactly once fails the cases that edit it, saying
+# how many times it occurs, and the other cases still run. the anchors an adopter may
+# change are read from live lines of the workflow under test, so a comment that names them
+# is not an anchor.
 #
 # the copy part runs the workflow's own copy step, read from the workflow, as root with
 # the destination moved under a fresh root-owned directory directly under / and a stand-in
@@ -109,6 +113,9 @@ alter() {
 copy_path="/usr/local/libexec/claude-review/read-head"
 max_turns_line="$(grep -oE -- '^[[:space:]]+--max-turns [0-9]+' <<<"$workflow_text" | head -n 1 || true)"
 max_turns_indent="${max_turns_line%%--*}"
+# the permission mode line, read the same way: a comment that names the flag is not it
+permission_mode_line="$(grep -oE -- '^[[:space:]]+--permission-mode default' <<<"$workflow_text" | head -n 1 || true)"
+permission_mode_indent="${permission_mode_line%%--*}"
 # the credential input the workflow sets, and the other one an adopter may swap it for
 credential_line="$(grep -oE '^[[:space:]]+(claude_code_oauth_token|anthropic_api_key): .*' <<<"$workflow_text" | head -n 1 || true)"
 credential_indent="${credential_line%%[![:space:]]*}"
@@ -151,6 +158,10 @@ anchored() {
 if [[ -z $max_turns_line ]]; then
   echo "note: the workflow sets no live --max-turns, so the turn-limit cases are skipped"
 fi
+if [[ -z $permission_mode_line ]]; then
+  echo "note: the workflow has no --permission-mode default on a line of its own, which" \
+    "the guard run above reports if it is missing, so the permission-mode cases are skipped"
+fi
 if [[ -z $credential_line ]]; then
   echo "note: the workflow sets no live credential input, which the guard run" \
     "above reports, so the credential cases are skipped"
@@ -186,41 +197,44 @@ alter "a missing tool search path fails the guard" \
 " "" "must declare READ_HEAD_TOOL_PATH as /usr/bin:/bin"
 alter "a different repository fails the guard" \
   "READ_HEAD_REPOSITORY: \${{ github.repository }}" "READ_HEAD_REPOSITORY: octo-org/other-repo" "must declare READ_HEAD_REPOSITORY as \${{ github.repository }}, found \"octo-org/other-repo\""
-anchored alter "an added claude_args flag fails the guard" \
-  "--permission-mode default" "--permission-mode default --model other" "the flag --model"
-anchored alter "an added short claude_args flag fails the guard" \
-  "--permission-mode default" "--permission-mode default -p" "the flag -p"
+# every case that edits the claude_args lines uses the live permission mode line as its anchor
+if [[ -n $permission_mode_line ]]; then
+  pm="$permission_mode_line"
+  pm_indent="$permission_mode_indent"
+  anchored alter "an added claude_args flag fails the guard" \
+    "$pm" "$pm --model other" "the flag --model"
+  anchored alter "an added short claude_args flag fails the guard" \
+    "$pm" "$pm -p" "the flag -p"
+  anchored alter "a repeated allowed-tools flag fails the guard" \
+    "$pm" "${pm_indent}--allowedTools \"Bash(ls:*)\" ${pm#"$pm_indent"}" "--allowedTools must appear exactly once"
+  anchored alter "a repeated disallowed-tools flag fails the guard" \
+    "$pm" "${pm_indent}--disallowedTools \"Task\" ${pm#"$pm_indent"}" "--disallowedTools must appear exactly once"
+  anchored alter "a hyphenated allowed-tools flag fails the guard" \
+    "$pm" "${pm_indent}--allowed-tools \"Bash(ls:*)\" ${pm#"$pm_indent"}" "spells a tool-permission flag --allowed-tools"
+  anchored alter "a hyphenated disallowed-tools flag fails the guard" \
+    "$pm" "${pm_indent}--disallowed-tools \"Task\" ${pm#"$pm_indent"}" "spells a tool-permission flag --disallowed-tools"
+  anchored alter "an equals-form allowed-tools flag fails the guard" \
+    "$pm" "${pm_indent}--allowedTools=Bash(ls:*) ${pm#"$pm_indent"}" "--allowedTools must appear exactly once"
+
+  anchored alter "a dropped permission mode fails the guard" \
+    "$pm" "" \
+    "--permission-mode must appear exactly once in claude_args, found 0"
+  anchored alter "an auto permission mode fails the guard" \
+    "$pm" "${pm_indent}--permission-mode auto" \
+    "--permission-mode must be default, found \"auto\""
+  anchored alter "a later permission mode fails the guard" \
+    "$pm" "$pm --permission-mode auto" \
+    "--permission-mode must appear exactly once in claude_args, found 2"
+  anchored alter "an equals-form permission mode fails the guard" \
+    "$pm" "${pm_indent}--permission-mode=auto" \
+    "--permission-mode must be default, found \"auto\""
+  anchored alter "a repeated equals-form permission mode fails the guard" \
+    "$pm" "$pm --permission-mode=auto" \
+    "--permission-mode must appear exactly once in claude_args, found 2"
+fi
 anchored alter "an added action input fails the guard" \
   "claude_args: >-" "github_token: other
           claude_args: >-" "the input github_token"
-anchored alter "a repeated allowed-tools flag fails the guard" \
-  "--permission-mode default" "--allowedTools \"Bash(ls:*)\" --permission-mode default" "--allowedTools must appear exactly once"
-anchored alter "a repeated disallowed-tools flag fails the guard" \
-  "--permission-mode default" "--disallowedTools \"Task\" --permission-mode default" "--disallowedTools must appear exactly once"
-anchored alter "a hyphenated allowed-tools flag fails the guard" \
-  "--permission-mode default" "--allowed-tools \"Bash(ls:*)\" --permission-mode default" "spells a tool-permission flag --allowed-tools"
-anchored alter "a hyphenated disallowed-tools flag fails the guard" \
-  "--permission-mode default" "--disallowed-tools \"Task\" --permission-mode default" "spells a tool-permission flag --disallowed-tools"
-anchored alter "an equals-form allowed-tools flag fails the guard" \
-  "--permission-mode default" "--allowedTools=Bash(ls:*) --permission-mode default" "--allowedTools must appear exactly once"
-
-anchored alter "a dropped permission mode fails the guard" \
-  "--permission-mode default" "" \
-  "--permission-mode must appear exactly once in claude_args, found 0"
-anchored alter "an auto permission mode fails the guard" \
-  "--permission-mode default" "--permission-mode auto" \
-  "--permission-mode must be default, found \"auto\""
-anchored alter "a later permission mode fails the guard" \
-  "--permission-mode default" \
-  "--permission-mode default --permission-mode auto" \
-  "--permission-mode must appear exactly once in claude_args, found 2"
-anchored alter "an equals-form permission mode fails the guard" \
-  "--permission-mode default" "--permission-mode=auto" \
-  "--permission-mode must be default, found \"auto\""
-anchored alter "a repeated equals-form permission mode fails the guard" \
-  "--permission-mode default" \
-  "--permission-mode default --permission-mode=auto" \
-  "--permission-mode must appear exactly once in claude_args, found 2"
 if [[ -n $credential_line ]]; then
   anchored alter "both credential inputs fail the guard" \
     "claude_args: >-" "${other_text}
@@ -229,12 +243,13 @@ if [[ -n $credential_line ]]; then
   anchored alter "no credential input fails the guard" \
     "${credential_line}" "" "must set exactly one of"
 fi
-anchored alter "a # line inside claude_args fails the guard" \
-  "--permission-mode default" "# note
-            --permission-mode default" \
-  "claude_args holds a # outside quotes, which the action reads as a comment"
-# a # glued to a closing quote or to a bare word starts a comment as well, and a single
-# quote or a backslash outside double quotes is a form the guard does not model
+if [[ -n $permission_mode_line ]]; then
+  anchored alter "a # line inside claude_args fails the guard" \
+    "$pm" "${pm_indent}# note
+${pm}" \
+    "claude_args holds a # outside quotes, which the action reads as a comment"
+fi
+# a # glued to a closing quote or to a bare word starts a comment as well
 anchored alter "a # glued to a closing quote fails the guard" \
   ",Bash(git:*)\"" ",Bash(git:*)\"# note" \
   "claude_args holds a # outside quotes"
@@ -242,12 +257,45 @@ if [[ -n $max_turns_line ]]; then
   anchored alter "a # glued to the turn limit fails the guard" \
     "${max_turns_line}" "${max_turns_line}#" "claude_args holds a # outside quotes"
 fi
-anchored alter "a single-quoted span that hides a # fails the guard" \
-  "--permission-mode default" "--permission-mode default '# note'" \
-  "claude_args holds a # outside quotes"
-anchored alter "a backslash outside double quotes fails the guard" \
-  "--permission-mode default" "--permission-mode default \\# note" \
-  "or a single quote or backslash that the guard cannot model"
+# the action splits claude_args with shell-quote, which reads a single quote, a backslash, a
+# $ and a backtick outside double quotes in ways the guard does not model. each character
+# has a case with no # in it, so that the # rule cannot be what fails it.
+if [[ -n $permission_mode_line ]]; then
+  anchored alter "a single-quoted span that hides a # fails the guard" \
+    "$pm" "$pm '# note'" "claude_args holds a # outside quotes"
+  anchored alter "a single quote with no # fails the guard" \
+    "$pm" "$pm 'note'" "claude_args holds a single quote outside double quotes"
+  anchored alter "a backslash with no # fails the guard" \
+    "$pm" "$pm \\note" "claude_args holds a backslash outside double quotes"
+  anchored alter "a backtick fails the guard" \
+    "$pm" "$pm \`note\`" "claude_args holds a backtick outside double quotes"
+  # the action expands $X to nothing, which splices the text around it into one flag
+  anchored alter "a \$ that splices a permission mode flag fails the guard" \
+    "$pm" "$pm --\${X}permission-mode auto" "claude_args holds a \$ outside double quotes"
+  # a quoted span that touches the text beside it is one argument to the action, so the
+  # guard's reading of the list, the flags and the mode differs from the action's
+  anchored alter "a permission mode flag glued to an empty quoted span fails the guard" \
+    "$pm" "$pm --permission-mode\"\" auto" "claude_args glues a quoted span to the text beside it"
+fi
+anchored alter "a value glued to the closing quote of the allowedTools list fails the guard" \
+  "Bash(${copy_path}:*)\"" "Bash(${copy_path}:*)\",Bash" \
+  "claude_args glues a quoted span to the text beside it"
+anchored alter "a second quoted span glued to the allowedTools list fails the guard" \
+  "Bash(${copy_path}:*)\"" "Bash(${copy_path}:*)\"\"Bash\"" \
+  "claude_args glues a quoted span to the text beside it"
+# the separator before --disallowedTools removed, so that the flag touches the closing quote
+if [[ $workflow_text =~ (\"[[:space:]]+--disallowedTools) ]]; then
+  anchored alter "a disallowedTools flag glued to the allowedTools list fails the guard" \
+    "${BASH_REMATCH[1]}" "\"--disallowedTools" \
+    "claude_args glues a quoted span to the text beside it"
+else
+  flunk "a disallowedTools flag glued to the allowedTools list: the workflow has no quote, then space, then --disallowedTools"
+fi
+# the action reads a quote that follows a backslash as escaped, so \\" does not close the
+# prompt for it, and everything up to the next quote is still the prompt
+anchored alter "a prompt that ends in an escaped backslash and a quote fails the guard" \
+  'comments of the pull request."' 'comments of the pull request.\\"' \
+  "claude_args glues a quoted span to the text beside it"
 anchored alter "a bare Bash value after the allowedTools list fails the guard" \
   "Bash(${copy_path}:*)\"" "Bash(${copy_path}:*)\" Bash" \
   "gives --allowedTools a value after its quoted list"
@@ -276,6 +324,12 @@ if [[ -n $max_turns_line ]]; then
 fi
 accept "a # inside the quoted prompt passes the guard" \
   "does not gate merges." "does not gate merges (see #12)."
+# escaped quotes inside the prompt do not end it, early or late, so the sentences and the
+# flags after it are still read
+accept "an escaped quote early in the quoted prompt passes the guard" \
+  "Read REVIEW.md at the repository root" 'Read the \"REVIEW.md\" file at the repository root'
+accept "an escaped quote late in the quoted prompt passes the guard" \
+  'comments of the pull request."' 'comments of the pull request, \"quoted\"."'
 
 alter "a copy step with a condition fails the guard" \
   "      - name: Install Head Reader
