@@ -9,7 +9,8 @@
 // and that claude_args holds no #, single quote, backslash, $ or backtick outside
 // double quotes and no quoted span glued to the text beside it, which the action's
 // shell-style split reads in ways the guard does not model. a span ends at the first
-// quote that no backslash escapes, as it does for the action.
+// quote that no backslash escapes, as in the first, chunking pass of the action's split;
+// a backslash inside a quoted value is otherwise not modelled.
 //
 //   node .github/scripts/check-review-workflow.mjs [workflow file]
 //
@@ -67,8 +68,8 @@ const REQUIRED_PROMPT_SENTENCES = [
 ];
 
 // the value of the double-quoted argument that follows `flag` in claude_args. a backslash
-// escapes the quote it precedes, as in the action's shell-style split, and a lazy match
-// ends the value at the first quote that no backslash escapes.
+// escapes the quote it precedes, as in the chunking pass of the action's shell-style
+// split, and a lazy match ends the value at the first quote that no backslash escapes.
 function argument(claudeArgs, flag) {
   const match = new RegExp(`${flag} "((?:\\\\"|[^"])*?)"`).exec(claudeArgs);
   return match ? match[1] : null;
@@ -148,8 +149,9 @@ function checkWorkflow(workflow) {
       );
   }
   // quoted values are arguments, not flags, so the prompt's own words are not read as flags.
-  // a span ends at the first quote that no backslash escapes, the way the action's
-  // shell-style split ends it, and an escaped quote does not end it.
+  // a span ends at the first quote that no backslash escapes, the way the chunking pass
+  // of the action's shell-style split ends it. a run of backslashes before a quote is not
+  // modelled further, so the prompt should hold a backslash only before a quote.
   const unquoted = claudeArgs.replace(/"(?:\\"|[^"])*?"/g, '""');
   for (const match of unquoted.matchAll(/(?:^|\s)(-{1,2}[A-Za-z][\w-]*)/g)) {
     if (!EXPECTED_CLAUDE_ARGS_FLAGS.includes(match[1]))

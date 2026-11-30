@@ -52,7 +52,9 @@ a fixed command. When you change the workflow, keep these in place:
   double quotes the block holds no single quote, backslash, `$` or backtick, and
   each quoted value is separated from the text beside it by whitespace, since
   the action reads a quoted span that touches other text as one argument. A `$`
-  expands even inside double quotes, so keep it out of the prompt. Put nothing
+  expands even inside double quotes, so keep it out of the prompt, and use a
+  backslash inside the prompt only to escape a quote: the guard does not model
+  other backslashes there, so it cannot vouch for a `#` after them. Put nothing
   after the `--allowedTools` list except the next flag: the action adds every
   later value to the allow list.
 - **Head reader.** The Install Head Reader step copies

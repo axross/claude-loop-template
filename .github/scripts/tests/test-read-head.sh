@@ -117,6 +117,13 @@ max_turns_indent="${max_turns_line%%--*}"
 permission_mode_line="$(grep -oE -- '^[[:space:]]+--permission-mode default' <<<"$workflow_text" | head -n 1 || true)"
 permission_mode_indent="${permission_mode_line%%--*}"
 # the credential input the workflow sets, and the other one an adopter may swap it for
+# the prompt's start and its end, read from the structure rather than its sentences, so an
+# adopter's rewording of the prompt prose does not move them: the prompt starts at the
+# --append-system-prompt flag, and ends at the quote that the live --allowedTools line follows
+prompt_start='--append-system-prompt "'
+allowed_line="$(grep -oE -- '^[[:space:]]+--allowedTools "' <<<"$workflow_text" | head -n 1 || true)"
+prompt_end="\"
+${allowed_line}"
 credential_line="$(grep -oE '^[[:space:]]+(claude_code_oauth_token|anthropic_api_key): .*' <<<"$workflow_text" | head -n 1 || true)"
 credential_indent="${credential_line%%[![:space:]]*}"
 credential_name="${credential_line#"$credential_indent"}"
@@ -291,10 +298,10 @@ if [[ $workflow_text =~ (\"[[:space:]]+--disallowedTools) ]]; then
 else
   flunk "a disallowedTools flag glued to the allowedTools list: the workflow has no quote, then space, then --disallowedTools"
 fi
-# the action reads a quote that follows a backslash as escaped, so \\" does not close the
-# prompt for it, and everything up to the next quote is still the prompt
+# the guard, like the chunking pass of the action's split, reads a quote that follows a
+# backslash as escaped, so \\" does not close the prompt, and the glue rule rejects it
 anchored alter "a prompt that ends in an escaped backslash and a quote fails the guard" \
-  'comments of the pull request."' 'comments of the pull request.\\"' \
+  "$prompt_end" "\\\\${prompt_end}" \
   "claude_args glues a quoted span to the text beside it"
 anchored alter "a bare Bash value after the allowedTools list fails the guard" \
   "Bash(${copy_path}:*)\"" "Bash(${copy_path}:*)\" Bash" \
@@ -323,13 +330,13 @@ if [[ -n $max_turns_line ]]; then
     "${max_turns_line}" "${max_turns_indent}--max-turns 5"
 fi
 accept "a # inside the quoted prompt passes the guard" \
-  "does not gate merges." "does not gate merges (see #12)."
+  "$prompt_start" "${prompt_start}(see #12) "
 # escaped quotes inside the prompt do not end it, early or late, so the sentences and the
 # flags after it are still read
 accept "an escaped quote early in the quoted prompt passes the guard" \
-  "Read REVIEW.md at the repository root" 'Read the \"REVIEW.md\" file at the repository root'
+  "$prompt_start" "${prompt_start}"'Read the \"REVIEW.md\" file. '
 accept "an escaped quote late in the quoted prompt passes the guard" \
-  'comments of the pull request."' 'comments of the pull request, \"quoted\"."'
+  "$prompt_end" ' \"quoted\".'"$prompt_end"
 
 alter "a copy step with a condition fails the guard" \
   "      - name: Install Head Reader
