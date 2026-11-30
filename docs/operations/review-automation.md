@@ -46,8 +46,10 @@ a fixed command. When you change the workflow, keep these in place:
 - **Permission mode.** `--permission-mode default` makes the list strict. The
   action's default is auto mode, where a call outside the list can still run
   after a safety review. Do not add a second mode flag.
-- **No `#` in `claude_args`.** The action splits the block like a shell, so an
-  unquoted `#` starts a comment and drops every argument after it.
+- **No `#`, single quote or backslash outside double quotes in `claude_args`.**
+  The action splits the block like a shell, so an unquoted `#` starts a comment
+  and drops every argument after it. Put nothing after the `--allowedTools` list
+  except the next flag: the action adds every later value to the allow list.
 - **Head reader.** The Install Head Reader step copies
   `.github/scripts/read-head.sh` to `/usr/local/libexec/claude-review/read-head`,
   root-owned with mode 555, and fails the job unless the copy, its directories
@@ -70,9 +72,11 @@ bash .github/scripts/tests/test-read-head.sh
 ```
 
 The test runs `node .github/scripts/check-review-workflow.mjs`, which fails on a
-change to the boundary above. It then checks that the guard rejects altered
-copies of the workflow, runs the workflow's own copy step and exercises the
-installed reader against a stand-in `gh`.
+change to the tool lists, the permission mode, the single credential input, the
+copy step, the two prompt sentences and the no-`#` rule above. It then checks
+that the guard rejects altered copies of the workflow, runs the workflow's own
+copy step and exercises the installed reader against a stand-in `gh`. It does
+not check the job permissions or `persist-credentials`, so review those by hand.
 
 - It accepts the documented adaptations: either `claude_code_oauth_token` or
   `anthropic_api_key`, and any `--max-turns`.

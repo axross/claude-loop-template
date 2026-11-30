@@ -536,8 +536,9 @@ Then configure the two fixed pieces:
   `--max-turns`, and fails on a change to the head-reading boundary. It is
   Linux only, and its root-only cases need root or passwordless sudo. Where it
   cannot run locally, rely on `review-workflow-check.yaml` in the adapting pull
-  request. [Review automation](./docs/operations/review-automation.md) covers
-  the check.
+  request. If the project's default branch is not `main`, change `main` in the
+  `push` trigger of `.github/workflows/review-workflow-check.yaml` to match.
+  [Review automation](./docs/operations/review-automation.md) covers the check.
 - **`branch-governance-audit.yaml`** — set `AGENT_PREFIX` to the push-allowed
   branch prefix `AGENTS.md` names, if the project uses something other than
   `claude/`.
