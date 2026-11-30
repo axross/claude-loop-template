@@ -41,15 +41,20 @@ a fixed command. When you change the workflow, keep these in place:
 
 - **Tool list.** `--allowedTools` names the inline-comment tool, `Read`, `Grep`,
   `Glob`, three `gh pr` subcommands (`view`, `diff`, `comment`) and the head
-  reader. `--disallowedTools` denies `git`, `Task` and `Agent`. There is no
-  general `Bash`.
+  reader. `--disallowedTools` denies `WebFetch`, `WebSearch`, `Task`, `Agent`
+  and `Bash(git:*)`. There is no general `Bash`.
 - **Permission mode.** `--permission-mode default` makes the list strict. The
   action's default is auto mode, where a call outside the list can still run
   after a safety review. Do not add a second mode flag.
-- **No `#`, single quote or backslash outside double quotes in `claude_args`.**
-  The action splits the block like a shell, so an unquoted `#` starts a comment
-  and drops every argument after it. Put nothing after the `--allowedTools` list
-  except the next flag: the action adds every later value to the allow list.
+- **Quoting in `claude_args`.** The action splits the block like a shell. A `#`
+  is allowed only inside a double-quoted value such as the prompt, because an
+  unquoted `#` starts a comment and drops every argument after it. Outside
+  double quotes the block holds no single quote, backslash, `$` or backtick, and
+  each quoted value is separated from the text beside it by whitespace, since
+  the action reads a quoted span that touches other text as one argument. A `$`
+  expands even inside double quotes, so keep it out of the prompt. Put nothing
+  after the `--allowedTools` list except the next flag: the action adds every
+  later value to the allow list.
 - **Head reader.** The Install Head Reader step copies
   `.github/scripts/read-head.sh` to `/usr/local/libexec/claude-review/read-head`,
   root-owned with mode 555, and fails the job unless the copy, its directories
@@ -73,7 +78,7 @@ bash .github/scripts/tests/test-read-head.sh
 
 The test runs `node .github/scripts/check-review-workflow.mjs`, which fails on a
 change to the tool lists, the permission mode, the single credential input, the
-copy step, the two prompt sentences and the no-`#` rule above. It then checks
+copy step, the two prompt sentences and the quoting rules above. It then checks
 that the guard rejects altered copies of the workflow, runs the workflow's own
 copy step and exercises the installed reader against a stand-in `gh`. It does
 not check the job permissions or `persist-credentials`, so review those by hand.
