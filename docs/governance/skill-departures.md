@@ -263,7 +263,7 @@ The [Claude Code reviewer procedure](../../CLAUDE.md#reviewer-instances) follows
   question). The maintainer chose to keep the App token and record the
   remaining exposure.
 - **Scope:** the token of `.github/workflows/claude-review.yaml`.
-- **Adopted by:** the maintainer merged this pull request.
+- **Adopted by:** the maintainer merged [PR #92](https://github.com/axross/claude-loop-template/pull/92).
 - **Reassess when:**
   - axross/skills#773 concludes; adopting `github_token` brings back
     `pull-requests: write` and `issues: write` for the job;
