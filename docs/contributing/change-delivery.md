@@ -78,3 +78,8 @@ sets the conditions for ending the wait. Apply the [ready gate](../../.claude/sk
 before marking the pull request ready. If pre-push review was unavailable,
 the [authorized-draft exception](#when-pre-push-review-cannot-run) still applies.
 A successful delivery run ends at ready. Only the maintainer merges.
+
+If the run ends without reaching ready, as under the
+[authorized-draft exception](#when-pre-push-review-cannot-run) or after the
+post-push route was declined, unsubscribe from the pull request's activity in
+the same turn as the report that ends the run, if the run subscribed.

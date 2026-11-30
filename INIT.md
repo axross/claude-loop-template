@@ -94,9 +94,9 @@ merge rather than clobber:
   canonical Claude Code entry and already loads `AGENTS.md`. Move the old file's
   repository facts to `AGENTS.md` or `docs/`, where every host reads them, and
   keep only what is specific to Claude Code and to this project, appended to the
-  template's file under a project heading of its own. Its link to the deviation
-  register targets `docs/governance/skill-departures.md`; keep that document, or
-  repoint the link at wherever the project records that deviation.
+  template's file under a project heading of its own. Its links to the deviation
+  register target `docs/governance/skill-departures.md`; keep that document, or
+  repoint the links at wherever the project records those deviations.
 - **Existing `.gitignore`** — keep the project's entries. Add the local
   settings and environment files from Step 6 (`/.claude/settings.json`,
   `/.claude/settings.local.json` and `.env.local`), plus the directories
