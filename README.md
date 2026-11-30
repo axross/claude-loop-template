@@ -23,7 +23,8 @@ service.
 ├── skills-lock.json         # what is installed under .claude/skills/, and from where
 ├── docs/                    # engineering guidance in Open Knowledge Format (OKF) v0.3
 ├── .github/
-│   └── workflows/           # fixed: CI reviewer, merge checks, branch-governance audit;
+│   ├── scripts/             # fixed: the CI reviewer's head reader, its workflow check and their tests
+│   └── workflows/           # fixed: CI reviewer, review-workflow check, merge checks, branch-governance audit;
 │                            # plus template-checks.yaml, this repo's own CI (deleted during INIT)
 └── .claude/
     ├── skills/              # skills INSTALLED from axross/skills — generated, never hand-edited
@@ -56,7 +57,7 @@ management. The stack-specific rest of the library — framework, UI, vendor, an
 runner layers — is chosen during adaptation, in INIT Step 4.
 
 Reading the installed skills works from a fresh checkout. Installing or
-refreshing them with `npx skills` requires Node and network access. The documentation
+refreshing them with `npx --yes skills@1.9.1` requires Node and network access. The documentation
 check needs a one-time setup on each runner and can then run offline. See
 [Verify a documentation change](./docs/contributing/verify-documentation.md)
 for the setup and verification commands.

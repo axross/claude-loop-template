@@ -1,16 +1,18 @@
 ---
 type: Procedure
 title: Operate the CI reviewer
-description: Set up the GitHub reviewer and diagnose a requested review that has produced no result.
+description: Set up the GitHub reviewer, keep its head reader and review-workflow check working, and diagnose a requested review that has produced no result.
 ---
 
 # Operate the CI reviewer
 
-Use this procedure when enabling the template's automated reviewer or when
-an authorized request has produced no review. The [review workflow](../../.github/workflows/claude-review.yaml)
+Use this procedure when enabling the template's automated reviewer, when
+changing the review workflow, or when an authorized request has produced no
+review. The [review workflow](../../.github/workflows/claude-review.yaml)
 runs a separate Claude Code session on GitHub under a bot identity. It
-reads the trusted review instructions from the base checkout and treats the
-proposed change as review material. [REVIEW.md](../../REVIEW.md#adopted-review-arrangements)
+reads the trusted review instructions from the base checkout, reads head
+files only through a fixed head reader, and treats the proposed change as
+review material. [REVIEW.md](../../REVIEW.md#adopted-review-arrangements)
 defines how the reviewer posts its findings and summary.
 
 ## Configure the reviewer
@@ -23,9 +25,78 @@ Before requesting the first review, prepare the GitHub App, its credential and t
    configure the repository Actions secret `CLAUDE_CODE_OAUTH_TOKEN`. For API
    billing, set the secret `ANTHROPIC_API_KEY` and change the workflow input
    to `anthropic_api_key`.
-3. Confirm that the review workflow and its comment trigger are active on
+3. Run the job on a GitHub-hosted Ubuntu runner, as the workflow does. Its
+   Install Head Reader step needs passwordless `sudo`, which those runners
+   provide; on a runner without it, the job fails at that step.
+4. Confirm that the review workflow and its comment trigger are active on
    the default branch. GitHub runs an issue-comment workflow from that
    branch, so the pull request that introduces it cannot invoke its own copy.
+
+After adapting the workflow, [run the review-workflow check](#check-the-review-workflow).
+
+## Read head files through the fixed reader
+
+The reviewer runs under a strict tool list and reads head files only through
+a fixed command. When you change the workflow, keep these in place:
+
+- **Tool list.** `--allowedTools` names the inline-comment tool, `Read`, `Grep`,
+  `Glob`, three `gh pr` subcommands (`view`, `diff`, `comment`) and the head
+  reader. `--disallowedTools` denies `WebFetch`, `WebSearch`, `Task`, `Agent`
+  and `Bash(git:*)`. There is no general `Bash`.
+- **Permission mode.** `--permission-mode default` makes the list strict. The
+  action's default is auto mode, where a call outside the list can still run
+  after a safety review. Do not add a second mode flag.
+- **Quoting in `claude_args`.** The action splits the block like a shell. A `#`
+  is allowed only inside a double-quoted value such as the prompt, because an
+  unquoted `#` starts a comment and drops every argument after it. Outside
+  double quotes the block holds no single quote, backslash, `$` or backtick, and
+  each quoted value is separated from the text beside it by whitespace, since
+  the action reads a quoted span that touches other text as one argument. A `$`
+  expands even inside double quotes, so keep it out of the prompt, and use a
+  backslash inside the prompt only to escape a quote: the guard does not model
+  other backslashes there, so it cannot vouch for a `#` after them. Put nothing
+  after the `--allowedTools` list except the next flag: the action adds every
+  later value to the allow list.
+- **Head reader.** The Install Head Reader step copies
+  `.github/scripts/read-head.sh` to `/usr/local/libexec/claude-review/read-head`,
+  root-owned with mode 555, and fails the job unless the copy, its directories
+  and the tools it runs are root-owned and not writable by others. The reader
+  takes the head SHA from `gh pr view --json headRefOid`, a path and an optional
+  line range, and writes no files.
+- **Job permissions.** The job holds `contents: read` and `id-token: write`,
+  and the checkout keeps no Git credentials.
+- **Token.** The reviewer's `gh` calls run under the Claude App token, which the
+  job's scopes do not bound. The [deviation register](../governance/skill-departures.md#deviation--the-ci-reviewer-runs-with-the-claude-app-token)
+  records that exposure and when to reassess it.
+
+## Check the review workflow
+
+Run the check after any edit to `.github/workflows/claude-review.yaml` or
+`.github/scripts/`:
+
+```bash
+bash .github/scripts/tests/test-read-head.sh
+```
+
+The test runs `node .github/scripts/check-review-workflow.mjs`, which fails on a
+change to the tool lists, the permission mode, the single credential input, the
+copy step, the two prompt sentences and the quoting rules above. It then checks
+that the guard rejects altered copies of the workflow, runs the workflow's own
+copy step and exercises the installed reader against a stand-in `gh`. It does
+not check the job permissions or `persist-credentials`, so review those by hand.
+
+- It accepts the documented adaptations: either `claude_code_oauth_token` or
+  `anthropic_api_key`, and any `--max-turns`.
+- It needs Linux, `jq`, `setpriv`, `namei`, GNU `stat`, `readlink -f` and
+  `base64 --wrap`.
+- Its root-only cases need root or passwordless `sudo`. Locally they skip with a
+  note when neither is available; on GitHub Actions they fail instead.
+- The [review-workflow check workflow](../../.github/workflows/review-workflow-check.yaml)
+  runs the same command on a pull request or a push to the default branch that
+  touches either workflow or `.github/scripts/`. Its triggers are path-filtered,
+  so do not make it a required status check.
+- The check guards against a mistake. A pull request can also edit the check, so
+  it does not replace human review of a change to this boundary.
 
 ## Diagnose a missing review
 
@@ -39,6 +110,21 @@ run in GitHub Actions and the reviewer's posted result:
   owner, member or collaborator.
 - If the job ran but the expected review is missing, check the installed
   App, the configured Actions secret and the corresponding workflow input.
+- If the job failed at Install Head Reader, read the step's log. It names the
+  path, tool or ownership check that failed. A runner without passwordless
+  `sudo`, a tool that is missing or not root-owned, or a copy destination the
+  step refuses each fail it on purpose; fix the cause and run
+  [the check](#check-the-review-workflow) before trying again.
+- If the job succeeded but the reviewer posted nothing, open the Claude Review
+  step's log for a denied tool call. The strict tool list refuses any command
+  it does not name, so a plugin update that needs another command posts nothing.
+  Add that one command to the allow list only after review, and run the check,
+  which fails until the guard's expected list changes with it.
+- If a step fails with a 403 "Resource not accessible by integration", the
+  likely cause is an action release that has started writing with the job
+  token. Check the step's log, then restore the missing scope on the job, or
+  reassess the
+  [App-token deviation](../governance/skill-departures.md#deviation--the-ci-reviewer-runs-with-the-claude-app-token).
 - Look for the reviewer's summary on the pull request, with inline comments
   where it found issues on the diff. A successful job or a silent reviewer
   alone does not establish a clean review. Follow the

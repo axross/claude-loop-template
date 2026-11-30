@@ -37,7 +37,8 @@ working setup for one concrete project.
 > **Fixed vs. configured — do not ask about these.** This template targets
 > **Claude Code specifically**: there is no "which agent?" choice. The change
 > loop (`loop-engineering`) and the **post-push review channel** it drives
-> (`REVIEW.md`, the `.github/workflows/`, and the `github-operation` skill) are
+> (`REVIEW.md`, the `.github/workflows/`, the `.github/scripts/` that guard the
+> CI reviewer, and the `github-operation` skill) are
 > **fixed infrastructure** — INIT *configures and adapts* them but **never asks
 > whether to keep them, and never deletes them.** The installed core skills are
 > the cross-project set and all stay; what Step 1 and Step 4 resolve is which
@@ -261,8 +262,9 @@ and conventions). Ask each area that applies:
 
     **Not on this list — fixed, do not ask:** GitHub operations
     (`github-operation`), the change loop (`loop-engineering`), and the
-    post-push review channel (`REVIEW.md` and the `.github/workflows/`) are
-    **fixed infrastructure** (see the "Fixed vs. configured" note at the top).
+    post-push review channel (`REVIEW.md`, the `.github/workflows/` and the
+    `.github/scripts/`) are **fixed infrastructure** (see the "Fixed vs.
+    configured" note at the top).
     INIT configures and adapts them but never offers them up for deletion;
     record them as kept, and resolve their markers as "keep + adapt" in Step 4.
 
@@ -444,13 +446,13 @@ Consult the library's own catalog rather than a list copied here, which would
 go stale the moment upstream adds a skill:
 
 ```bash
-npx skills add axross/skills --list
+npx --yes skills@1.9.1 add axross/skills --list
 ```
 
 Install each one the project actually needs, naming them explicitly:
 
 ```bash
-npx skills add axross/skills --agent claude-code --yes --copy \
+npx --yes skills@1.9.1 add axross/skills --agent claude-code --yes --copy \
   --skill <name> --skill <name>
 ```
 
@@ -497,9 +499,10 @@ grep -rn 'INIT:OPTIONAL' .claude .github AGENTS.md REVIEW.md README.template.md
 ```
 
 **The loop machinery is fixed — never deleted here.** `REVIEW.md`, the
-`.github/workflows/`, and the `github-operation` + `loop-engineering` skills are
-permanent (see the "Fixed vs. configured" note at the top of this file):
-resolve their markers as "keep + adapt", never as a deletion.
+`.github/workflows/`, `.github/scripts/`, and the `github-operation` +
+`loop-engineering` skills are permanent (see the "Fixed vs. configured" note at
+the top of this file): resolve their markers as "keep + adapt", never as a
+deletion.
 
 For each remaining marked section:
 
@@ -527,6 +530,15 @@ Then configure the two fixed pieces:
   triggers also deletes the `AGENTS.md` override block (key
   `POST_PUSH_OVERRIDE`), after which the fallback reviewer subagent is the
   post-push review route.
+
+  After adapting the workflow, run `bash .github/scripts/tests/test-read-head.sh`.
+  The check accepts the documented adaptations, either credential input and any
+  `--max-turns`, and fails on a change to the head-reading boundary. It is
+  Linux only, and its root-only cases need root or passwordless sudo. Where it
+  cannot run locally, rely on `review-workflow-check.yaml` in the adapting pull
+  request. If the project's default branch is not `main`, change `main` in the
+  `push` trigger of `.github/workflows/review-workflow-check.yaml` to match.
+  [Review automation](./docs/operations/review-automation.md) covers the check.
 - **`branch-governance-audit.yaml`** — set `AGENT_PREFIX` to the push-allowed
   branch prefix `AGENTS.md` names, if the project uses something other than
   `claude/`.
@@ -763,7 +775,9 @@ human authorization, and an agent never grants it to itself.
   `.github/workflows/template-checks.yaml` (the template repository's own CI).
   None of these are meant to survive adaptation; a leftover copy is dead
   weight that only rots. The checkers `init.sh check` calls are **not** INIT
-  tooling — they ship inside installed skills and stay. Before deleting
+  tooling — they ship inside installed skills and stay. `.github/scripts/` and
+  `.github/workflows/review-workflow-check.yaml` belong to the CI reviewer, so
+  they stay unconditionally, like the reviewer itself. Before deleting
   `template-checks.yaml`, copy whichever of its two jobs the project wants as
   an ongoing gate into `merge-checks.yaml`: the relative-link check, and the
   whole-root documentation check. Copy the setup steps with each job you

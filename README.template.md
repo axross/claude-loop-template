@@ -121,6 +121,7 @@ tests cover versus e2e, and which checks gate a merge. -->
 | Type-check | `{{TYPECHECK_CMD}}` <!-- INIT:OPTIONAL key=TYPED_LANGUAGE — delete this row for an untyped language. --> |
 | Unit tests | `{{UNIT_TEST_CMD}}` <!-- INIT:OPTIONAL key=UNIT_TESTS — delete this row if the project has no unit suite. --> |
 | E2E tests | `{{E2E_TEST_CMD}}` <!-- INIT:OPTIONAL key=E2E_TESTS — delete this row if the project has no e2e suite. --> |
+| Review workflow check | `bash .github/scripts/tests/test-read-head.sh` (Linux only; its root-only cases need root or passwordless sudo) |
 
 This table is the authoritative list of the project's commands, for human
 contributors and agents alike. Run format and lint after every change, and the
