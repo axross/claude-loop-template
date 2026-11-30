@@ -55,19 +55,22 @@ other answers narrow it:
   single-agent, and
   [when pre-push review cannot run](./docs/contributing/change-delivery.md#when-pre-push-review-cannot-run)
   governs the rest of the run.
-- **Neither.** No pull request opens and no subagent runs after the gate; that
-  section governs the rest of the run, and the review route and watching are
-  inapplicable.
+- **Neither.** No pull request opens and no subagent runs after the gate. The
+  pre-push and post-push review gates are reported unmet,
+  [when pre-push review cannot run](./docs/contributing/change-delivery.md#when-pre-push-review-cannot-run)
+  governs the branch, and the review route and watching are inapplicable.
 - **Route declined.** The pull request stays draft and the post-push review gate
   is reported unmet.
-- **Watching declined.** Each CI or review result becomes a human wait, and
-  nothing is scheduled in place of the subscription, as
+- **Watching declined.** Each CI or review result becomes a human wait. Where
+  the subscription route exists, nothing is scheduled in its place, as
   [the register](./docs/governance/skill-departures.md#deviation--watching-conditioned-on-the-humans-confirmation)
   records. A subagent's completion notification still resumes the run.
 
-**Guidelines** (the first two carry out
+The first two guidelines carry out
 [the register entry](./docs/governance/skill-departures.md#deviation--the-explicit-request-is-asked-again-not-carried-forward)
-on asking again):
+on asking again.
+
+**Guidelines:**
 
 - MUST repeat the confirmation with every revised plan, whatever prompted the
   revision.
@@ -86,7 +89,8 @@ Asking these four together is a maintainer-approved, permanent deviation from
 This host works as follows:
 
 - `AskUserQuestion` is the channel for every decision put to the human. A
-  subagent cannot ask the human (see `professional-behavior` Asking the Human).
+  subagent cannot ask the human (see `professional-behavior` Asking the Human ›
+  Returning a Question You Cannot Ask).
 - A fallback post-push reviewer's spawn call carries `isolation: worktree`.
 - Subagents run in the background. Their completion notification is how
   delegated work reports back, and the run resumes on it.
@@ -102,7 +106,7 @@ records the departure. On this host:
   place of closing one. The agent id is a host handle that this host marks as
   not for user-facing text, and a task id is transient. The run records neither
   in run state and quotes neither to the human.
-- The spawn description names the role and round, so run state identifies each
+- The spawn description names the role and round, so run state records each
   instance by those, with its reviewed commit, its end and closure status and,
   for a fallback post-push reviewer, the locator of its posted review.
 - At a stop, for an instance that is still running, the run inspects the pull
@@ -117,8 +121,8 @@ records the departure. On this host:
 ## Waiting on a Pull Request
 
 `loop-engineering` owns the waiting rule (Post-Push Review and Readiness ›
-Waiting Bound). On this host the pull request activity subscription is the
-route:
+Waiting Bound). Where the host provides the two tools below, the pull request
+activity subscription is the route:
 
 - After the pull request opens, and only when watching was confirmed, call
   `mcp__claude-code-remote__subscribe_pr_activity`.
