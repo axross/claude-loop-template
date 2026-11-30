@@ -4,7 +4,11 @@
 // entry and the prompt, the copy step's place between the checkout and the action and
 // its lack of a condition, and the prompt's two prohibitions. it also checks that
 // claude_args sets the default permission mode exactly once, that the action gets
-// exactly one credential input, and that claude_args holds no # outside quotes.
+// exactly one credential input, that nothing but the next flag follows the
+// --allowedTools list (the action adds every value after that flag to the allow list),
+// and that claude_args holds no # outside double quotes, nor a single quote or a
+// backslash there, which the action's shell-style split reads in ways the guard does
+// not model.
 //
 //   node .github/scripts/check-review-workflow.mjs [workflow file]
 //
@@ -140,8 +144,9 @@ function checkWorkflow(workflow) {
         `the Claude Review step sets the input ${input}, which the guard does not expect`,
       );
   }
-  // quoted values are arguments, not flags, so the prompt's own words are not read as flags
-  const unquoted = claudeArgs.replace(/"[^"]*"/g, '""');
+  // quoted values are arguments, not flags, so the prompt's own words are not read as flags;
+  // a backslash escapes the quote it precedes
+  const unquoted = claudeArgs.replace(/"(?:[^"\\]|\\.)*"/g, '""');
   for (const match of unquoted.matchAll(/(?:^|\s)(-{1,2}[A-Za-z][\w-]*)/g)) {
     if (!EXPECTED_CLAUDE_ARGS_FLAGS.includes(match[1]))
       problems.push(
@@ -167,10 +172,16 @@ function checkWorkflow(workflow) {
   }
 
   // the action splits claude_args like a shell, so an unquoted # starts a comment that
-  // drops every argument after it
-  if (/(?:^|\s)#/.test(unquoted))
+  // drops every argument after it. the guard models only double-quoted spans, so a single
+  // quote or a backslash outside them is refused as well.
+  if (/[#'\\]/.test(unquoted))
     problems.push(
-      "claude_args holds a # outside quotes, which the action reads as a comment",
+      "claude_args holds a # outside quotes, which the action reads as a comment, or a single quote or backslash that the guard cannot model",
+    );
+  // the action adds every value after --allowedTools to the allow list, up to the next flag
+  if (/--allowedTools\s+""\s+[^-\s]/.test(unquoted))
+    problems.push(
+      "claude_args gives --allowedTools a value after its quoted list, which the action adds to the allow list",
     );
 
   const modes = flagValues(unquoted, PERMISSION_MODE_FLAG);

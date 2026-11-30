@@ -40,6 +40,7 @@ name: Claude Code Review
 #      To use pay-as-you-go API billing instead of a subscription, set an
 #      ANTHROPIC_API_KEY secret and swap the `claude_code_oauth_token` input
 #      below for `anthropic_api_key`.
+#
 # the job also needs a GitHub-hosted Ubuntu runner with passwordless sudo, for
 # the Install Head Reader step. after adapting this file, run
 # `bash .github/scripts/tests/test-read-head.sh`; docs/operations/review-automation.md
