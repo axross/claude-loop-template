@@ -537,8 +537,8 @@ Then configure the two fixed pieces:
   fails on a change to the workflow or job permissions, a checkout input, a
   second job, or the `--settings` flag or its path. The settings file that the
   Write Review Settings step writes holds `effortLevel` only, and is where an
-  adopter changes the CI reviewer's effort; any other key could widen the
-  reviewer's tools. The check is Linux only, and its root-only cases need root
+  adopter changes the CI reviewer's effort; any other key could widen what the
+  reviewer may run. The check is Linux only, and its root-only cases need root
   or passwordless sudo. Where it cannot run locally, rely on
   `review-workflow-check.yaml` in the adapting pull
   request. If the project's default branch is not `main`, change `main` in the
@@ -688,8 +688,9 @@ the `.claude/` binding. When changing the binding, update its
 
 - `.claude/settings.example.json` is the one committed settings file. It wires
   the `SessionStart` hook, sets the default reasoning effort (`effortLevel`;
-  ships as `xhigh`, for local sessions: the CI reviewer's effort is set in the
-  review workflow's settings step), and stamps `{{PROJECT_NAME}}` onto the
+  ships as `xhigh` for the agent's own sessions, local and cloud; the CI
+  reviewer's effort is set in the review workflow's Write Review Settings
+  step), and stamps `{{PROJECT_NAME}}` onto the
   OpenTelemetry resource attributes. It configures no endpoint and no
   credential, so telemetry
   stays off until the project sets it up; delete the `env` block if the project

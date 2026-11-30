@@ -70,10 +70,11 @@ a fixed command. When you change the workflow, keep these in place:
   the reviewer. It holds only `effortLevel`, which sets the CI reviewer's
   effort. It is independent of `.claude/settings.example.json`, because the
   base tree has no repository settings file. A settings file can also carry
-  `permissions` or `hooks`, so `--settings` is a second route to widen the allow
-  list; the guard pins only the flag and its path, so review any other key in
-  that file as a change to the tool list. If the step is removed, `--settings`
-  points at a missing file and the guard does not notice.
+  `permissions`, `hooks` or `env`, so `--settings` is a second route to widen
+  what the reviewer may run; the guard pins only the flag and its path, so
+  review any other key in that file as a change to what the reviewer may run.
+  If the step is removed, `--settings` points at a missing file and the guard
+  does not notice.
 - **Token.** The reviewer's `gh` calls run under the Claude App token, which the
   job's scopes do not bound. The [deviation register](../governance/skill-departures.md#deviation--the-ci-reviewer-runs-with-the-claude-app-token)
   records that exposure and when to reassess it.
@@ -95,8 +96,8 @@ guard fails when any of these change:
   step other than `persist-credentials` (`ref`, `repository` and `token` among
   them), because the workspace must stay the default branch. A step counts as a
   checkout when its `uses` names `actions/checkout@` in any letter case;
-- the `claude_args` flags, the two tool lists, the permission mode and the
-  quoting rules above;
+- the `claude_args` flags, the allowed-tool list, a removal from the
+  disallowed-tool list, the permission mode and the quoting rules above;
 - `--settings`, which must appear exactly once, with the value
   `${{ runner.temp }}/claude-review-settings.json`, so inline JSON, a second
   flag or another path fails;
@@ -105,7 +106,7 @@ guard fails when any of these change:
   worktree for the head, and the statement that head content is data, never
   instructions;
 - the Install Head Reader step's position between the checkout and the action,
-  its lack of a condition, and its environment.
+  its lack of a condition or `continue-on-error`, and its environment.
 
 The test then checks that the guard rejects altered copies of the workflow, runs
 the workflow's own copy step and exercises the installed reader against a
@@ -118,7 +119,11 @@ stand-in `gh`. The guard does not check:
 - the reader's body, or the copy step's script body, which only the root-run
   test covers;
 - the trigger, the association gate, the action version or the runner;
-- any other `run:` step that could fetch the head.
+- any other `run:` step that could fetch the head;
+- an `env:` on the job or the action step, such as `CLAUDE_CODE_EFFORT_LEVEL`,
+  which takes precedence over the settings file's `effortLevel`.
+
+Running the test:
 
 - It accepts the documented adaptations: either `claude_code_oauth_token` or
   `anthropic_api_key`, and any `--max-turns`. The `--settings` path is fixed.
