@@ -152,27 +152,49 @@ The [Claude Code reviewer procedure](../../CLAUDE.md#reviewer-instances) follows
   non-resumable. For a reviewer in a cloud session the documentation describes no
   step that ends it: archiving only removes the session from the list, and a
   reopened expired environment can resume the subagents it reports as
-  resumable. A plan-review or pre-push reviewer posts nothing, so its identity is a label,
-  and the host marks the agent id that could stand for it as not for user-facing
-  text.
+  resumable. A plan-review or pre-push reviewer posts nothing, so its identity is
+  a label. The agent id that could stand for it is marked as not for user-facing
+  text in the cloud host's Agent tool results, so in cloud sessions it cannot be
+  recorded; in other sessions not recording it is the project's choice, given
+  under Why.
 - **What this project does instead:** the run never messages or resumes a
   reviewer instance, and records each one by role, round, reviewed commit, end and
   closure status and, for a fallback post-push reviewer, the locator of its
-  posted review. It reports each instance it cannot close as unclosed, naming it
-  by that record, and still completes and may mark the pull request ready.
+  posted review. It stops a reviewer that is still running at a stop with
+  `TaskStop`, without waiting on the human, in every session type. It reports
+  each instance it cannot close as unclosed, naming it by that record, and still
+  completes and may mark the pull request ready.
 - **Why:** the documentation describes no step that closes a finished reviewer,
-  so a handoff with a concrete step cannot be written. The agent id is marked as
-  not for user-facing text, so it cannot serve as the identity the run records
-  and reports; that marking is observed in the cloud host's Agent tool results,
-  and the Claude Code documentation does not state it.
+  so a handoff with a concrete step cannot be written. Two further choices carry
+  their own grounds:
+  - **The agent id.** The marking is observed only in cloud sessions, in the
+    cloud host's Agent tool results; the
+    [documentation](https://code.claude.com/docs/en/sub-agents#resume-subagents) lets a user ask
+    Claude for the id. The project still records no id in any session type,
+    because run state is posted in issue comments readable by anyone who can read
+    the repository, because the installed rule distinguishes a durable identity
+    from a transient worker handle and Claude Code keeps a subagent's transcript
+    and resumption within its own session, and because no step the run takes
+    needs it recorded, `TaskStop` using the handle the spawn returned, which is
+    also why it is not quoted to the human.
+  - **`x` in `/tasks`.** Checked on 2026-12-01 against
+    [the subagent documentation](https://code.claude.com/docs/en/sub-agents#resume-subagents):
+    `x` in `/tasks` is a documented step that stops a running subagent, after
+    which Claude's messages to it are refused, though it is not documented as
+    ending the instance. The maintainer chose a non-waiting `TaskStop` in every session type
+    instead, and after `TaskStop`, `x` has no documented effect on
+    resumability.
 - **Scope:** reviewer subagents on Claude Code. The section's other limbs still
   apply: the run verifies the posted result, records the round, the locator and
   the closure status, and asks for cleanup permission where a permission boundary
   prevents closure.
 - **Adopted by:** the maintainer merged [PR #84](https://github.com/axross/claude-loop-template/pull/84),
-  closing [issue #83](https://github.com/axross/claude-loop-template/issues/83).
-- **Reassess when:** the host documents a step that closes a reviewer instance or
-  a checkable identity for one, or the installed section changes.
+  closing [issue #83](https://github.com/axross/claude-loop-template/issues/83);
+  revised in [PR #99](https://github.com/axross/claude-loop-template/pull/99).
+- **Reassess when:** the host documents a step that closes or ends a reviewer
+  instance, including a stopped or finished one, or a checkable identity for
+  one, the project chooses `x` over `TaskStop`, or the installed section
+  changes.
 - **Status:** Active.
 
 ### Deviation — the CI reviewer runs with the Claude App token

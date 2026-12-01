@@ -61,8 +61,10 @@ other answers narrow it:
   governs the branch, and the review route and watching are inapplicable.
 - **Route declined.** The pull request stays draft and the post-push review gate
   is reported unmet.
-- **Watching declined.** Each CI or review result becomes a human wait. Where
-  the subscription route exists, nothing is scheduled in its place, as
+- **Watching declined.** Each CI or review result becomes a human wait, and
+  nothing is scheduled in its place:
+  [Waiting on a Pull Request](#waiting-on-a-pull-request) governs scheduling.
+  Where the subscription route exists, declining it is the departure
   [the register](./docs/governance/skill-departures.md#deviation--watching-conditioned-on-the-humans-confirmation)
   records. A subagent's completion notification still resumes the run.
 
@@ -103,9 +105,10 @@ this host allows, and
 records the departure. On this host:
 
 - The run never messages or resumes a reviewer instance; this is what it does in
-  place of closing one. The agent id is a host handle that this host marks as
-  not for user-facing text, and a task id is transient. The run records neither
-  in run state and quotes neither to the human.
+  place of closing one. In cloud sessions the host's Agent tool results mark the
+  agent id as not for user-facing text, and a task id is transient. In every
+  session type the run records neither in run state and quotes neither to the
+  human.
 - The spawn description names the role and round, so run state records each
   instance by those, with its reviewed commit, its end and closure status and,
   for a fallback post-push reviewer, the locator of its posted review.
