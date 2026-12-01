@@ -61,8 +61,10 @@ other answers narrow it:
   governs the branch, and the review route and watching are inapplicable.
 - **Route declined.** The pull request stays draft and the post-push review gate
   is reported unmet.
-- **Watching declined.** Each CI or review result becomes a human wait. Where
-  the subscription route exists, nothing is scheduled in its place, as
+- **Watching declined.** Each CI or review result becomes a human wait, and
+  nothing is scheduled in its place:
+  [Waiting on a Pull Request](#waiting-on-a-pull-request) governs scheduling.
+  Where the subscription route exists, declining it is the departure
   [the register](./docs/governance/skill-departures.md#deviation--watching-conditioned-on-the-humans-confirmation)
   records. A subagent's completion notification still resumes the run.
 
