@@ -105,9 +105,10 @@ Check the condition that applies to your checkout:
   `WorktreeCreate` hook creates the worktree. Desktop worktree sessions read
   settings from the main checkout. List `.claude/settings.json` in
   `.worktreeinclude` so that a `--worktree` checkout gets the copy. The
-  documentation does not mention cloud sessions or `EnterWorktree` by name, so
-  whether the copy reaches a cloud session's subagent worktrees or an
-  `EnterWorktree` worktree is unverified here. The
+  worktrees documentation does not mention cloud sessions, and its
+  `.worktreeinclude` section does not name `EnterWorktree`, so whether the copy
+  reaches a cloud session's subagent worktrees or an `EnterWorktree` worktree
+  is unverified here. The
   [subagent documentation](https://code.claude.com/docs/en/sub-agents)
   describes settings-file hooks as session-wide hooks that also fire inside
   subagents. It does not say whether a subagent's worktree needs its own copy.
