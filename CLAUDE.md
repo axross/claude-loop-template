@@ -103,9 +103,9 @@ this host allows, and
 records the departure. On this host:
 
 - The run never messages or resumes a reviewer instance; this is what it does in
-  place of closing one. The agent id is a host handle that this host marks as
-  not for user-facing text, and a task id is transient. The run records neither
-  in run state and quotes neither to the human.
+  place of closing one. In cloud sessions the host's Agent tool results mark the
+  agent id as not for user-facing text, and a task id is transient. The run
+  records neither in run state and quotes neither to the human.
 - The spawn description names the role and round, so run state records each
   instance by those, with its reviewed commit, its end and closure status and,
   for a fallback post-push reviewer, the locator of its posted review.
