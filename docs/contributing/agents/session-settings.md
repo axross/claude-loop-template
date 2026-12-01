@@ -79,9 +79,10 @@ git show "$(git log -1 --diff-filter=D --format=%h -- .claude/settings.json)^:.c
 
 If the command fails with `bad revision`, run
 `git rev-parse --is-shallow-repository`. When it prints `true`, run
-`git fetch --unshallow` and repeat the command. If it still fails, the file was
-never tracked in this history. When the pull stopped instead of deleting the
-file, see [Caveats](#caveats).
+`git fetch --unshallow` and repeat the command. If it prints `false`, or the
+command still fails after unshallowing, the file was never tracked in this
+history. When the pull stopped instead of deleting the file, see Existing
+clones under [Caveats](#caveats).
 
 ## Caveats
 
@@ -97,15 +98,16 @@ Check the condition that applies to your checkout:
   Try two consecutive sessions. In each, check for the file and verify a
   configured effect, such as the
   [startup hook](./session-startup.md#bootstrap-a-cloud-session).
-- **Worktrees.** The [worktrees documentation](https://code.claude.com/docs/en/worktrees)
-  says `.worktreeinclude` copies gitignored files into every worktree Claude
-  Code creates with git: `--worktree` worktrees, subagent worktrees and
-  parallel sessions in the desktop app. It does not apply when a
+- **Worktrees.** The [worktrees documentation](https://code.claude.com/docs/en/worktrees#copy-gitignored-files-into-worktrees)
+  says `.worktreeinclude` copies the gitignored files it lists into every
+  worktree Claude Code creates with git: `--worktree` worktrees, subagent
+  worktrees and parallel sessions in the desktop app. It does not apply when a
   `WorktreeCreate` hook creates the worktree. Desktop worktree sessions read
   settings from the main checkout. List `.claude/settings.json` in
-  `.worktreeinclude` so that a `--worktree` checkout gets the copy. Whether
-  the copy reaches the worktrees of a cloud session's subagents or of
-  `EnterWorktree` is unverified here, and the documentation does not say. The
+  `.worktreeinclude` so that a `--worktree` checkout gets the copy. The
+  documentation does not mention cloud sessions or `EnterWorktree` by name, so
+  whether the copy reaches a cloud session's subagent worktrees or an
+  `EnterWorktree` worktree is unverified here. The
   [subagent documentation](https://code.claude.com/docs/en/sub-agents)
   describes settings-file hooks as session-wide hooks that also fire inside
   subagents. It does not say whether a subagent's worktree needs its own copy.
@@ -132,9 +134,11 @@ Check the condition that applies to your checkout:
   - **A `git stash pop` or `--autostash` left a modify/delete conflict on the
     file.** Run `git reset -- .claude/settings.json`. It clears the conflict
     and keeps the file. The stash entry survives the conflict, so once the
-    file is safe, run `git stash drop`.
-  - **A merge conflict on an edit you committed.** Run
-    `git rm --cached .claude/settings.json` and commit the merge, so that the
-    merge stops tracking the file. Resolving with `git add` keeps it tracked.
+    file is safe, check `git stash list` and drop that entry with
+    `git stash drop`.
+  - **A merge or rebase conflict on an edit you committed.** Run
+    `git rm --cached .claude/settings.json`, then commit the merge or, under
+    `pull.rebase`, run `git rebase --continue`, so that the file stops being
+    tracked. Resolving with `git add` keeps it tracked.
 - **User settings.** The user's separate `~/.claude/settings.json` is
   unaffected by the repository copy.
