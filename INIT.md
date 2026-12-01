@@ -116,6 +116,10 @@ merge rather than clobber:
   to configure the cloud environment and new local checkouts. The guarded copy
   keeps an existing file. [Compare and update that copy](./docs/contributing/agents/session-settings.md#check-and-repair-a-copy)
   to pick up changes from the merged example.
+  When other clones of the project pull the untracking commit, they lose an
+  unmodified copy, and the pull refuses an edited one; the
+  [caveats](./docs/contributing/agents/session-settings.md#caveats) give the
+  recovery steps.
 - **Existing `README.md`** (a real project README, not this template's own) —
   do **not** let Step 7's finalize clobber it: fold `README.template.md`'s
   sections (summary, getting started, development workflow, testing, tech

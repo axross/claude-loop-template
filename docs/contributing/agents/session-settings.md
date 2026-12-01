@@ -68,6 +68,21 @@ environment's setup script and start a new session. For a local checkout,
 run the [activation command](#activate-the-settings). If you changed the
 example, compare it with the installed copy before testing a new session.
 
+A common cause of a missing file in a local checkout is a pull past the change
+that stopped tracking `.claude/settings.json`. That pull deletes an unmodified
+copy. The activation command recreates the file from the example. To compare it
+with the old content, run:
+
+```bash
+git show "$(git log -1 --diff-filter=D --format=%h -- .claude/settings.json)^:.claude/settings.json"
+```
+
+If the command fails with `bad revision`, run
+`git rev-parse --is-shallow-repository`. When it prints `true`, run
+`git fetch --unshallow` and repeat the command. If it still fails, the file was
+never tracked in this history. When the pull stopped instead of deleting the
+file, see [Caveats](#caveats).
+
 ## Caveats
 
 Check the condition that applies to your checkout:
@@ -82,9 +97,18 @@ Check the condition that applies to your checkout:
   Try two consecutive sessions. In each, check for the file and verify a
   configured effect, such as the
   [startup hook](./session-startup.md#bootstrap-a-cloud-session).
-- **Worktrees.** A new `claude --worktree` session lacks the ignored copy
-  unless `.worktreeinclude` lists `.claude/settings.json`. A subagent working
-  in a worktree still runs its session's hooks.
+- **Worktrees.** The [worktrees documentation](https://code.claude.com/docs/en/worktrees)
+  says `.worktreeinclude` copies gitignored files into every worktree Claude
+  Code creates with git: `--worktree` worktrees, subagent worktrees and
+  parallel sessions in the desktop app. It does not apply when a
+  `WorktreeCreate` hook creates the worktree. Desktop worktree sessions read
+  settings from the main checkout. List `.claude/settings.json` in
+  `.worktreeinclude` so that a `--worktree` checkout gets the copy. Whether
+  the copy reaches the worktrees of a cloud session's subagents or of
+  `EnterWorktree` is unverified here, and the documentation does not say. The
+  [subagent documentation](https://code.claude.com/docs/en/sub-agents)
+  describes settings-file hooks as session-wide hooks that also fire inside
+  subagents. It does not say whether a subagent's worktree needs its own copy.
 - **Drift.** Existing copies do not update automatically. Run
   `cmp .claude/settings.example.json .claude/settings.json` to detect
   differences and reconcile local edits before copying again.
@@ -92,6 +116,25 @@ Check the condition that applies to your checkout:
   `.claude/settings.json`, save the old file outside its tracked path.
   Pulling removes an unmodified tracked version and stops on a conflicting
   local edit. Preserve the edit, complete the pull, then create the new
-  copy and reconcile the saved values.
+  copy and reconcile the saved values. If you already pulled or tried to,
+  find your case:
+  - **The pull was refused because of an uncommitted edit.** Git says local
+    changes would be overwritten or, under `pull.rebase`, that there are
+    unstaged or uncommitted changes. To recover:
+    1. Copy the file outside the tree, for example
+       `cp .claude/settings.json ../settings.json.saved`.
+    2. Run `git checkout HEAD -- .claude/settings.json`. It discards a staged
+       edit too; `git checkout -- .claude/settings.json` does not.
+    3. Pull.
+    4. Run the [activation command](#activate-the-settings).
+    5. Run `cmp .claude/settings.json ../settings.json.saved` and reconcile
+       the differences.
+  - **A `git stash pop` or `--autostash` left a modify/delete conflict on the
+    file.** Run `git reset -- .claude/settings.json`. It clears the conflict
+    and keeps the file. The stash entry survives the conflict, so once the
+    file is safe, run `git stash drop`.
+  - **A merge conflict on an edit you committed.** Run
+    `git rm --cached .claude/settings.json` and commit the merge, so that the
+    merge stops tracking the file. Resolving with `git add` keeps it tracked.
 - **User settings.** The user's separate `~/.claude/settings.json` is
   unaffected by the repository copy.
