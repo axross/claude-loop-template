@@ -12,7 +12,7 @@ Skills authored here follow the agentskills.io format. For the host project's ac
 
 **Guidelines:**
 
-- MUST run the bundled validator that owns what a change touched — `scripts/check-skill-frontmatter.mjs` after editing frontmatter, `scripts/check-skill-body.mjs` after editing prose, `scripts/check-skill-references.mjs` after adding, moving, or renaming a reference file — and all three when unsure; together they are the enforcement path for the frontmatter, naming, discovery length-cap, and reference-linkage rules this skill states nowhere else (see [audit-checklist.md](./references/audit-checklist.md)).
+- MUST validate changes to skill frontmatter, body and reference linkage. Run the bundled CLI2 checks over the affected skill or declared collections. See the [audit checklist](./references/audit-checklist.md).
 - SHOULD propose or implement a skill update when any task exposes a reusable convention, outdated guidance, a recurring review issue, or a missing project rule — skill maintenance happens when work reveals durable learning, not after every narrow fix.
 - SHOULD skip skill maintenance when the work produced no generalizable learning, and state that it was skipped, including in the skill-maintenance report where the project's skill-management practices require one.
 
@@ -35,7 +35,7 @@ See [capability-framing.md](./references/capability-framing.md) for:
 
 - framing a skill as an ability the agent gains rather than a document it reads
 - naming the activity a skill enables, and the document-style suffixes to avoid
-- the voice of the `description` opening clause, the H1, and the opening paragraph
+- aligning the H1 and opening paragraph with the capability advertised in discovery
 - recasting an existing guideline-style skill in a fixed order, without changing what it requires
 
 ## Frontmatter and Naming
@@ -51,7 +51,7 @@ See [frontmatter-and-naming.md](./references/frontmatter-and-naming.md) for:
 
 See [description-writing.md](./references/description-writing.md) for:
 
-- drafting, trimming, or auditing the `description` field against its byte cap
+- choosing a trigger for a new skill or revising only its `description`
 - the four-slot contract — trigger, identity, boundary, coverage — and why only the last may be sacrificed to a host's listing truncation
 - fusing the trigger and the identity into one opening clause, and the two half-clauses that fail on their own: a bare token list, and "The ability to …"
 - stating the surfaces a skill refuses to serve, alongside the hand-offs that route a competing skill away
@@ -100,7 +100,8 @@ See [cross-referencing.md](./references/cross-referencing.md) for:
 
 - adding, renaming, moving, deleting, or linking skills and reference files
 - choosing one source of truth instead of copying detailed rules across skills
-- using topic-based cross-skill references, verifying intra-skill relative links, and keeping skill discovery current (plus any written index a host maintains)
+- auditing an existing intra-skill reference with the [scoped link check](./references/cross-referencing.md#link-resolution-check)
+- verifying topic-based cross-skill references and keeping discovery and any written index current
 - routing only to applicable owners and hosts, including when an optional owner or project host document is absent
 
 ## Project Skill Archetypes
@@ -125,7 +126,7 @@ See [skill-adoption-evaluation.md](./references/skill-adoption-evaluation.md) fo
 See [audit-checklist.md](./references/audit-checklist.md) for:
 
 - auditing multiple skills or reporting skill-tree quality
-- running the three bundled structure validators — `check-skill-frontmatter.mjs`, `check-skill-body.mjs`, and `check-skill-references.mjs` — and which kind of edit each one answers for
+- validating a skill collection and reporting findings, incomplete checks and editorial judgments
 - running the bundled link-freshness audit (`scripts/link-freshness/check.mjs`) on a schedule to catch a cited vendor URL that has gone 404, why only a confirmed-dead link fails it, and why a `pull_request` trigger on it is a request-forgery primitive
 - checking inventory, skill discovery, section anatomy, RFC-2119 bullets, topic-based cross-skill references, and relative links
 - auditing a changed route against a needed and a skippable case, its observed site and revision, and checking for overlap, stale assumptions or orphan references
@@ -133,10 +134,25 @@ See [audit-checklist.md](./references/audit-checklist.md) for:
 
 ## Protected Markdownlint Execution
 
+See [markdownlint-setup.md](./references/markdownlint-setup.md) for:
+
+- adopting markdownlint-cli2 for standard and skill-format checks in a fresh project or alongside existing lint configuration
+- choosing one skill, multiple source or installed collections, a focused check or an optional audit
+
+## Markdownlint Rule Coverage
+
 See [markdownlint-execution.md](./references/markdownlint-execution.md) for:
 
-- installing the bundled native-ESM package in a consumer project without author-checkout imports
 - declaring skill/collection roots, raw-source snapshots and focused partial checks
-- running AS001 actual YAML and AS010 explicit fence closure without inline, configuration or ignore suppression
+- checking YAML frontmatter, fence closure, local file boundaries, Markdown anchors and parent-to-reference links
+- applying the title, RFC and label profiles, parsed routing and example boundaries, and opt-in missing-Guidelines audit
 - distinguishing genuine advisories from loading/runtime failures and effective coverage gaps
-- extending shared rule/context execution while retaining the existing structure and network audits
+- extending shared rule/context execution and checking the reported document and rule coverage
+
+## Interpreting Authoring Advisories
+
+See [markdownlint-advisories.md](./references/markdownlint-advisories.md) for:
+
+- tracing legacy style warnings to their rule IDs and deciding which findings need editorial judgment
+- interpreting document sizes, guideline counts and the calibrated token estimate
+- measuring discovery descriptions across a complete collection with the CLI or JavaScript API

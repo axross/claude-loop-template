@@ -1,15 +1,20 @@
 # Complexity and Readability
 
-Apply this reference to keep changed code straightforward to read and within the project's enforced complexity budget — while writing it, and while reviewing it.
+Use the project's configured budgets to check complexity. For code that needs an explanation, inspect its names, types, and boundaries.
 
 ## Complexity Budget
 
-A codebase's linter usually enforces complexity, length, and (in a statically-typed language) typing budgets. Those thresholds are project configuration, not constants to memorize — read the project's actual linter config rather than assuming a number. A function that breaches a configured threshold is a blocking concern, because the lint gate fails on it; a length breach that only warns is still a signal the function should be split.
+Read the project's configured thresholds and the lint command's warning policy to determine which violations block a merge.
+
+**Example:**
+
+> A complexity error that fails lint requires reducing the function's complexity before merge. A length warning in a passing run makes splitting the function a recommendation. If the gate allows zero warnings, the same length warning requires shortening the function before merge.
 
 **Guidelines:**
 
-- MUST keep a changed function within the project's configured complexity and length thresholds; a function that breaches them and would fail (or warn in) the lint gate is the finding — never silence the linter to slip it through.
-- SHOULD split a function whose length breaches the configured budget even when the linter only warns, rather than leaving one oversized function.
+- MUST bring a changed function within its configured complexity or length budget before merge when that violation would cause the lint gate to fail.
+- MUST NOT suppress a complexity or length diagnostic to bypass the budget.
+- SHOULD split a changed function that exceeds its length budget when the lint gate permits that warning.
 - MUST keep an untyped escape hatch (e.g., `any` in a statically-typed language) out of changed code where the project's linter or typing convention forbids it; this is conditional on the project defining such a rule.
 
 ## Magic Values
@@ -35,23 +40,23 @@ Commented-out code cannot be tested or type-checked and only rots, and version c
 
 ## Self-Explanatory Implementation
 
-A comment is the last resort, not the plan, and the best version of a passage usually carries none. What a reader needs first is an implementation whose design already says what is happening — how the work is divided, where the boundaries fall, what each thing is called, what the types admit — so the only thing left for an explanatory comment or a doc-comment is what the code structurally cannot state: the reason, the constraint, the alternative that was rejected. Where the code cannot say something it should have been able to say, that is a defect in the code before it is a missing comment. A doc-comment that exists because the exported name does not say what the unit is, or because the unit exports an incoherent set of things, is a defect in the boundary before it is a documentation task.
+A doc-comment that explains what an unclear export means points to a boundary problem. Before adding or keeping an explanatory comment or doc-comment, try these remedies in order:
 
-A comment earns its place only by adding **intuition** above the code's own level of abstraction. A fact below that level — a measurement unit, whether null is permitted, whether a bound is inclusive — belongs in the type or the name first: a branded or newtype value, a non-nullable type, a name such as `endExclusive`. A comment is admissible for one of these only once neither the type nor the name can carry it; one written at the code's own level of abstraction, restating what the code already says, was never earning its place to begin with.
+1. **Name and type.** If a comment says that the last index is excluded, try `endExclusive`. A type such as `DurationMs` can carry a unit, and a non-nullable type can rule out null.
+2. **Interface.** A boundary doc-comment that must describe implementation details points to a shallow interface. Narrow the interface until the caller can use it on its own terms.
+3. **Division of responsibilities.** If one doc-comment must explain unrelated exports, check the unit's [cohesion](./abstraction-boundaries.md#cohesion). Splitting it can make the explanation unnecessary.
 
-A boundary doc-comment that has to describe implementation details to make sense is evidence of a shallow interface, not of a well-documented one — the fix is narrowing the interface the comment is compensating for, not writing a longer comment.
-
-The remedies attempted before a comment is written are ordered, not a menu: the name and the type first, since either can carry a fact at the lowest cost; the interface next, when the fact does not belong to one symbol but to how the boundary is shaped; and only once both are exhausted, how the unit itself is divided — see [abstraction-boundaries.md](./abstraction-boundaries.md) for the cohesion judgment that decides whether the unit is miscut and what redrawing it takes. Only what survives that pass is a comment's to carry. A comment written over a design that could still have been fixed does not record the defect, it preserves it — every later reader then reads the comment instead of the better code that was available.
+What remains should give the reader insight the code cannot express, such as a reason, a constraint, or an external fact. State the fact as it holds now. A published interface can prevent a rename, a refactor may exceed the change's scope, or the language may lack the necessary type.
 
 **Guidelines:**
 
-- MUST write the implementation so it carries its own explanation, treat reaching for an explanatory comment or a doc-comment as a signal to re-examine the design first — how the work is divided, where the boundary falls, and what each thing is called — and reserve the comment for what survives that pass; what such a comment then says, and in what voice, belongs to the project's development conventions, which the Comments and Doc-Comments section below routes to.
-- MUST encode a unit, a nullability, or a bound's inclusivity in the type or the name before reaching for a comment, and reserve the comment for what neither can carry; the fix for a fact left implicit is a stronger type or a clearer name, not a comment supplying what they omit.
-- MUST re-examine how the unit is divided before accepting a comment that a stronger type and a clearer name could not remove; the fix for a fact that resists both is redrawing the boundary, not writing a longer comment, and whether the unit is actually miscut is the cohesion judgment in [abstraction-boundaries.md](./abstraction-boundaries.md).
-- SHOULD name the intermediate steps of a procedure so the flow reads as an account of what happens rather than as a sequence to be decoded; the KISS rules in [scope-discipline.md](./scope-discipline.md) own the single unreadable line, while this rule owns the flow it sits in.
-- MUST let the types carry the shape of what a unit takes and returns, in a statically-typed language, rather than leaving a reader to infer it from the body or from a comment restating it.
-- MUST hold a doc-comment on a module or domain boundary to one criterion — a caller can use the function, class, or constant without reading its implementation — and treat a boundary unit that fails it as the finding. This deliberately extends the project's development conventions, which require a doc-comment on an exported type and on a function past a length threshold, to every symbol sitting on a boundary, a constant included; how much detail that takes, and in what format, stays with those conventions rather than being decided here.
-- SHOULD treat a comment that exists to compensate for an unclear name or an unclear flow as a finding against that name or flow, not as a comment worth keeping.
+- MUST make the implementation explain its own work. Before adding or keeping an explanatory comment or doc-comment, try the remedies in order and reserve the comment for what the implementation still cannot explain.
+- MUST express a unit, nullability, or a bound's inclusivity in the type or name wherever the change can do so.
+- MUST re-examine the unit's division when the name and type cannot eliminate the comment. Redraw a misplaced boundary where the change permits it.
+- SHOULD name intermediate steps so a reader can tell what each step does and follow the procedure as a whole. For a single unreadable expression, use the [KISS rules](./scope-discipline.md#kiss).
+- MUST use types to express a unit's input and output shapes in a statically typed language.
+- MUST check that callers can use a function, class, or constant at a module or domain boundary from its interface and whatever the project's code-quality conventions count as recoverable. Where those conventions are absent, only the interface counts. Flag an insufficient interface. The project's conventions own any [doc-comment or throws-tag obligation](#comments-and-doc-comments).
+- SHOULD flag a name or flow that the change could clarify when a comment compensates for it.
 
 ## Comments and Doc-Comments
 
@@ -59,9 +64,9 @@ A project's comment and doc-comment rules belong to its own code-quality convent
 
 **Guidelines:**
 
-- MUST give a changed or added type/function the doc-comment the project's code-quality conventions require of it (including documenting throwing conditions), where it defines them; a missing doc-comment is the finding, and it matters most on an exported API.
+- MUST raise a missing doc-comment or throws tag as the finding only where the project's code-quality conventions owe one of a changed or added declaration; an absent comment they do not owe is not a finding, whether the declaration is public or private.
 - MUST keep a line comment in the project's chosen comment voice; a comment that breaks it is the finding.
-- MUST remove a line comment that merely restates the code it precedes; the finding is the comment's presence, not how it is worded.
+- MUST raise the presence of a comment the project's code-quality conventions find inadmissible — a line comment, a doc-comment, or a tag — as the finding, not how it is worded, where the change adds or alters it; a comment a project rule or lint mandates is exempt.
 - MUST flag a comment that references the project's own issue or ticket tracker outside a TODO comment, citing the project's code-quality conventions' TODO-comment form.
 - MUST flag a comment matching one of the classical practices the project's code-quality conventions reject — an author line or change-history block, a type restated in a documentation tag, a banner or section-divider comment, or a marker outside the TODO vocabulary — citing that convention rather than restating why each is rejected.
 

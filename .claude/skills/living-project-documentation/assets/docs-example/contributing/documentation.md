@@ -6,6 +6,10 @@ description: Which subject owns a new claim about Scheduler.
 
 # Placing a documentation change
 
+Contributors read this handbook in the Scheduler checkout. Operators also
+receive a standalone copy of `docs/` from the release revision. The release
+includes the evidence files cited by the handbook.
+
 ## Choose a subject
 
 Put a rule where the person making the decision would look for it:
@@ -20,7 +24,16 @@ Put a rule where the person making the decision would look for it:
 - Operating owns the release operator's sequence, checks and stop conditions.
   Contributing owns practices for people changing the repository or its docs.
 
-Add a subject when readers bring an independent question with no current
-owner. Link it from the root, distinguish it from its nearest neighbor here,
-and revise this rule if responsibility moves. Within a subject, add a local
+For example, a support request asks whether a failed webhook delivery will
+be retried. The [documentation index](../index.md) lists Notifications, whose
+[Channels section](../notifications.md#channels) answers that question. Update that passage
+with the verified behavior and keep the reason beside it. If the runbook
+also states the retry rule, leave the operator's next action there and link
+to the same passage. A reader checking delivery can then stop at Channels.
+
+When no owner answers a new question, first try a heading in the closest
+subject. Give an independently sought answer its own page when that lets
+readers skip unrelated decisions. Link it from the index where those readers
+start. When the decision belongs to a new subject, add it to the parent index
+and distinguish it from its nearest neighbor here. Within a subject, add a local
 index when readers need to choose between several questions.

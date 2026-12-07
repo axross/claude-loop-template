@@ -1,6 +1,6 @@
 # Cross-Referencing and Discovery
 
-Apply this reference whenever a skill cites another skill, a reference file is added or renamed, or a skill is added, renamed, moved, or removed.
+Apply this reference whenever a skill cites another skill, an intra-skill link is audited, a reference file is added or renamed, or a skill is added, renamed, moved, or removed.
 
 ## Skill-to-Skill References Resolve by Topic
 
@@ -82,30 +82,26 @@ The parent `SKILL.md` is the routing table for Markdown topic files under `refer
 
 ## Link Resolution Check
 
-Link checks catch quiet skill failures — a renamed reference file or moved link target that leaves a relative link dangling. They are especially important after renames because broken links may not fail tests. This skill ships a checker at `scripts/check-links.mjs`: it walks every Markdown file under the given roots (default: the whole tree, including dot-directories that `glob('**/*.md')` sweeps skip), ignores links inside fenced code blocks, inline code spans, and HTML comments, and exits non-zero when any relative `.md` link fails to resolve. It sees Markdown-link syntax only, so topic-based cross-skill references are outside its scope — verify those by confirming each names a topic a discoverable skill owns.
+To audit a relative Markdown link, run the checker on the skill containing the link. It checks that each relative `.md` target exists, skipping fenced code, inline code and HTML comments. Without a path it scans the whole tree, including dot-directories. For a link with a fragment, also check the destination heading. For a cross-skill topic reference, confirm that discovery surfaces the skill that owns the topic.
 
 **Example:**
 
 ```sh
-# From the repository root; pass paths to narrow the scan.
-skills/agent-skill-authoring/scripts/check-links.mjs
-```
-
-**Example Verification Flow:**
-
-```mermaid
-flowchart LR
-  A[Rename skill] --> B[Update name frontmatter]
-  B --> C[Update cross-skill references]
-  C --> D[Refresh discovery metadata]
-  D --> E[Update paths in scripts, CI, and tooling]
-  E --> F[Verify links resolve]
+# From the repository root, check links in the authoring skill.
+node skills/agent-skill-authoring/scripts/check-links.mjs skills/agent-skill-authoring
 ```
 
 **Guidelines:**
 
 - MUST verify that intra-skill relative links resolve, and that every cross-skill reference names a topic a discoverable skill owns, before finalizing a skill-tree change.
 - SHOULD run this skill's `scripts/check-links.mjs` for that verification instead of checking links by hand.
+
+## Skill Renames and Moves
+
+A rename also affects discovery and tooling paths outside Markdown links.
+
+**Guidelines:**
+
 - MUST update directory name, `name` frontmatter, cross-references, discovery metadata (and any written index the host maintains), and role-profile references together during a rename, along with every tooling path that names the skill — CI workflows, run-scripts, and hooks that invoke its `scripts/`, which break silently because the link check sees only Markdown links.
 - SHOULD include touched skill paths in the change summary for rename or consolidation work.
 - MUST NOT finalize a skill move while any old path or stale topic reference remains.

@@ -1,6 +1,6 @@
 # Scope Discipline
 
-Apply this reference to keep a change to exactly what its stated task required — nothing more, nothing less — while writing it, and while reviewing it.
+Use the stated goal and concrete callers to judge the scope of a change.
 
 ## In-Scope vs Out-of-Scope
 
@@ -19,18 +19,21 @@ An abstraction introduced before a second caller exists guesses at a shape the f
 **Guidelines:**
 
 - MUST inline a new abstraction (a new helper, data-access function, component prop, or generic type parameter) that has only **one** caller in the change and no documented future caller; the speculative abstraction is the finding.
-- MUST NOT add a configuration option (a new prop, function argument, or environment variable) "just in case" with no live consumer.
+- MUST treat a single-consumer UI component placed in a declared design-system tier that admits it as not speculative; its placement rests on the tier's declaration (see [naming-and-organization.md](./naming-and-organization.md#declared-design-system-tier)), not on a predicted caller.
+- MUST NOT add a configuration option (a new prop, function argument, or environment variable) "just in case" with no live consumer; the declared-tier exemption above does not reach an unused variant, prop, or slot.
 - MUST NOT widen a type speculatively — e.g., changing `(id: string)` to `(id: string | string[])` when no caller passes an array.
 
 ## DRY (Done Right)
 
-Genuine duplicates of a single concern drift apart the moment one copy is updated and the others are forgotten.
+Suppose a quote and its invoice both cap a discount at the same contractual limit. A change to that limit applies to both calculations. Extracting their repeated calculation gives the policy one home. A retry limit and a search result limit might both use `Math.min(count, 5)`, but each limit can change independently. Sharing a helper would couple separate policies.
 
 **Guidelines:**
 
-- SHOULD extract a helper when two or more blocks are byte-for-byte (or near-identical) duplicates **of the same concern**; the duplication is the finding.
-- MUST NOT couple blocks that are only coincidentally similar but represent different concerns (e.g., a logger child and an analytics tracker that both take a `module` parameter) — coupling unrelated callers is worse than the duplication.
-- SHOULD apply the "rule of three": duplication is a smell after the third occurrence, not the second.
+- SHOULD extract a helper for two or more identical or near-identical blocks that implement the same concern.
+- MUST NOT couple blocks whose similarity is coincidental and whose concerns differ.
+- SHOULD apply the rule of three when judging repetition by count alone. The third occurrence signals a duplication smell. A second occurrence alone does not.
+
+When the blocks implement the same concern, use the [cohesion test](./abstraction-boundaries.md#cohesion) to state what the proposed abstraction's cases have in common. If the extraction adds or moves a shared module, check its [directory tier](./naming-and-organization.md#directory-tier) and [cross-tier imports](./abstraction-boundaries.md#cross-tier-imports).
 
 ## KISS
 
@@ -54,8 +57,11 @@ A component that owns several unrelated entities couples their fetches, so one s
 
 ## Change Size
 
-The more unrelated ground one change covers, the more likely a real defect slips past review unnoticed.
+The more ground one change covers, the more likely a real defect slips past review unnoticed. Unrelated ground is a scope concern; sheer size is a review concern, and a related change can have it too.
 
 **Guidelines:**
 
-- SHOULD keep a change focused enough that it does not touch far more unrelated files or lines than its goal needs; an outsized diff (as a rough signal, more than ~15 unrelated files or ~600 lines net) is a "consider splitting" finding, with the split decision deferred to the human owner per the project's review escalation rules.
+- SHOULD keep a change focused enough that it does not touch far more unrelated files or lines than its goal needs.
+- SHOULD consult the project's pull request size target in its development conventions when judging whether a diff is outsized, where those conventions state one: the project's own numbers, else the development baseline's default. Count as they count (all changed files, additions plus deletions, with the conventions' exceptions applied). A diff over the target is a "consider splitting" finding on size alone, related files or not, with the split decision deferred to the human owner per the project's review escalation rules.
+- SHOULD judge the change's size against its goal alone, and name no number, where neither the project nor an installed development baseline states a pull request size target.
+- MUST check a pull request whose description records the human owner's decision to deliver it as one pull request for who decided and why, and MUST NOT raise it again as "consider splitting"; a description that claims the decision without naming who made it and why does not record it, and the finding stands.

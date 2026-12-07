@@ -47,10 +47,11 @@ jobs:
           python-version: '3.12'
       - name: Prepare documentation validators
         run: |
-          npm ci --ignore-scripts --prefix .claude/skills/living-project-documentation/scripts
+          cp -R .claude/skills/living-project-documentation/scripts "$RUNNER_TEMP/lpd"
+          npm ci --ignore-scripts --prefix "$RUNNER_TEMP/lpd"
           python3 -m pip install PyYAML==6.0.3
           curl -fsSL https://raw.githubusercontent.com/open-knowledge-format/open-knowledge-format/527e81aff55992be21507e97004286789126f88c/skills/okf-generate/scripts/validate.py -o "$RUNNER_TEMP/validate-okf.py"
       - name: Check docs/
         run: |
-          node .claude/skills/living-project-documentation/scripts/check-docs.mjs \
+          node "$RUNNER_TEMP/lpd/check-docs.mjs" \
             --validator "$RUNNER_TEMP/validate-okf.py" --source-root . docs

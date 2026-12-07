@@ -26,8 +26,10 @@ pages rot or sit behind access walls, so summarize their key points inline.
 
 <!--
 Link the tracking issue with a closing keyword so merging closes it. Put
-closing keywords only here in the body, never in commit messages. If there
-is no related issue, write "none" here instead of deleting the section.
+closing keywords only here in the body, never in commit messages. On every
+part of a split change except the last, write "Part of #N" instead of a
+closing keyword. If there is no related issue, write "none" here instead of
+deleting the section.
 -->
 
 Closes #
@@ -49,7 +51,13 @@ published evidence. Then state:
 For a user-visible change, add before/after screenshots or a recording beside
 the criteria they bear on.
 
-Do not paste commands or their results; the project's checks report those.
+Do not paste transcripts or command output; the project's checks report
+those. For a required check that CI does not run on the changed paths, give
+one line with the command or procedure, the result and the tested commit.
+Omit duplicate results for a check that CI ran and passed on the same commit.
+Claim that CI excludes a path only when the CI configuration or a run
+establishes it, and keep a pending or failed CI status visible when reporting
+a local result.
 If there are no criteria, write "none" here instead of deleting the section.
 -->
 
@@ -57,8 +65,8 @@ If there are no criteria, write "none" here instead of deleting the section.
 
 <!--
 Breaking changes (what breaks, who is affected, the migration path), risky
-areas to scrutinize, and rollback notes. Name every required check that was
-skipped and why. Delete this section if there are none.
+areas to scrutinize, and rollback notes. Name each skipped required check, why
+it was skipped, and the risk it leaves. Delete this section if there are none.
 -->
 
 ## Notes for reviewers

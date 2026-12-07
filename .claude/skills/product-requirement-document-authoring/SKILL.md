@@ -1,121 +1,84 @@
 ---
 name: product-requirement-document-authoring
-description: Writing, refining, or reviewing a PRD, feature spec, plan document, RFC, design doc, or issue description — the canonical tool-agnostic section structure such a document takes, and the craft behind each section. Includes the plan-writing or issue-drafting step of any delivery workflow. Triggers on "write a PRD", "draft a spec", "refine this issue", "structure this plan", "write acceptance criteria", "how do I verify this is done", "is this requirement testable". Not for writing the code, only the document that specifies it; UI markup, module placement, and test mechanics stay with the project's own conventions.
+description: Drafting or reviewing product requirements, from a beneficiary’s problem and scope boundary to a verifiable acceptance criterion. Use for a single requirement or criterion as well as a full PRD, feature spec, RFC, design doc, delivery plan, or tracking issue. Triggers include "refine this issue", "is this requirement testable", and "how do I verify this is done". Project UI, architecture, and testing conventions govern markup, module placement, and test mechanics.
 user-invocable: false
 ---
 
 # Product Requirement Document Authoring
 
-Use this capability whenever you draft or review a product requirement document, feature spec, plan document, or issue description — the parts that describe **what** is needed and **how completion is verified**, not how it is built. It is general-purpose and self-contained: any requirement, spec, RFC, or plan benefits from it, regardless of the codebase, stack, or delivery workflow it feeds.
+When drafting or reviewing product requirements, choose the reference for the section or decision in your task. For a complete PRD or tracking-issue plan, start with the [plan document template](#plan-document-template).
 
-This skill owns one canonical document structure, in this order. **Required** sections appear in every document; **conditional** sections are included when their trigger applies and omitted only with a one-line stated reason, never dropped silently.
-
-1. **Summary** _(required)_ — one standalone paragraph.
-2. **Todo** _(required)_ — a static, actionable list of the deliverables or change surfaces.
-3. **Background** _(required)_ — with an **Assumptions** subsection.
-4. **Goals and Non-goals** _(required)_ — one section, standardly a flat list whose opening verbs distinguish intended outcomes from deliberate exclusions.
-5. **Functional requirements** _(conditional)_ — with **UI design** _(conditional)_ and **System design** _(conditional, carrying **Alternatives considered** when a plausible competing approach exists)_ nested under it.
-6. **Non-functional requirements** _(conditional)_.
-7. **Acceptance criteria** _(required)_.
-8. **Verification strategy** _(required)_.
-9. **Open questions** _(required, may be "None")_.
-
-This skill deliberately does not own everything a spec touches. It owns the document structure, problem framing, scope boundaries, requirement and criteria craft, and the spec-level framing of the UI design and System design sections — how to _describe_ what a change must do and how it is verified. It does not own the implementation mechanics behind those descriptions:
-
-- **UI component structure, styling, and markup.** The spec states hierarchy, states, accessibility, and responsive intent; how the interface is built stays with your project's own UI and component conventions.
-- **Data-flow implementation, routing, and a module's placement in the file tree.** The spec states the system-design decision — including which module or service owns a piece of shared state — while how it is wired, and where it physically sits, stays with your project's own architecture and structure conventions.
-- **Test-writing mechanics (naming, structure, fixtures, locators).** The spec _names_ the coverage and verification steps that make it checkable; how the tests are written stays with your project's own testing conventions.
-
-Keeping those mechanics out is what lets this document stay stable when the implementation approach changes, and keeps review focused on outcomes.
+Design sections describe hierarchy, interaction states, accessibility and responsive intent for a UI, or data flow and shared-state ownership for a system. Verification strategy names coverage and checks. Follow the project's UI conventions for component structure, styling and markup, its architecture conventions for wiring and module placement, and its testing conventions for test names, structure, fixtures and locators.
 
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119.html).
 
 ## Beneficiary Framing
 
-See [beneficiary-framing.md](./references/beneficiary-framing.md) for:
-
-- why naming an implementation detail subordinates a document to the work it is supposed to judge
-- invoking the acceptance-criterion exception below, with worked examples distinguishing a contractual path or identifier from one that merely reflects today's implementation
-- invoking the System design illustrative-snippet exception below, with worked examples distinguishing an illustration from a naming violation
-- why an observable outcome raises abstraction without lowering concreteness
-
-What follows is the rule itself, not a further reading obligation: this skill's whole scope is drafting or reviewing a specification's sections, so the rule binds every one of them rather than some narrower situation, and stands here directly instead of behind a pointer an agent might not yet have opened.
-
-A specification describes the change its **beneficiary** observes, not the file, function, line, component, internal algorithm, or other implementation vehicle that produces it — a module- or service-level ownership statement, the kind System design's own guidance calls for, is not such a vehicle. The beneficiary is whoever the change is for: the end user for an application feature, the developer for a development-environment improvement.
+Describe every section from its beneficiary’s perspective, including Todo and the design sections. A reader sees the related articles at the end of an article. A developer using a lint rule sees which imports it rejects. Either outcome can be checked after a file moves or a component changes name.
 
 **Guidelines:**
 
-- MUST describe every section of a specification as the change its beneficiary observes, naming who the beneficiary is for the change at hand.
-- MUST NOT name a file name, line number, function name, component, internal algorithm, or other implementation vehicle in a specification.
-- MUST treat two cases as exceptions to that prohibition, not violations of it: a path or identifier that is itself an acceptance criterion — a rule that must live in a particular file, an exported name that is part of the contract — and an illustrative code snippet or diagram in a System design section that shows the shape of a mechanism (a cache-key, a signature, a transition table) rather than pre-writing the implementation.
-- MUST NOT invoke either exception for a path, identifier, or snippet that merely reflects where the beneficiary-observable outcome happens to be implemented today, rather than being the acceptance criterion or the illustration itself.
-- MUST NOT invoke this rule to justify a vaguer requirement; a section that becomes less checkable after removing an implementation detail has removed the wrong thing, not achieved the rule's purpose.
+- MUST name the beneficiary and describe every section in terms of the change that beneficiary observes.
+- MUST NOT name a file, line number, function, component, internal algorithm, or other implementation vehicle. System design can identify the module or service that owns shared state.
+- MUST allow two exceptions. An acceptance criterion may name a path or identifier when that path or identifier is itself part of the required outcome. A System design snippet or diagram may illustrate a mechanism, such as a signature or transition table.
+- MUST NOT use either exception to prescribe an incidental implementation detail.
+- MUST keep the outcome at least as checkable when removing an implementation detail.
+
+See [beneficiary-framing.md](./references/beneficiary-framing.md) for:
+
+- deciding whether a path or identifier is itself an acceptance criterion, before using that exception
+- deciding whether a System design snippet or diagram illustrates a mechanism, before using that exception
+- explaining why the beneficiary rule applies or how to keep an outcome concrete when an implementation detail is removed
 
 ## Summary, Todo, and Background Framing
 
 See [problem-and-scope.md](./references/problem-and-scope.md) for:
 
-- writing the standalone one-paragraph Summary
-- listing the deliverables or change surfaces in a static Todo without duplicating requirements, acceptance criteria, or verification
-- framing Background as concise bullets, with diagrams when they clarify the circumstances
-- stating assumptions under Background and keeping them distinct from open questions
-- combining goals and explicit non-goals in one flat, verb-led list
-- writing the trailing Open questions section, including known risks with mitigation
-- right-sizing the document to the size and reversibility of the change
-- replacing vague quality adjectives with concrete, checkable statements
+- framing a beneficiary’s problem in Background, stating Assumptions, and bounding the change in Goals and Non-goals
+- drafting or reviewing the standalone Summary, static Todo, or trailing Open questions, including risks and mitigations
+- sizing a spec to the change or turning a vague quality claim into a checkable statement
 
 ## Functional Requirements Craft
 
 See [functional-requirements.md](./references/functional-requirements.md) for:
 
-- writing user-perspective requirements as "what should be", not "what to do"
-- ordering guide-level explanation before reference-level detail
-- covering the primary flow and the relevant empty, error, and edge states
-- deciding when the section applies and how to omit it with a stated reason
+- specifying a change in user-observable behavior, from primary flow to relevant empty, error, and edge states
+- deciding whether Functional requirements applies, including when it must host UI design or System design despite unchanged observable behavior
 
 ## UI Design Section Framing
 
 See [ui-design-framing.md](./references/ui-design-framing.md) for:
 
-- when a spec needs a UI design section at all (view-affected changes only) and at what fidelity
-- describing hierarchy and layout intent in spec terms, not implementation
-- enumerating interaction states (default, disabled, loading, error, empty)
-- stating accessibility intent as testable, WCAG-referencing criteria
-- stating responsive behavior intent and copy/microcopy constraints
-- using the section as a durable design record that links out to any wireframes or mockups produced
+- drafting or reviewing UI design when a change adds, removes, or materially alters a user-visible surface
+- specifying hierarchy, interaction states, accessibility, responsive behavior, or copy for that surface
+- recording a design choice and linking the wireframes, mockups, or prototype considered
 
 ## System Design Section Framing
 
 See [system-design-framing.md](./references/system-design-framing.md) for:
 
-- when a spec needs a System design section — boundary-crossing or hard-to-reverse changes, and intricate minor-scoped mechanics
-- describing data flow and module boundaries at spec level, with diagrams and clarifying code snippets
-- recording alternatives considered and why they were rejected
-- stating non-functional requirements as measurable targets
+- specifying a change that crosses a module, service, or team boundary, is costly to reverse, or has a mechanism intricate enough to need a diagram or snippet
+- recording data flow, shared-state ownership, or a plausible alternative to a design decision
+- setting a measurable Non-functional requirement for performance, scale, security, or reliability, even if no System design section is warranted
 
 ## Acceptance Criteria Craft
 
 See [acceptance-criteria.md](./references/acceptance-criteria.md) for:
 
-- writing criteria a reviewer can verify independently, without reading implementation code
-- preferring concrete, checkable phrasing over adjectives
-- covering the happy path, edge/error/empty states, and explicit non-effects
-- phrasing an unaffected criterion as the property that must survive, not a mechanical proxy standing in for it
-- right-sizing the checklist and tracing every criterion back to the rest of the spec
+- turning a stated requirement or scope boundary into a criterion a reviewer can judge from the diff or running product
+- checking that the criteria cover relevant states and name the property an adjacent surface must retain
+- sizing the checklist and tracing each criterion to the behavior already specified
 
 ## Verification Strategy Craft
 
 See [verification-strategy.md](./references/verification-strategy.md) for:
 
-- drafting or reviewing a Verification strategy section or a criterion requiring external verification
-- writing the ordered verification steps that show the work is done, including the method and evidence mapping for criterion designations owned by the project's change loop
-- steps-to-reproduce for bug work, before and after the fix
-- naming the verification gates your project's changed surface requires
-- naming the test coverage to add or update
+- drafting or reviewing the ordered Verification strategy, including bug reproduction, coverage changes, and project gates
+- mapping a criterion that requires external verification to its method and evidence destination
 
 ## Plan Document Template
 
 See [template.md](./references/template.md) for:
 
-- a self-contained, annotated Markdown skeleton of the full document structure
-- what belongs in each slot, each conditional section's omit-rule, and the right-sizing note
+- starting a complete PRD or tracking-issue plan from an annotated Markdown skeleton
+- checking a complete document’s section order, nesting, and reasons for omitting conditional sections

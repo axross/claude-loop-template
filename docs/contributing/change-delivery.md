@@ -66,7 +66,10 @@ specific authorization before posting.
 
 For the CI route, post the configured review trigger phrase in one top-level
 pull request comment. Reserve the literal phrase for that request because the
-workflow matches it anywhere in a comment body. If no review arrives, the run
+workflow matches it anywhere in a comment body. The trigger comment only starts
+the round: review scope belongs in `REVIEW.md`, and any other text in the
+comment is reviewed content. A re-request uses the same trigger, and naming
+files in the comment covers nothing. If no review arrives, the run
 MUST [check the CI reviewer setup](../operations/review-automation.md#diagnose-a-missing-review)
 before interpreting its silence.
 

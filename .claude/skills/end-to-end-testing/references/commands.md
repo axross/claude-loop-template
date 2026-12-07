@@ -1,7 +1,5 @@
 # E2E Test Commands
 
-Use this reference to choose the command that matches the target environment and the snapshot task. The exact command depends on the runner; the intent behind each command is what generalizes.
-
 The examples use `npm run test:e2e` as the project's wrapper script. Substitute the project's own script or the runner invocation directly — `npx playwright test`, `npx cypress run`, `npx vitest run --config vitest.e2e.config.ts`, or `maestro test e2e/flows`.
 
 ## Running E2E Tests
@@ -18,17 +16,26 @@ npm run test:e2e
 - MUST report that the run was skipped, and why, when the suite cannot run in the current environment (for example, a mobile suite with no simulator, or a browser suite with no browser binary) — do not claim e2e verification that did not happen.
 - SHOULD run only the affected file or a tagged subset while iterating, then finish with the full run before claiming completion.
 
-**Example — narrowing the run while iterating:**
+**Example — running one journey while iterating**
+
+For the catalog journey `cards.browse`, select its complete tag. Playwright matches a regular expression against a space-separated string that includes the tags. The escaped dot and token boundaries keep similar IDs out of the run. [Playwright grep](https://playwright.dev/docs/api/class-testconfig#test-config-grep)
 
 ```bash
-# Playwright: a single spec, or a grep over tags
-npx playwright test e2e/tests/routes/index/page.test.ts
+npx playwright test --grep '/(^|\s)@scenario:cards\.browse(\s|$)/'
+```
+
+Without a catalog, run the file that asserts the journey, such as the card-list spec below. A smoke tag selects a group when you want to exercise several journeys together.
+
+```bash
+npx playwright test e2e/tests/routes/cards/page.test.ts
 npx playwright test --grep "@smoke"
 
-# Maestro: a single flow, or a tag filter
-npx maestro test e2e/flows/app-launch.yaml
-npx maestro test --include-tags "smoke" e2e/flows
+# Maestro: one flow or the smoke group
+maestro test e2e/flows/app-launch.yaml
+maestro test --include-tags "smoke" e2e/flows
 ```
+
+After either focused run, use the full-suite command above for final verification.
 
 ## Iterating Without Rebuilding
 
@@ -81,6 +88,6 @@ By default the suite runs against a locally managed server. A base-URL environme
 npm run build && npm run start   # in one terminal
 npm run test:e2e                 # in a second terminal
 
-# Retarget the suite at a deployed environment
+# For a suite configured to use an external server
 E2E_BASE_URL=https://example.com npm run test:e2e
 ```

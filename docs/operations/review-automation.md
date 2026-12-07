@@ -168,6 +168,10 @@ run in GitHub Actions and the reviewer's posted result:
   token. Check the step's log, then restore the missing scope on the job, or
   reassess the
   [App-token deviation](../governance/skill-departures.md#deviation--the-ci-reviewer-runs-with-the-claude-app-token).
+- If the review ignored files named in the trigger comment, the comment only
+  starts the round. Review scope belongs in `REVIEW.md`, and any other text in
+  the comment is reviewed content. A re-request uses the same trigger; naming
+  files in the comment covers nothing.
 - Look for the reviewer's summary on the pull request, with inline comments
   where it found issues on the diff. A successful job or a silent reviewer
   alone does not establish a clean review. Follow the

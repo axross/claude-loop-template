@@ -26,15 +26,17 @@ or anticipated collision MUST NOT be entered: a deviation is recorded when it is
 accepted, not when it is expected.
 
 <!-- INIT: every entry below ships with the template and is real, not an
-example. Keep the four Claude Code entries, the combined plan-gate confirmation,
-the explicit request asked again, watching conditioned on the human's
-confirmation, and reviewer instances that cannot be closed or checked, for as
-long as `CLAUDE.md` keeps the behavior each records: each travels with the
-canonical `CLAUDE.md`. Keep the CI reviewer's App-token entry for as long as the
-project keeps the CI reviewer workflow, which INIT never deletes, and replace
-its adoption locator. Replace each entry's adoption locator with the pull
-request in which your maintainer adopted it. Keep the `application-security` gap
-while the project has authentication and the gap is still open at the installed
+example. Delete the four Resolved Claude Code entries, the combined plan-gate
+confirmation, the explicit request asked again, watching conditioned on the
+human's confirmation, and reviewer instances that cannot be closed or checked,
+together with their bookmark lines in `docs/operations/agent-skills.md`: the
+installed skills no longer conflict with the behavior they record, and an
+adopter has no history of them to keep. Update any other reader of a deleted
+entry. Keep the CI reviewer's App-token entry for as long as the project keeps
+the CI reviewer workflow, which INIT never deletes, and replace its adoption
+locator. Replace each remaining entry's adoption locator with the pull request
+in which your maintainer adopted it. Keep the `application-security` gap while
+the project has authentication and the gap is still open at the installed
 commit. Keep the index of Active entries in step with the entries below it. Do
 not seed the section with anything else; a register holding only the entries
 that still apply is the correct state. -->
@@ -56,10 +58,6 @@ hold, and Resolved once the conflict is fixed, withdrawn or expired.
 These entries are in force. A Resolved entry stays in place below, with its
 status changed, and leaves this index.
 
-- [Deviation — combined plan-gate confirmation](#deviation--combined-plan-gate-confirmation)
-- [Deviation — the explicit request is asked again, not carried forward](#deviation--the-explicit-request-is-asked-again-not-carried-forward)
-- [Deviation — watching conditioned on the human's confirmation](#deviation--watching-conditioned-on-the-humans-confirmation)
-- [Deviation — reviewer instances that cannot be closed or checked](#deviation--reviewer-instances-that-cannot-be-closed-or-checked)
 - [Deviation — the CI reviewer runs with the Claude App token](#deviation--the-ci-reviewer-runs-with-the-claude-app-token)
 - [Gap — `application-security` is silent on authentication lockout and session-cookie ownership](#gap--application-security-is-silent-on-authentication-lockout-and-session-cookie-ownership)
 
@@ -71,20 +69,25 @@ status changed, and leaves this index.
   the draft pull request, the post-push review route, and watching in one
   prompt. The answer "neither" to the delivery question makes the route and
   watching inapplicable, so one answer changes what the others mean.
-- **What this project does instead:** the [Claude Code plan-gate confirmation](../../CLAUDE.md#confirming-delivery-at-the-plan-gate) asks
+- **What this project did before `661af6a`:** the [Claude Code plan-gate confirmation](../../CLAUDE.md#confirming-delivery-at-the-plan-gate) asked
   all four in one `AskUserQuestion` call of at most four questions.
 - **Why:** the host conditions pull request creation and subagent spawning on
   the user's explicit request, and the plan-approval exchange is where the human
   is already answering. The maintainer approved combining them rather than
-  asking again after approval. The entry is permanent because the confirmation
+  asking again after approval. The entry was permanent because the confirmation
   travels with the canonical `CLAUDE.md`.
 - **Scope:** the plan-gate confirmation only. Every other decision a run puts to
-  the human follows the installed rule, in dependency order.
+  the human followed the installed rule, in dependency order.
 - **Adopted by:** the maintainer merged [PR #79](https://github.com/axross/claude-loop-template/pull/79)
   and the revised entry in [PR #80](https://github.com/axross/claude-loop-template/pull/80).
 - **Reassess when:** the installed section changes, or `CLAUDE.md` changes the
   confirmation's questions.
-- **Status:** Active.
+- **Status:** Resolved at `661af6a`. `professional-behavior` › Asking the Human ›
+  Decisions in One Prompt now permits a project to adopt a conditional prompt
+  for a particular decision.
+- **Resolution note:** [Confirming Delivery at the Plan Gate](../../CLAUDE.md#confirming-delivery-at-the-plan-gate)
+  in `CLAUDE.md` now carries the behavior as an adopted conditional prompt. This
+  entry's body records the behavior superseded at `661af6a`.
 
 ### Deviation — the explicit request is asked again, not carried forward
 
@@ -98,24 +101,36 @@ status changed, and leaves this index.
   the run with the confirmation recorded in run state. The human granted a
   subagent spawn needed before the plan gate, and the roles after the gate need
   the same kind of spawn.
-- **What this project does instead:** where the host conditions pull request
-  creation or a subagent spawn on the user's explicit request, the run asks it
-  again in three cases: with every revised plan; once, before any further
-  change, in a fresh session whose own conversation lacks the confirmation; and,
-  for a subagent needed before the plan gate, once at that first need and again
-  at the plan gate for the roles after it.
+- **What this project did before `661af6a`:** where the host conditions pull
+  request creation or a subagent spawn on the user's explicit request, the run
+  asked it again in three cases: with every revised plan; once, before any
+  further change, in a fresh session whose own conversation lacked the
+  confirmation; and, for a subagent needed before the plan gate, once at that
+  first need and again at the plan gate for the roles after it.
 - **Why:** the host decides what counts as the user's explicit request, and it
-  judges that in the current conversation, so a recorded answer cannot stand in
-  for it. The installed section itself keeps that host boundary above any grant.
-  An unobtained request leaves the gate it serves reported unmet.
+  judged that in the current conversation, so a recorded answer could not stand
+  in for it. The installed section itself keeps that host boundary above any
+  grant. An unobtained request leaves the gate it serves reported unmet.
 - **Scope:** operations the host conditions on the user's explicit request, that
   is, opening the pull request and spawning a subagent. Every other effect a
-  valid grant covers is carried forward as installed.
+  valid grant covers was carried forward as installed.
 - **Adopted by:** the maintainer merged [PR #79](https://github.com/axross/claude-loop-template/pull/79)
   and the revised entry in [PR #80](https://github.com/axross/claude-loop-template/pull/80).
 - **Reassess when:** the installed section changes, or the host changes what it
   accepts as the user's explicit request.
-- **Status:** Active.
+- **Status:** Resolved at `661af6a`. `loop-engineering` › Run State and
+  Reporting › Scoped Operation Grants carries a matching grant forward and asks
+  only for an absent or expanded effect, and Phase Progression › Injected
+  Instructions and Gates has the plan gate ask only for the foreseeable need the
+  selected route still requires. `loop-engineering` › Resuming and Handoff ›
+  Reconstructing State obtains again, in the new session, a request the host
+  conditions on an explicit request there, and this project asks no more than
+  that.
+- **Resolution note:** [Confirming Delivery at the Plan Gate](../../CLAUDE.md#confirming-delivery-at-the-plan-gate)
+  and [Subagents Before the Plan Gate](../../CLAUDE.md#subagents-before-the-plan-gate)
+  in `CLAUDE.md` now carry the behavior, with a revised plan re-asking only an
+  absent or expanded effect. This entry's body records the behavior superseded
+  at `661af6a`.
 
 ### Deviation — watching conditioned on the human's confirmation
 
@@ -123,47 +138,55 @@ status changed, and leaves this index.
   Waiting Bound, checked at b59906a, which requires using a subscription route
   when one exists.
 - **Counterexample:** the human declines watching at the plan gate while the
-  host's pull request activity subscription exists. The installed rule requires
-  subscribing; this project does not.
-- **What this project does instead:** the run subscribes only when watching was
-  confirmed. When it was declined, each CI or review result becomes a human wait
-  and nothing is scheduled in its place. See the [Claude Code waiting rule](../../CLAUDE.md#waiting-on-a-pull-request) for the exception.
+  host's pull request activity subscription exists. At the commit checked above,
+  the installed rule required subscribing; this project did not.
+- **What this project did before `661af6a`:** the run subscribed only when
+  watching was confirmed. When it was declined, each CI or review result became
+  a human wait and nothing was scheduled in its place. The [Claude Code waiting rule](../../CLAUDE.md#waiting-on-a-pull-request) carried the exception.
 - **Why:** the maintainer's policy makes watching a question put to the human at
   the plan gate, as part of the explicit requests the run collects there.
-- **Scope:** the pull request activity subscription. Once watching is confirmed,
-  the installed waiting rule applies as installed, including its ban on a
-  scheduled check-in beside a subscription.
+- **Scope:** the pull request activity subscription. Once watching was
+  confirmed, the installed waiting rule applied as installed, including its ban
+  on a scheduled check-in beside a subscription.
 - **Adopted by:** the maintainer merged [PR #80](https://github.com/axross/claude-loop-template/pull/80).
 - **Reassess when:** the installed section changes, or `CLAUDE.md` changes the
   watching question.
-- **Status:** Active.
+- **Status:** Resolved at `661af6a`. `loop-engineering` › Post-Push Review and
+  Readiness › Waiting Bound now uses the subscription route when available and
+  permitted, keeps it off when the human declines, and requires the human's
+  consent for the run where project guidance requires it.
+- **Resolution note:** [Confirming Delivery at the Plan Gate](../../CLAUDE.md#confirming-delivery-at-the-plan-gate)
+  and [Waiting on a Pull Request](../../CLAUDE.md#waiting-on-a-pull-request) in
+  `CLAUDE.md` now carry the behavior. This entry's body records the behavior
+  superseded at `661af6a`.
 
 ### Deviation — reviewer instances that cannot be closed or checked
 
-The [Claude Code reviewer procedure](../../CLAUDE.md#reviewer-instances) follows this recorded exception:
+Until `661af6a`, the Claude Code reviewer procedure followed this recorded
+exception. It now follows the [installed rule](../../CLAUDE.md#reviewer-instances):
 
 - **Installed rule:** `loop-engineering` › Selecting Review Workflows › Review
   Session and Thread Cleanup, checked at b59906a.
-- **Counterexample:** the installed rule has the run retain each review child's
-  checkable identity and close the child after its result is verified, with a
-  concrete host-specific handoff when it cannot. Three cases leave the run no way
-  to do either. A finished reviewer in a local session only has its row cleared
-  from the task list, and the documentation does not say that makes it
-  non-resumable. For a reviewer in a cloud session the documentation describes no
-  step that ends it: archiving only removes the session from the list, and a
-  reopened expired environment can resume the subagents it reports as
-  resumable. A plan-review or pre-push reviewer posts nothing, so its identity is
-  a label. The agent id that could stand for it is marked as not for user-facing
-  text in the cloud host's Agent tool results, so in cloud sessions it cannot be
-  recorded; in other sessions not recording it is the project's choice, given
-  under Why.
-- **What this project does instead:** the run never messages or resumes a
-  reviewer instance, and records each one by role, round, reviewed commit, end and
-  closure status and, for a fallback post-push reviewer, the locator of its
-  posted review. It stops a reviewer that is still running at a stop with
-  `TaskStop`, without waiting on the human, in every session type. It reports
-  each instance it cannot close as unclosed, naming it by that record, and still
-  completes and may mark the pull request ready.
+- **Counterexample:** at the commit checked above, the installed rule had the
+  run retain each review child's checkable identity and close the child after
+  its result was verified, with a concrete host-specific handoff when it could
+  not. Three cases left the run no way to do either. A finished reviewer in a
+  local session only has its row cleared from the task list, and the
+  documentation does not say that makes it non-resumable. For a reviewer in a
+  cloud session the documentation describes no step that ends it: archiving
+  only removes the session from the list, and a reopened expired environment can
+  resume the subagents it reports as resumable. A plan-review or pre-push
+  reviewer posts nothing, so its identity is a label. The agent id that could
+  stand for it is marked as not for user-facing text in the cloud host's Agent
+  tool results, so in cloud sessions it cannot be recorded; in other sessions
+  not recording it is the project's choice, given under Why.
+- **What this project did before `661af6a`:** the run never messaged or resumed
+  a reviewer instance, and recorded each one by role, round, reviewed commit, end
+  and closure status and, for a fallback post-push reviewer, the locator of its
+  posted review. It stopped a reviewer that was still running at a stop with
+  `TaskStop`, without waiting on the human, in every session type. It reported
+  each instance it could not close as unclosed, naming it by that record, and
+  still completed and could mark the pull request ready.
 - **Why:** the documentation describes no step that closes a finished reviewer,
   so a handoff with a concrete step cannot be written. Two further choices carry
   their own grounds:
@@ -184,10 +207,10 @@ The [Claude Code reviewer procedure](../../CLAUDE.md#reviewer-instances) follows
     ending the instance. The maintainer chose a non-waiting `TaskStop` in every session type
     instead, and after `TaskStop`, `x` has no documented effect on
     resumability.
-- **Scope:** reviewer subagents on Claude Code. The section's other limbs still
-  apply: the run verifies the posted result, records the round, the locator and
-  the closure status, and asks for cleanup permission where a permission boundary
-  prevents closure.
+- **Scope:** reviewer subagents on Claude Code. The section's other limbs
+  applied: the run verified the posted result, recorded the round, the locator
+  and the closure status, and asked for cleanup permission where a permission
+  boundary prevented closure.
 - **Adopted by:** the maintainer merged [PR #84](https://github.com/axross/claude-loop-template/pull/84),
   closing [issue #83](https://github.com/axross/claude-loop-template/issues/83);
   revised in [PR #99](https://github.com/axross/claude-loop-template/pull/99).
@@ -195,12 +218,19 @@ The [Claude Code reviewer procedure](../../CLAUDE.md#reviewer-instances) follows
   instance, including a stopped or finished one, or a checkable identity for
   one, the project chooses `x` over `TaskStop`, or the installed section
   changes.
-- **Status:** Active.
+- **Status:** Resolved at `661af6a`. `loop-engineering` › Selecting Review
+  Workflows › Review Session and Thread Cleanup now states the limb for a host
+  that documents no close operation for the child: record the observed status
+  and the documentation locator, leave the child unused, and complete cleanup
+  for the round without claiming closure.
+- **Resolution note:** [Reviewer Instances](../../CLAUDE.md#reviewer-instances)
+  in `CLAUDE.md` now carries that limb. This entry's body records the behavior
+  superseded at `661af6a`.
 
 ### Deviation — the CI reviewer runs with the Claude App token
 
 - **Installed rule:** `code-review` › Posted and CI Reviews › Running a Reviewer
-  Safely in CI, checked at b59906a. It asks for least-privilege credentials:
+  Safely in CI, checked at 661af6a. It asks for least-privilege credentials:
   read code, write review comments, never write contents.
 - **Counterexample:** the reviewer's `gh` calls run under the Claude App token
   that claude-code-action mints and exports as `GITHUB_TOKEN` and `GH_TOKEN`.
@@ -232,7 +262,7 @@ The [Claude Code reviewer procedure](../../CLAUDE.md#reviewer-instances) follows
 
 - **Uncovered concern:** `application-security` presents itself as an OWASP Top
   10:2025 lens, and that list's A07 is Authentication Failures, to which the
-  installed coverage table routes no reference. At b59906a its references cover
+  installed coverage table routes no reference. At 661af6a its references cover
   secrets, input validation, injection, SSRF, privacy and exposure, and supply
   chain, but not authentication itself. Two rule
   classes any project with a login needs have no home in the installed set:

@@ -1,6 +1,6 @@
 # Evidence and Reporting
 
-Apply these rules so every finding is verifiable, actionable, and traceable back to either the code or a concrete failure path.
+Use these rules to substantiate findings. The section order below is for the internal report. The selected posted arrangement governs how evidence appears on the pull request.
 
 ## Citation Requirements
 
@@ -15,19 +15,26 @@ A finding the author cannot locate is one they cannot act on, so every finding i
 
 ## Fix Snippet Format
 
-A concrete diff turns a finding into something the fixer applies directly, instead of re-deriving the solution from a prose description.
+Suppose a project's operations handbook requires the retry policy to be the sole source for retry limits. A new runbook line repeats that limit immediately after linking to the policy. The added line violates the convention and can become stale independently, which makes this a Major finding.
 
 **Example:**
 
 ````markdown
-[CRITICAL] src/records/get-record.ts:53 — Unsanitized `id` used in a query filter without a string assertion.
-Risk: A non-string `id` (e.g., an array from request-param coercion) bypasses the equality filter and can return records the caller is not authorized to read.
+[MAJOR] docs/runbook.md:18 — Duplicate retry limit
+Risk: Operators may follow a stale limit when the retry policy changes.
 Fix:
 
-```ts
-- where: { id: { equals: id } },
-+ where: { id: { equals: String(id) } },
+```diff
+@@ -17,2 +17 @@
+ See the [retry policy](./retry-policy.md) for the current limit.
+-Retry up to three times.
 ```
+
+Rule: The operations handbook assigns retry limits to the retry policy.
+
+Recommended Actions
+
+1. Remove line 18, then follow the runbook's policy link and confirm it gives the current retry limit.
 ````
 
 **Guidelines:**
@@ -39,7 +46,7 @@ Fix:
 
 The reviewer emits findings in this exact section order so a human or a downstream agent can parse the report the same way every time.
 
-1. **Summary** — 2-4 sentences. MUST end with the verdict (Request Changes / Approve with Nits / Approve).
+1. **Summary** — 2-4 sentences. State the merge recommendation, then end with the internal verdict.
 2. **Strengths** — a short bullet list of what the change does well. MUST contain at least one item unless the diff is trivially small.
 3. **Critical Findings** — numbered. Each entry: `[CRITICAL] file:line — short title`, then a "Risk:" line, then a "Fix:" snippet, then a "Rule:" line naming the violated rule when applicable.
 4. **Major Findings** — same structure, prefixed `[MAJOR]`.
@@ -51,6 +58,7 @@ The reviewer emits findings in this exact section order so a human or a downstre
 **Guidelines:**
 
 - MUST emit the report sections in the exact order above; omit a section only when it has no content (except Summary, which is always present).
+- MUST perform the applicable checks in internal self-review and record their findings even when CI enforces those checks and the project excludes the findings from posted reviews.
 - MUST keep every finding in the findings sections — do not bury a defect inside the Summary prose.
 
 ## What Counts as Evidence

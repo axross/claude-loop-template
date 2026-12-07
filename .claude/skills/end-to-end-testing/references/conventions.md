@@ -25,27 +25,20 @@ The same ordering applies across UI stacks:
 - MUST add a new test id to the component when no stable hook exists rather than reaching for a structural selector.
 - MAY scope a structural locator inside a test-id-anchored container as a last resort for third-party-rendered DOM the project cannot instrument; leave a comment naming why no stable hook was possible.
 
+The item summary opens a portaled menu. The application controls the portal container, but the menu library exposes its items only by role and name.
+
 **Example:**
 
 ```ts
-import { expect, type Locator, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-test("Item summary section", async ({ page }) => {
-  const itemPage = page.getByTestId("page");
-  let summary: Locator;
+test("Opening item actions shows a Share option", async ({ page }) => {
+  await page.goto("/items/example");
+  const summary = page.getByTestId("item-page").getByTestId("summary");
+  await summary.getByTestId("open-actions").click();
 
-  await test.step("Verify the title", async () => {
-    summary = itemPage.getByTestId("summary");
-
-    await expect(summary.getByTestId("title")).toBeVisible();
-  });
-
-  await test.step("Verify the action links", async () => {
-    const actions = summary.getByTestId("actions");
-
-    // Portaled out of the component's markup: match by role, not a test id.
-    await expect(actions.getByRole("link", { name: "Share" })).toBeVisible();
-  });
+  const menu = page.getByTestId("actions-portal");
+  await expect(menu.getByRole("menuitem", { name: "Share" })).toBeVisible();
 });
 ```
 
@@ -90,16 +83,32 @@ A fixed sleep is the primary source of e2e flakiness: too short and the test rac
 
 **Example — a hydration gate and a polled computed style, both sleep-free:**
 
+The status marker starts at opacity 1. The animation fades it to 0, and `forwards` keeps it there so even a late poll can observe the result. If the fade never runs, opacity stays at 1 and the poll times out.
+
+```css
+[data-testid="status-code"]::before {
+  content: "•";
+  opacity: 1;
+  animation: fade-out 300ms forwards;
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+```
+
 ```ts
 // Gate on an observable signal the app flips once ready, not on a delay.
 await expect(grid).toHaveAttribute("data-virtualized", "true");
 
-// Re-sample a value no native assertion covers, until it settles.
+const statusCode = grid.getByTestId("status-code");
 await expect
   .poll(() =>
-    statusCode.evaluate((el) => getComputedStyle(el, "::before").animationName),
+    statusCode.evaluate((el) => getComputedStyle(el, "::before").opacity),
   )
-  .toBe("none");
+  .toBe("0");
 ```
 
 ## Setup and Cleanup Hooks

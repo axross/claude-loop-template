@@ -1,30 +1,52 @@
 # Input Validation
 
-Validate untrusted input in two modes. **Build:** parse and coerce every input at the boundary so downstream code only ever sees a known shape. **Review:** verify every untrusted input is validated before it reaches the data layer, an outbound `fetch`, or any rendering pipeline. Treat the static types at a request boundary as unverified in both modes: the runtime value may not match its declared type (e.g., a single query param may arrive as a string, an array, or `undefined`).
+Parse untrusted input at the boundary. In review, verify that only the parsed value reaches a query, fetch, redirect or rendered page.
 
 ## Build Securely
 
-The reliable defense is to parse untrusted input into a known shape at the boundary and pass only the parsed value onward — "parse, don't validate." A downstream guard you must remember is the one you forget.
+The boundary contract defines the accepted shape and the response to missing or malformed input.
 
 **Guidelines:**
 
 - MUST parse every request input (route params, query params, JSON body, form data, headers) through a schema or validation library at the boundary, then use only the parsed result downstream.
-- MUST treat a boundary value's static type as a claim, not a guarantee; coerce a value that can be `string | string[] | undefined` to the exact expected shape before comparing or querying with it.
+- MUST check the runtime shape before coercion. For a scalar query parameter, handle missing and repeated values according to the [failure contract](#failed-parses) before passing a string downstream.
 - MUST route an identifier or filter into the data layer's typed/parameterized query interface — never a string-concatenated or template-built query.
 - MUST parse a data-layer record through its schema before returning it, so shape drift and non-public fields never reach a consumer.
 - MUST validate a parseable input (e.g., `URL.canParse(href)`) before constructing a render node or forwarding it to a `fetch`.
 - MUST restrict an upload to an allowlisted content type and rewrite its filename to a generated safe name (e.g., `${uuid}.${ext}`).
-- SHOULD keep validation at the boundary rather than deep in the call stack, so every downstream caller can trust the value's shape.
 
 ## Route Inputs (params, query params)
 
-Route and query params are the cheapest input an attacker controls — anyone crafts them in a URL — and the declared types at the boundary promise shapes the runtime never enforces.
+Callers choose the route and query values in a request. A static type assertion leaves the runtime value untouched.
 
 **Guidelines:**
 
-- MUST flag a Critical when a route param or query param value reaches a data-layer query, a `fetch` URL, or a redirect target without an explicit type assertion or validation-library parse. The static type at the boundary lies — at runtime a query value can be `string | string[] | undefined`.
+- MUST flag a Critical when a route or query parameter reaches a data-layer query, a `fetch` URL, or a redirect target without a schema parse or equivalent runtime check for the expected shape.
 - MUST flag a Major when a boolean query param is coerced via a truthy check (`if (query.flag)`) instead of value comparison (`query.flag === "true"`). The project's established pattern uses explicit value comparison — diverging risks treating a `?flag=false` value as truthy.
 - MUST flag a Critical when a dynamic segment (e.g., an identifier path param) is passed into an equality filter without ensuring it is a string. An array value can bypass an equals filter.
+
+**Example:** This request handler requires exactly one `q` string. It reads every occurrence from the request URL and returns HTTP 400 if the tuple fails validation.
+
+```jsx
+import { renderToStaticMarkup } from "react-dom/server";
+import { z } from "zod";
+
+const SearchTermOccurrences = z.tuple([z.string()]);
+
+function handleSearch(request) {
+  const { searchParams } = new URL(request.url);
+  const result = SearchTermOccurrences.safeParse(searchParams.getAll("q"));
+  if (!result.success) {
+    return new Response("Expected one search term.", { status: 400 });
+  }
+  const [term] = result.data;
+  return new Response(renderToStaticMarkup(<p>{term}</p>), {
+    headers: { "Content-Type": "text/html; charset=utf-8" },
+  });
+}
+```
+
+`?q=A%26B%20%3C%20C` supplies one string, `A&B < C`. The JSX child displays those characters as literal text. A missing or repeated `q` returns the fixed message before any input reaches the [HTML text sink](./injection-and-output-encoding.md#text-and-html-sinks).
 
 ## Server Actions and Request Handlers
 
@@ -43,12 +65,21 @@ Stored records drift from the code's expectations — schema migrations, older w
 **Guidelines:**
 
 - MUST flag a Critical when a new data-access function does not run a schema `parse(…)` or `safeParse(…)` on the result before returning. The project's pattern is to define a schema transform per record shape and parse before return.
-- MUST flag a Major when a safe-parse failure is **silently** dropped in production code (no warning log). The established pattern logs the failure with enough context (identifier and flattened error) to debug — match it.
 - MUST flag a Critical when a data-layer query filter is built by string concatenation, template literal, or anything other than the data layer's typed/parameterized query interface. The typed filter interface IS the safe boundary; building it dynamically with untrusted keys is the injection-equivalent path.
+
+## Failed Parses
+
+The boundary contract determines the response. An optional diagnostic selector can define absent or malformed input as “off” and stay quiet. A required stored record that fails validation signals corruption even when the application can serve a fallback.
+
+**Guidelines:**
+
+- MUST judge a quiet default or rejection against the input contract. Flag a Major if unexpected corruption is discarded before a fixed classification reaches an authorized investigation channel or, when none is available, the responsible caller as a typed failure.
+- MUST inspect a failure diagnostic for a bounded set of schema-owned path labels and fixed operation and reason codes, such as `load_profile` and `invalid_record`. Flag raw identifiers, dynamic keys, input values, issue messages, flattened errors or an unbounded list of labels.
+- MUST verify that an unreadable consent policy keeps forwarding disabled while preserving application recovery. The policy failure can reach an independently authorized local channel or the responsible caller as a typed `consent_unreadable` result. Check [diagnostic destinations](./privacy-and-exposure.md#diagnostic-destinations) before approving attached error context.
 
 ## Rendering Pipeline Inputs
 
-The rendering pipeline's safety argument rests entirely on where its input comes from, so a new feed path invalidates that argument even when the pipeline code is untouched.
+When a change feeds authored content into a renderer that parses markup or custom nodes, check its source even if the pipeline itself is unchanged.
 
 **Guidelines:**
 

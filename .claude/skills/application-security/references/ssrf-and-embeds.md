@@ -15,11 +15,13 @@ flowchart TD
     C -->|Yes| D[Resolve host to its A/AAAA records]
     D --> E{Any resolved IP in a reserved range?}
     E -->|Yes| REJECT
-    E -->|No| F[Fetch: redirects disabled, tight timeout]
+    E -->|No| F[Fetch with automatic redirects disabled and a tight timeout]
     F --> G{Response is a redirect?}
-    G -->|Yes| H[Re-resolve and re-validate the target host]
-    H --> E
     G -->|No| USE[Use the response]
+    G -->|Yes| H{Follow this redirect?}
+    H -->|No| STOP[Stop without fetching the redirect target]
+    H -->|Yes| TARGET[Use the redirect target as the next URL]
+    TARGET --> C
 ```
 
 Reserved ranges and cloud-metadata targets to reject after resolution:

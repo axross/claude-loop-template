@@ -12,4 +12,3 @@
 .env.*.local
 
 /.venv-okf/
-/.claude/skills/living-project-documentation/scripts/node_modules/

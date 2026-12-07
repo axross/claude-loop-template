@@ -60,10 +60,16 @@ working setup for one concrete project.
 >   navigation, and source links under `docs/`. Its prerequisites include Node,
 >   npm, Python 3 with PyYAML, and the pinned OKF validator. Follow the
 >   [validator setup](./.claude/skills/living-project-documentation/references/validators.md#prepare-the-installed-skill)
->   with `skill_dir=.claude/skills/living-project-documentation`. Keep that
->   Python environment active when running `./init.sh check`. The check uses
->   `$VIRTUAL_ENV/validate-okf-v0.3.py` by default or the path you set in
->   `OKF_VALIDATOR`.
+>   for the Python environment and pinned validator, and the
+>   [Node check setup](./.claude/skills/living-project-documentation/references/validators.md#set-up-the-node-checks)
+>   for the parsers, with `skill_dir=.claude/skills/living-project-documentation`.
+>   Keep that Python environment active when running `./init.sh check`. The
+>   check uses `$VIRTUAL_ENV/validate-okf-v0.3.py` by default or the path you
+>   set in `OKF_VALIDATOR`, and installs the parsers beside a temporary copy of
+>   the skill's scripts that it removes afterwards. Delete any in-place
+>   `scripts/node_modules` before refreshing or checking: an install inside the
+>   skill changes its recorded hash. `docs/contributing/verify-documentation.md`
+>   shows the same temporary-copy commands.
 
 ---
 
@@ -94,14 +100,14 @@ merge rather than clobber:
   canonical Claude Code entry and already loads `AGENTS.md`. Move the old file's
   repository facts to `AGENTS.md` or `docs/`, where every host reads them, and
   keep only what is specific to Claude Code and to this project, appended to the
-  template's file under a project heading of its own. Its links to the deviation
-  register target `docs/governance/skill-departures.md`; keep that document, or
-  repoint the links at wherever the project records those deviations.
+  template's file under a project heading of its own. In its Confirming
+  Delivery at the Plan Gate section, replace the adoption evidence (the pull
+  requests and issue that adopted the conditional prompt for the template) with
+  the pull request in which your maintainer adopts it for the project.
 - **Existing `.gitignore`** — keep the project's entries. Add the local
   settings and environment files from Step 6 (`/.claude/settings.json`,
-  `/.claude/settings.local.json` and `.env.local`), plus the directories
-  created for the documentation checks (`/.venv-okf/` and
-  `/.claude/skills/living-project-documentation/scripts/node_modules/`).
+  `/.claude/settings.local.json` and `.env.local`), plus the directory
+  created for the documentation checks (`/.venv-okf/`).
   Watch for a blanket `.env*` entry (`create-next-app` ships one): it also
   ignores the `.env.example` that `session-start.sh` copies from — replace it
   with the template's `.env.local` / `.env.*.local` entries so the example
@@ -794,7 +800,8 @@ human authorization, and an agent never grants it to itself.
   an ongoing gate into `merge-checks.yaml`: the relative-link check, and the
   whole-root documentation check. Copy the setup steps with each job you
   keep. If you adapt the documentation job to a different CI runner, follow
-  the [validator setup](./.claude/skills/living-project-documentation/references/validators.md#prepare-the-installed-skill).
+  the [validator setup](./.claude/skills/living-project-documentation/references/validators.md#prepare-the-installed-skill)
+  and the [Node check setup](./.claude/skills/living-project-documentation/references/validators.md#set-up-the-node-checks).
 - Check which published routes the project supports. The two records in
   `docs/decisions/` lead to the original skill decisions.
   `docs/conventions/documentation.md`, `docs/operations/agent-sessions.md`,

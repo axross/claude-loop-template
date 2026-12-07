@@ -4,23 +4,21 @@ Apply this reference when qualifying a GitHub channel or handling a failure. A r
 
 ## Qualify an Authenticated Route
 
-The sanctioned channel is the harness's GitHub tool channel: for example, GitHub MCP in a configured Claude Code session. Neither the name Amp nor the absence of MCP establishes what other routes work. A candidate alternative is an authenticated route the session already provides, such as a GitHub CLI operation.
+Use the harness's GitHub tool channel when it exposes the requested operation and can complete and verify it faithfully. Use another authenticated route already available in the session, such as GitHub CLI, only when the table permits it.
 
-Two channel properties, and the bounded attachment exception below, can justify an alternative:
-
-- **Absent:** the session exposes no GitHub tool channel.
-- **Functionally limited:** the channel exposes the operation but cannot normally complete or verify it faithfully, such as a body read that removes HTML comments.
-
-An authentication failure, timeout, rate limit, or 5xx is neither property. It is a failed invocation, not permission to switch credentials. A channel that exposes no write operation is also different from an absent channel: its missing operation is not an escape hatch, except for the attachment-carrying write qualified in [Qualify Attachment Uploads](#qualify-attachment-uploads).
+| Condition in this session                                                                                                              | Permitted action                                                                             | Required qualification                                                                                                                         |
+| -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| The session exposes no GitHub tool channel.                                                                                            | MAY use another authenticated route.                                                         | Establish that the channel is absent and qualify the alternative for this operation.                                                           |
+| The channel exists but does not expose the requested operation.                                                                        | Report the operation as unavailable. The only exception is an attachment-carrying CLI write. | For that write, satisfy every condition in [Qualify Attachment Uploads](#qualify-attachment-uploads).                                          |
+| The channel exposes the operation but cannot normally complete or verify it faithfully, such as a body read that strips HTML comments. | MAY use another authenticated route to complete or verify the exposed operation faithfully.  | Demonstrate the limitation during normal operation. Qualifying a read grants no write permission.                                              |
+| An invocation fails, for example with an authentication error, timeout, rate limit, or server error (5xx).                             | Report the failure and keep the same route and credentials.                                  | If a write may have taken effect, reconcile the stored state before any retry under [publication and recovery](./publication-and-recovery.md). |
 
 **Guidelines:**
 
-- MAY select another authenticated route only when the sanctioned channel is absent, has an established normal-operation limitation for the requested operation, or qualifies for the attachment exception below; any raw route MUST also satisfy [raw-operation qualification](#keep-raw-operations-default-deny).
-- MUST establish the alternative's presence and authenticated identity without printing credentials; keep tokens out of commands, logs, and output.
-- MUST qualify the route's operation, target, required fidelity, and verification capability under the current host restrictions and least permission needed.
-- MUST NOT use an alternative to reach an operation a present sanctioned channel does not expose, other than the attachment-carrying write qualified below, or to bypass a prohibited purpose.
-- MUST NOT treat a transient invocation failure as grounds to switch routes or credentials; report the failure and apply [publication-and-recovery.md](./publication-and-recovery.md) if an effect may have occurred.
-- MUST report the current session's observed capability or limitation, not a universal claim about a host, cloud environment, or private repository.
+- MUST establish the alternative's presence and authenticated identity while keeping credentials out of commands, logs, and output.
+- MUST qualify the specific operation and target, required fidelity, and verification capability within the host's restrictions and with the least permission needed. A prohibited purpose stays prohibited on every route.
+- MUST separately satisfy [raw-operation qualification](#keep-raw-operations-default-deny) for any raw REST or GraphQL call.
+- MUST limit capability reports to what the current session demonstrates.
 
 ### Establish Operation Capability
 

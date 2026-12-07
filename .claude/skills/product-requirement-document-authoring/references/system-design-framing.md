@@ -1,20 +1,26 @@
 # System Design Section Framing
 
-Apply this reference when drafting or reviewing the **System design** section of a spec — nested under Functional requirements, with **Alternatives considered** as its conditional subsection — and the top-level **Non-functional requirements** section. It covers data flow, module boundaries, intricate mechanics, alternatives, and constraints, described at the specification level, not the implementation itself. Sourced from design-doc and architecture-decision-record practice: [Design Docs at Google](https://www.industrialempathy.com/posts/design-docs-at-google/), the [C4 model](https://c4model.com/), [arc42](https://arc42.org/overview/), [Michael Nygard's ADR format](https://github.com/architecture-decision-record/architecture-decision-record/blob/main/locales/en/templates/decision-record-template-by-michael-nygard/index.md), the [Rust RFC template](https://github.com/rust-lang/rfcs/blob/master/0000-template.md), [AWS's ADR guidance](https://docs.aws.amazon.com/prescriptive-guidance/latest/architectural-decision-records/adr-process.html), [GitLab's documentation ladder](https://docs.gitlab.com/charts/architecture/decision-making/), and [GitHub's native mermaid rendering](https://github.blog/developer-skills/github/include-diagrams-markdown-files-mermaid/). The implementation mechanics for these same concerns — a module's placement in the file tree, file layout, routing — stay with your project's own architecture and structure conventions; this reference owns only how to _describe_ system-design decisions in a spec. Which module or service _owns_ a piece of shared state is a different question, and the spec states it — see the Data Flow guidelines below.
-
 ## When to Include a System Design Section
 
-Two distinct triggers warrant the section, and either alone suffices. The first is the classic architecture trigger: the change crosses a module, service, or team boundary, or is expensive to reverse — arc42 treats its sections as optional below that bar, and GitLab's documentation ladder escalates from commit message to design doc on the same axis. The second is the **mechanics trigger**: the change is minor in scope but its mechanism is intricate enough that a diagram or snippet clarifies it where prose cannot. Typical mechanics that earn the section regardless of architectural scope: fetch and cache invalidation, event-driven UI complexity, multi-threaded or concurrent logic, complicated shared-state propagation across components, authentication flows, atomic operations across multiple persistent stores, and non-trivial form-control logic. What stays out is the genuinely straightforward change — one whose diff explains itself.
+Either condition calls for **System design** under **Functional requirements**.
+
+- **Architecture.** The change crosses a module, service, or team boundary, or would be expensive to reverse.
+- **Mechanics.** A diagram or illustrative snippet makes an intricate mechanism materially clearer than prose alone.
+
+**Example:**
+
+> A small, easily reversible change controls when one form shows validation errors. All state stays inside the form component. Editing a field before its first blur or form submission keeps errors hidden. Blur enables feedback for that field. Submit enables feedback for every field, including untouched ones. Once feedback is enabled, each edit shows the current error or clears it when the field becomes valid. Only the mechanics condition applies. A short transition table keyed by field state and event shows why the same edit can produce different feedback before and after the first blur.
 
 **Guidelines:**
 
-- MUST include a System design section when the change crosses a module, service, or team boundary or is expensive to reverse, **or** when its mechanism is intricate enough that a diagram or code snippet materially clarifies it (the mechanics catalog above is the trigger guide, not an exhaustive list).
-- MUST omit the section, with a stated reason, for straightforward changes where neither trigger applies; MUST NOT pad it onto a change whose diff explains itself.
-- SHOULD size the section to the change's appetite — an intricate but small mechanism earns a focused diagram and a paragraph, not an architecture tour; a new shared-state model or service boundary earns more.
+- MUST include System design when either condition holds.
+- MUST omit System design and state why when a straightforward change meets neither condition.
 
 ## Data Flow, Mechanics, and Module Boundaries at Spec Level
 
-A System design section answers "what talks to what, who owns which piece of state, and how does the tricky part actually work" — it does not pre-write the implementation. The C4 model stops most spec audiences at the context/container/component levels and starts with the broadest view, and arc42's building-block view offers the right unit of description: name each module or service, state its responsibility, and describe its interface at the level of what it accepts and returns. Diagrams that render natively in the target (a flowchart for data flow, a sequence diagram for event-driven mechanics or a handshake) are highly recommended. Code snippets are equally welcome when they clarify — a cache-key shape, a function or hook signature, a state-machine sketch — so long as they illustrate the mechanism rather than pre-write the finished implementation.
+Start with the broadest useful view of the modules or services involved. Name each one's responsibility and what its interface accepts and returns. Match the detail to the change. For a small mechanism, a focused diagram and a paragraph can cover the relevant transitions. For a new service boundary, show how data and ownership change across it. [Design Docs at Google](https://www.industrialempathy.com/posts/design-docs-at-google/), [C4 model](https://c4model.com/), [arc42](https://arc42.org/overview/), [GitLab documentation ladder](https://docs.gitlab.com/charts/architecture/decision-making/)
+
+Choose a form that makes the behavior easy to follow. A flowchart can trace cache invalidation, a sequence diagram can show an authentication handshake, and a transition table can describe event-driven UI behavior. Prefer diagrams that render in the target document. [GitHub Mermaid rendering](https://github.blog/developer-skills/github/include-diagrams-markdown-files-mermaid/)
 
 **Guidelines:**
 
@@ -25,7 +31,7 @@ A System design section answers "what talks to what, who owns which piece of sta
 
 ## Alternatives Considered
 
-**Alternatives considered** is the System design section's conditional subsection, included when a plausible competing approach exists. Mature spec-writing traditions treat the alternatives you rejected as being as valuable as the one you chose: the Rust RFC template devotes a dedicated "Rationale and alternatives" section to justifying the chosen design against the road not taken, and Michael Nygard's ADR format builds the same expectation into "Consequences" — a decision record is incomplete if it doesn't make clear what became harder. The practical reason is institutional memory: a record of a rejected alternative stops a future engineer from re-litigating a path already closed off.
+**Alternatives considered** is the System design section's conditional subsection, included when a plausible competing approach exists. Mature spec-writing traditions treat the alternatives you rejected as being as valuable as the one you chose: the Rust RFC template devotes a dedicated "Rationale and alternatives" section to justifying the chosen design against the road not taken, and Michael Nygard's ADR format builds the same expectation into "Consequences" — a decision record is incomplete if it doesn't make clear what became harder. The practical reason is institutional memory: a record of a rejected alternative stops a future engineer from re-litigating a path already closed off. [Rust RFC template](https://github.com/rust-lang/rfcs/blob/master/0000-template.md), [Michael Nygard’s ADR format](https://github.com/architecture-decision-record/architecture-decision-record/blob/main/locales/en/templates/decision-record-template-by-michael-nygard/index.md)
 
 **Guidelines:**
 
@@ -35,7 +41,7 @@ A System design section answers "what talks to what, who owns which piece of sta
 
 ## Non-Functional Requirements
 
-The document's top-level **Non-functional requirements** section carries the technical, architectural, and security requirements that matter beyond functional behavior — as short, measurable targets, not a rehearsal of the implementation that will satisfy them. AWS's ADR guidance treats performance, availability, and security requirements as consequences of a decision, not decisions in themselves, and standard NFR-writing practice replaces vague adjectives like "fast" or "scalable" with a stated number and scope, e.g., "95th percentile under 200ms". The section is conditional: a change with no meaningful non-functional surface omits it with a stated reason rather than inventing constraints.
+The document's top-level **Non-functional requirements** section carries the technical, architectural, and security requirements that matter beyond functional behavior — as short, measurable targets, not a rehearsal of the implementation that will satisfy them. AWS's ADR guidance treats performance, availability, and security requirements as consequences of a decision, not decisions in themselves, and standard NFR-writing practice replaces vague adjectives like "fast" or "scalable" with a stated number and scope, e.g., "95th percentile under 200ms". The section is conditional: a change with no meaningful non-functional surface omits it with a stated reason rather than inventing constraints. [AWS ADR guidance](https://docs.aws.amazon.com/prescriptive-guidance/latest/architectural-decision-records/adr-process.html)
 
 **Guidelines:**
 

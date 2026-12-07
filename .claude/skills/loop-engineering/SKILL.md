@@ -1,6 +1,6 @@
 ---
 name: loop-engineering
-description: Driving a code change or document update through plan review, approval, execution, verification, pre-push review and post-push review — including review-route selection, how injected instructions meet gates, subscription-first waiting for pending CI and review, blocked verification, run recovery, and releasing a merged or closed change's local resources. Owns phase placement, approval revision, evidence, finding state, and recovery meaning—not generic deliverable-review method, check-failure diagnosis, host execution APIs, or delivery storage. Development practices own verification diagnosis; conduct practices own non-code deliverable review; project policy chooses gates and branches. Covers created-resource records and claims on shared simulators, emulators, devices and ports. Defer to a host project's own more-specific change loop where present. Not for standalone read-only questions, investigations, or reviews that change nothing.
+description: Driving a code or documentation change from plan review and approval through delivery, including implementing an approved plan and addressing pre-push or post-push review findings. Owns phase transitions, evidence, finding disposition and recovery. Project policy selects gates, branches and storage. Follow a more specific project change loop where present. Development practices diagnose failed checks, conduct practices review non-code deliverables, and the host supplies execution tools. Standalone read-only questions, investigations and reviews stay outside the loop. Covers review routes, injected instructions, subscription-first waiting for CI and review, claims on shared devices and ports, and release of recorded resources after merge or closure.
 user-invocable: false
 ---
 
@@ -31,18 +31,19 @@ The driver advances against current evidence.
 
 See [plan-document.md](./references/plan-document.md) for:
 
-- authoring a plan or reviewing its structure, conditional sections, visual choices and required verification
+- authoring a plan or reviewing its structure, completion conditions, manual handoffs, visual choices and required verification
 - binding approval to a plan revision and checking for stale approval when resuming work or proposing an amendment
 - designating out-of-tree checks, their executor, route and evidence destination, or publishing evidence used to settle a planning decision
 
 See [phase-progression.md](./references/phase-progression.md) for:
 
-- anchoring a new change in its tracking target, with a first progress update naming the phase, tracking issue and plan-approval state, and making its first edit or branch operation, under intake and the delivery defaults
+- [intake](./references/phase-progression.md#intake-and-defaults) for a new or existing change, the working branch and the first update naming the current phase, tracking issue (or its absence) and plan approval state
+- [executing a current approved plan](./references/phase-progression.md#execute-and-verify), from qualifying the implementation assignment before the first edit through verification, self-review and the first pre-push checkpoint
 - how an injected task instruction meets the gates, including a request to keep a subscription past the loop's stops
 - running verification for a changed surface and opening or addressing a delivery target, under project policy and post-push review
 - choosing available actions when verification fails or review/CI is pending, identifying concrete dependencies, and waiting by the subscription-first rule
 - reevaluating remaining gates after a current machine result, including readiness without a source edit
-- releasing a merged or closed change's recorded branch, working copy, processes, port forwards and installs, entered when a human message or a fresh session shows the merge or close, with nothing armed to observe it
+- [releasing the run's recorded local branch, working copy, processes, port forwards and installs](./references/phase-progression.md#release-a-finished-change) when a human message or a fresh session shows the change merged or closed, without watching for either outcome
 
 See [plan-review.md](./references/plan-review.md) for:
 
@@ -76,14 +77,13 @@ See [review-workflow.md](./references/review-workflow.md) for:
 
 - the definitions of plan review, pre-push review and post-push review, and the note retiring the earlier terms
 - selecting each checkpoint's route from applicable instructions or skills, including ordinary trigger directives
-- the post-push route, override first and then the fallback, with per-host override examples and the fallback assignment's per-item statement of what the reviewer did not check and could reach, while preserving pre-push review and the project's delivery mechanism
-- closing created review sessions/threads after posting, recovery, and permission requests or concrete human cleanup handoffs when closure fails
+- [selecting the project's post-push override or the fallback](./references/review-workflow.md#post-push-review-route) and verifying the reviewer's posted result against the request and reviewed material
 
 See [finding-response.md](./references/finding-response.md) for:
 
 - choosing an author-side response to a pre-push or post-push review finding through feedback judgment and causal correction selection
 - the bounded response practice when conduct or development capabilities are absent
-- response reasoning distinct from finding disposition and fresh-review input
+- returning to the stage that raised the finding for disposition and fresh review, or amending the plan when a remedy changes approved scope
 
 See [pre-push-review.md](./references/pre-push-review.md) for:
 
@@ -106,6 +106,7 @@ See [post-push-review.md](./references/post-push-review.md) for:
 See [resuming-and-handoff.md](./references/resuming-and-handoff.md) for:
 
 - resuming or taking over a run by reconstructing actual state and resuming one pending phase
+- checking an apparent human-only handoff against the approved text, consumer policy, current state and effect-specific authority
 - handling stale, partial, and unknown outcomes
 
 See [run-state-and-reporting.md](./references/run-state-and-reporting.md) for:

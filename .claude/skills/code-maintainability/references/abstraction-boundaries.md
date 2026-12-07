@@ -1,10 +1,10 @@
 # Abstraction Boundaries
 
-Apply this reference to decide what belongs inside one unit, and to keep a change on the right side of the project's separation of concerns — while writing new code, and while reviewing where a change put it.
+Use cohesion to judge what belongs in one unit. For changes that cross modules, check the applicable component, pipeline, or import boundary.
 
 ## Cohesion
 
-Cohesion is what the parts of a unit are grouped by, and it decides whether an abstraction was worth making at all. A unit built on a weak grouping cannot be named, tested, or changed as one thing, so every later reader pays for a grouping that was convenient once.
+Ask what holds a unit's parts together. If they have no common purpose, a change to one job can disturb another.
 
 | Level (strongest first) | Its parts are grouped because                     | Where it stands                              |
 | ----------------------- | ------------------------------------------------- | -------------------------------------------- |
@@ -16,9 +16,7 @@ Cohesion is what the parts of a unit are grouped by, and it decides whether an a
 | Logical                 | they are the same kind of thing, picked by a flag | not a basis for an abstraction               |
 | Coincidental            | they happened to be sitting together              | not a basis for an abstraction               |
 
-The scale is **non-linear**: functional cohesion sits far stronger than the rest, and coincidental and logical sit far weaker than the intermediate levels — so a procedural grouping should not read as nearly as strong as a communicational one just because the table lists it one row down.
-
-A unit's own name is the cheapest test of where it sits, and it reads straight off the diff without reconstructing the design:
+The scale is non-linear. Functional cohesion is much stronger than the intermediate levels, while logical and coincidental cohesion are much weaker. A name can reveal which grouping to investigate.
 
 | The name                                                        | What it says about the unit                                             |
 | --------------------------------------------------------------- | ----------------------------------------------------------------------- |
@@ -32,7 +30,7 @@ A unit's own name is the cheapest test of where it sits, and it reads straight o
 - MUST hold a module that bundles several jobs to sequential or communicational cohesion at worst, and split one whose parts merely run in a fixed order for unrelated jobs.
 - SHOULD read a name carrying two verbs or an `and` as two concerns in one unit and split it rather than renaming around it; a name of that shape denoting one settled operation is the exception to argue for, not to assume.
 - MUST treat a vague object in a name as evidence that the data model needs schematising or that the unit spans several targets, and fix whichever it is rather than accepting the name.
-- MUST justify a new abstraction by what its cases have in common — their kind, or the purpose they serve — and state that commonality; whether two similar-looking blocks qualify at all is decided by the duplication rules in [scope-discipline.md](./scope-discipline.md).
+- MUST justify a new abstraction by what its cases have in common — their kind, or the purpose they serve — and state that commonality. For similar-looking blocks, test for [duplication of the same concern](./scope-discipline.md#dry-done-right).
 - SHOULD treat a name that needs a descriptive clause to stay accurate as evidence the unit should be split.
 
 ## Server / Client Boundary
@@ -58,9 +56,10 @@ A shared pipeline copied into a second place drifts out of sync, so a fix applie
 
 ## Cross-Tier Imports
 
-An import that runs against the tier hierarchy couples layers meant to stay independent, eroding the boundaries the tiers exist to enforce.
+When a helper moves from a route into a shared tier, inspect its imports. If it still imports that route's settings, every other consumer now depends on the first route.
 
 **Guidelines:**
 
-- MUST keep tier imports pointed the right way: a group-shared or global module MUST NOT import from a specific route's route-local code, so shared code never depends on route-local code. An import that crosses a tier in the wrong direction is the finding.
+- MUST keep broader tiers independent of narrower ones. A global module cannot import a group-only helper, and neither a global nor a group-shared module can import route-local code.
+- MUST NOT let a component in a declared design-system tier import a feature or route-local module (see [naming-and-organization.md](./naming-and-organization.md#declared-design-system-tier)); features import the tier's components by their own paths, and no barrel is required.
 - SHOULD prefer the project's configured path aliases over deep relative imports (`../../../`) that cross more than two directory levels.

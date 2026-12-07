@@ -74,7 +74,7 @@ A closing keyword ties the pull request to the work it delivers: merging auto-cl
 
 **Guidelines:**
 
-- MUST link the tracking issue with a closing keyword (e.g. `Closes #123`) in the pull request body when one exists.
+- MUST link the tracking issue with a closing keyword (e.g. `Closes #123`) in the pull request body when one exists, except in a part of a split change other than its last, which refers to the issue without one (e.g. `Part of #123`); [Linking and Merging a Split Change](./pull-request-size.md#linking-and-merging-a-split-change) owns that exception.
 - MUST NOT put closing keywords or `@`-mentions in commit messages — every copy, cherry-pick, and fork push of the commit re-fires the automation and re-pings the people.
 - SHOULD link related non-tracking context (prior pull requests, discussions, design docs) as plain references without closing keywords.
 
@@ -86,7 +86,9 @@ Carrying them there is a projection, not a second original. The plan stays canon
 
 For necessary out-of-tree verification, follow the project's change-loop planning and projection practices where present. Otherwise, agree the verification method and evidence destination in the approved plan, retain its designation verbatim in the body with a published evidence link before claiming readiness, and seek renewed plan approval before changing the designation. Missing required evidence is a delivery gap even when the reviewer reports no finding.
 
-What does **not** belong in the body is the transcript of commands and their results. "Tests pass" was never evidence, but neither is the author's own account of what they ran: the project's checks report against the change independently, and a transcript beside them is a second, staler copy that the author wrote. The reporting obligation is real and is owed to the human in the session. What survives on the body is what those checks cannot produce — a required check that was skipped, and the manual or visual evidence a criterion needs.
+When CI excludes the changed paths, a reviewer cannot find a required local result in the checks view. One line can supply it: “CI excludes documentation changes. `make check-links` found 0 broken links at `a13c9ef`.” This evidence can support an approved criterion without adding one or changing its designation. The session report still records what ran and what it produced.
+
+For example, suppose the approved criterion reads “Cold start takes under 2 seconds on the test phone (verified out of tree: a comment on the draft PR).” The draft quotes that sentence and marks it pending evidence. The contributor posts the measured time and tested commit in the agreed comment, adds its permalink beside the criterion and follows it to verify the result before marking the criterion met.
 
 The skipped-check rule below reads much like one a code-review capability states for a review's own evidence section. That overlap is deliberate rather than a duplication to resolve: the two govern **different artifacts** — the pull request body an author writes, and the report a reviewer posts — and a code-review capability is authored to reference no other skill, so neither can defer to the other.
 
@@ -95,9 +97,10 @@ The skipped-check rule below reads much like one a code-review capability states
 - MUST carry the change's acceptance criteria in the body: every criterion a reviewer can confirm or refute from the diff and every criterion the approved plan designates for out-of-tree verification, quoted verbatim including the designation, each with its status; plus the number of criteria not carried, a locator for the plan that holds them, and the plan revision they were copied from, so a later reader can tell a current projection from one the plan has moved past. Include a published evidence link beside each designated criterion before claiming readiness, not merely an issue or pull-request number; follow the project's projection sequencing where present.
 - MUST NOT make that obligation conditional on the reviewer being able to reach the plan. A reviewer holding no credential for the project's tracker is the case the body exists to serve.
 - MUST place the criteria under whichever template section covers acceptance or verification, and under an `## Acceptance criteria` heading where the template covers neither.
-- MUST name every required check that was skipped and why, under the template's risk section, per [verification.md](./verification.md); a skipped check is residual risk, not silence.
+- MUST name every required check that was skipped, why it was skipped and what risk remains under the template's risk section, per [verification.md](./verification.md).
 - SHOULD include before/after screenshots or a recording for any user-visible change, beside the criteria they bear on.
-- MUST NOT put a transcript of verification commands and their observed results in the body. Reporting what ran and what it produced is owed to the human in the session, under whatever reporting practices the project holds you to, and on the body it restates what the project's own checks already report against the change.
+- MUST summarize a required check run locally when CI does not cover it for the changed paths. Under acceptance or verification, give the command or manual procedure, the observed result and the tested commit or a durable link identifying that revision. Keep transcripts out of the body and omit duplicate results for a matching successful CI check.
+- MUST preserve pending and failed CI statuses when reporting a local result. Claim a path exclusion only when the CI configuration or run establishes it. After a push, keep earlier evidence tied to its tested commit and obtain current evidence before claiming the new revision is verified.
 
 ## Risk Disclosure
 
@@ -113,6 +116,8 @@ Reviewers allocate scrutiny by risk. A description that flags the dangerous part
 
 A plan often tells the author to explain a choice in the description precisely because the diff makes that choice look like a mistake. The instruction is defensive: it exists so a reviewer does not report a deliberate choice as an oversight. Written with its polarity inverted it does the opposite — it hands a question the author already settled with a stakeholder to a reviewer who was never in that conversation, in a venue that stakeholder is not necessarily watching. The two phrasings read almost alike and behave very differently.
 
+Recording a decision as settled does not place it beyond review. It states what objecting is up against, so an objection arrives as new information rather than as a re-run of a conversation that already happened.
+
 **Bad Example:**
 
 > This sits outside our usual standard. If the reasoning does not hold up, it should go.
@@ -120,8 +125,6 @@ A plan often tells the author to explain a choice in the description precisely b
 **Good Example:**
 
 > This sits outside our usual standard, and it was settled with the maintainer while planning rather than left there by oversight. Overturning it wants a new argument, not a restatement of the standard it is already known to sit outside.
-
-Recording a decision as settled does not place it beyond review. It states what objecting is up against, so an objection arrives as new information rather than as a re-run of a conversation that already happened.
 
 **Guidelines:**
 
@@ -149,11 +152,6 @@ Review rounds change the diff, and a description written for round one silently 
 - MUST update the description when review-driven changes alter the scope, approach, or risk profile it describes.
 - MUST re-check the description against the final diff before the pull request leaves draft.
 
-## Right-Sizing the Pull Request
+## Size in the Description
 
-Everything above works only on a reviewable diff: review effectiveness drops sharply past a few hundred changed lines, and review latency grows with size. Scope discipline itself is owned by [change-management.md](./change-management.md); the description's job is honesty about size.
-
-**Guidelines:**
-
-- SHOULD split work into small, single-purpose pull requests instead of writing a longer description for an oversized one.
-- SHOULD justify the size in the description and point reviewers at the substantive parts when a large diff is unavoidable (e.g. a rename sweep or generated files).
+What a description records about size is the exception the pull request relies on, or the human owner's decision to deliver an oversized change as one pull request. [pull-request-size.md](./pull-request-size.md) owns both, and when each applies.

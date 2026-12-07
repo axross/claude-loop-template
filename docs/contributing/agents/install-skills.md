@@ -37,6 +37,11 @@ this template has never adopted. These commands pin the CLI version the lockfile
 was written with, currently 1.9.1; bump it in every command together, never to
 `latest`.
 
+Before the refresh, delete any in-place `scripts/node_modules` in the
+`living-project-documentation` skill, as
+[Prepare the Node checks](../verify-documentation.md#prepare-the-node-checks)
+says. The skills CLI hashes it and would report the skill as modified.
+
 After the refresh finishes:
 
 1. Check the installation summary for each skill you selected.
@@ -74,8 +79,14 @@ lockfile entry is removed as well:
 
 ```text
 npx --yes skills@1.9.1 add axross/skills --agent claude-code --yes --copy --skill <surviving-skill> --skill <new-name>
-npx --yes skills@1.9.1 remove <old-name>
+npx --yes skills@1.9.1 remove <old-name> --agent claude-code --yes
 ```
+
+After the removal, check that `.claude/skills/<old-name>` and its entry in
+`skills-lock.json` are gone, even when the CLI reports success. If either
+persists, resolve the path and ownership of whatever still reads it before
+removing anything else. If the cause cannot be resolved, report the cleanup as
+incomplete. Never hand-edit the lockfile.
 
 Use one flag for each survivor. Carry the rename through every workflow,
 script, instruction and document that names the old skill. Exercise each

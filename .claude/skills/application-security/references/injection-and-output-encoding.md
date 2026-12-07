@@ -1,26 +1,35 @@
 # Injection and Output Encoding
 
-Turn untrusted (user- or CMS-authored) content — rich text, markdown, or HTML — into markup without letting it inject script or break out of the output encoding, in two modes. **Build:** render through the framework's safe, context-aware sinks and encode at each sink. **Review:** verify a change does not open a raw-HTML sink or bypass the encoding path. The markdown renderer is one common instance; the same rules apply to any pipeline that turns authored content into markup.
+Follow an untrusted value to the code that displays it. For page text, inspect the [text sink](#text-and-html-sinks) even when a schema has already accepted the value as a string. For authored markdown or rich text, also inspect the [pipeline configuration](#pipeline-configuration-to-watch).
 
 ## Build Securely
 
-Output encoding is contextual: the same string is inert as HTML text but live as a URL, an attribute, a script, or a style. Safety comes from letting the framework encode for the exact sink, not from cleaning the input once.
+Choose the control for the destination. HTML attribute encoding preserves the attribute boundary. A URL-valued attribute also needs an allowed scheme.
 
 **Guidelines:**
 
-- MUST render untrusted content through the framework's default text sinks (`textContent`, JSX children, a template's auto-escaped interpolation), never a raw-HTML sink (`dangerouslySetInnerHTML`, `innerHTML`, `v-html`, `outerHTML`).
 - MUST let the framework encode per output context (HTML body, attribute, URL, JS, CSS) rather than hand-rolling encoding or concatenating strings into markup — encoding for the wrong context is no protection.
 - MUST allowlist URL schemes to `http:`/`https:` (plus `mailto:`/`tel:` where the content needs them) and strip `javascript:`, `data:`, and unknown schemes before a value reaches an `href`, `src`, or `style` sink.
-- MUST sanitize with a vetted, maintained HTML sanitizer (e.g., DOMPurify) when a feature genuinely must render authored HTML, rather than trusting the raw string.
 - MUST forward only a known-safe attribute allowlist (e.g., `href`, `title`) from a custom render node, never spread authored-controlled attributes onto a DOM element, and never emit event-handler attributes (`onClick`, `onError`).
-- MUST keep untrusted content flowing only from the trusted data/content layer — not the filesystem or arbitrary HTTP at runtime — and keep the input format as constrained as the feature allows.
+- MUST keep the authored-content format as constrained as the feature allows. For a new content source, check the [pipeline input requirements](./input-validation.md#rendering-pipeline-inputs).
 - SHOULD render an external link with the project's safe-link pattern where it defines one, and otherwise with `rel="noopener noreferrer"` and `target="_blank"`.
+
+## Text and HTML Sinks
+
+A JSX string child, a template's auto-escaped interpolation or the DOM's `textContent` displays markup-significant characters as text. A raw-HTML sink interprets the same characters as markup.
+
+**Guidelines:**
+
+- MUST display ordinary untrusted text through a text sink, including a string parsed from a request parameter.
+- MUST sanitize authored HTML with a vetted, maintained HTML sanitizer (e.g., DOMPurify) when a feature requires markup. Pass only the sanitizer's output to the HTML sink.
+- MUST flag a Critical when a new render component passes untrusted content to a raw-HTML sink (e.g., `dangerouslySetInnerHTML`, `innerHTML`, `v-html`, `outerHTML`) outside that sanitized authored-HTML path.
+- MUST flag a Critical when code constructs a rendered element by concatenating strings or using raw-string templates. Apply the same severity to other paths that bypass framework output encoding outside the sanitized authored-HTML path.
 
 ## Pipeline Configuration to Watch
 
 A rendering pipeline that turns authored content into markup typically has a few dangerous knobs. Identify the project's equivalents and watch for changes to them:
 
-- A "dangerous protocols allowed" setting (e.g., not stripping `javascript:`/`data:` URLs at parse time). This is only safe if the downstream rendering layer reliably encodes the value when it lands in an attribute.
+- A "dangerous protocols allowed" setting. If the parser preserves arbitrary schemes, the renderer needs to enforce the URL scheme allowlist before assigning the attribute.
 - An unknown-node handler that reports rather than throwing (a silently-permissive fallback can let unexpected node types through).
 - A final stage that converts the parsed tree into framework components / DOM, relying on the framework's automatic encoding.
 
@@ -28,16 +37,14 @@ A rendering pipeline that turns authored content into markup typically has a few
 
 - MUST review rendering-pipeline changes against the current dangerous-protocol handling, unknown-node handling, and output-encoding guarantees.
 
-## What the Reviewer MUST Flag
+## Authored Attributes and URL Schemes
 
-Raw-HTML sinks bypass the one defense the rendering layer provides — automatic output encoding — so a single use undoes the safety of the entire pipeline.
+A custom node can introduce executable behavior through an event-handler attribute or an unchecked URL scheme.
 
 **Guidelines:**
 
-- MUST flag a Critical when a new render component uses a raw-HTML sink (e.g., `dangerouslySetInnerHTML` / `innerHTML`) for any prop derived from the authored content.
 - MUST flag a Critical when a new custom render node emits an element whose attributes include event handlers (`onClick`, `onError`, etc.). Safe handlers forward only known scalar attributes (e.g., `href`, `title`); a node that copies arbitrary attributes is unsafe.
-- MUST flag a Critical when a rendered element is produced through manual string concatenation, raw-string templating, or any path that bypasses the framework's output encoding.
-- MUST flag a Major when "dangerous protocols allowed" is enabled and then the compensating control is removed — if the dangerous-protocol setting is turned on, there MUST be a hand-rolled URL allowlist (or the rendering layer's encoding must be proven to neutralize it). Legitimate content often needs `mailto:` and `tel:` links, so the safe path is an allowlist, not a blanket allow.
+- MUST flag a Major when "dangerous protocols allowed" is enabled and a change removes the compensating scheme allowlist without an equivalent scheme check in the renderer.
 
 ## Custom Render Nodes / Directives
 

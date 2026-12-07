@@ -10,22 +10,36 @@ System-health measurement — request rate, latency, saturation — is the metri
 
 An analytics SDK reached directly from feature code welds the vendor into every file that measures anything, and there is no single place left to normalise a name, attach shared context, honour consent, or swallow a failure. One module owning the import turns all of those into one edit.
 
+In this example the SDK's `track` method returns a `Promise<void>` for the send. Calling it can still throw before it returns the promise. The wrapper catches that throw and attaches a rejection handler before returning control to the feature.
+
 ```typescript
 // analytics.ts — the only module that imports the vendor SDK.
-export function trackEvent<Name extends keyof Events>(
-  name: Name,
-  properties: Events[Name],
-) {
-  if (!analyticsEnabled) return;
-  try {
-    analytics.track(
-      toWireName(name),
-      toWireKeys({ ...baseContext(), ...properties }),
-    );
-  } catch {
-    // Telemetry is a side effect; a failed send is never the caller's problem.
-  }
+type Send = (
+  name: string,
+  properties: Record<string, unknown>,
+) => Promise<void>;
+
+export function createTrackEvent(send: Send) {
+  return function trackEvent<Name extends keyof Events>(
+    name: Name,
+    properties: Events[Name],
+  ): void {
+    if (!analyticsEnabled) return;
+    try {
+      const delivery = send(
+        toWireName(name),
+        toWireKeys({ ...baseContext(), ...properties }),
+      );
+      void delivery.catch(() => {});
+    } catch {
+      // Drop this event if preparation or the send itself throws.
+    }
+  };
 }
+
+export const trackEvent = createTrackEvent((name, properties) =>
+  analytics.track(name, properties),
+);
 ```
 
 **Guidelines:**
@@ -34,8 +48,8 @@ export function trackEvent<Name extends keyof Events>(
 - MUST NOT expose a vendor type in a feature module's signature, so replacing the vendor never reaches a call site.
 - MUST give the wrapper a test double — a `__mocks__` companion or an injectable no-op — so no test reaches a real client.
 - SHOULD make the wrapper responsible for name and key normalisation, shared context, consent and environment gating, and failure isolation, rather than distributing those across call sites.
-- SHOULD keep initialization beside the wrapper and run it once from the entry module, so ordering is inspectable in one place.
-- SHOULD put a fan-out to a second sink — an event that is also a breadcrumb, or a log line that is also an event — inside the wrapper, so one call site cannot drift out of step with the other sink.
+- SHOULD keep initialization beside the wrapper and start it when the project’s consent and environment gates allow it.
+- SHOULD put a fan-out to a second sink — an event that is also a breadcrumb, or a log line that is also an event — inside the wrapper, applying the destination’s own collection contract, so one call site cannot drift out of step with the other sink.
 
 ## The Typed Event Schema
 
@@ -179,7 +193,7 @@ Every event is billed, indexed, and counted against a per-project ceiling on dis
 
 **Guidelines:**
 
-- MUST NOT await an event send on a user-facing path, and MUST NOT let a failed send throw into the caller.
+- MUST let user-facing work continue while a send is pending and contain both immediate send failures and failures delivered asynchronously.
 - MUST flush pending events before a process exits or an app backgrounds, or the last events of every session are lost.
 - SHOULD aggregate a high-frequency interaction — scroll, keystroke, pointer move — into one summary event rather than emitting per occurrence.
 - SHOULD rely on the SDK's batching and offline queue rather than building a second one, and know which storage backs that queue on each platform.
@@ -188,7 +202,7 @@ Every event is billed, indexed, and counted against a per-project ceiling on dis
 
 ## Verifying Instrumentation
 
-Instrumentation breaks silently: nothing throws when an event stops firing, and the loss shows up weeks later as a chart that flattened. The assertion surface is the wrapper, not the network — a test that asserts the exact name and payload catches a rename, and a test against a stubbed transport catches nothing.
+Feature tests replace the emit wrapper and assert the exact event name and payload. This catches a renamed event or a call that disappeared from the checkout flow.
 
 ```typescript
 it("records the completed checkout with its item count", async () => {
@@ -197,6 +211,33 @@ it("records the completed checkout with its item count", async () => {
     order_id: "order_1",
     item_count: 2,
   });
+});
+```
+
+Test failure isolation with the real wrapper and an injected transport. Enable the wrapper's collection gate for these tests and keep the SDK inert. A pending send lets the test check what the feature receives before delivery settles. Run with unhandled rejections treated as failures and allow an event-loop turn after rejecting the promise.
+
+```typescript
+import assert from "node:assert/strict";
+import { it, mock } from "node:test";
+import { setImmediate } from "node:timers/promises";
+
+it("lets the caller continue when the send throws", () => {
+  const send = mock.fn(() => {
+    throw new Error("transport unavailable");
+  });
+  const trackEvent = createTrackEvent(send);
+  assert.equal(trackEvent("splash screen hidden", {}), undefined);
+  assert.equal(send.mock.callCount(), 1);
+});
+
+it("returns before delivery settles and absorbs a later rejection", async () => {
+  const delivery = Promise.withResolvers<void>();
+  const send = mock.fn(() => delivery.promise);
+  const trackEvent = createTrackEvent(send);
+  assert.equal(trackEvent("splash screen hidden", {}), undefined);
+  assert.equal(send.mock.callCount(), 1);
+  delivery.reject(new Error("transport offline"));
+  await setImmediate();
 });
 ```
 

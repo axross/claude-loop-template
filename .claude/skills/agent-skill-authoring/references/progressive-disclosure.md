@@ -54,7 +54,7 @@ See [topic.md](./references/topic.md) for:
 - MUST read [topic.md](./references/topic.md) before doing the narrow thing.
 ```
 
-The body-prose validator (`check-skill-body.mjs`) rejects the Guidelines label introduced by the routing list, regardless of the block's contents. Fenced examples are not actual routing. A separate substantive block before routing, or after explanatory prose or a new heading, remains valid.
+AS008 rejects the Guidelines label introduced by the routing list, regardless of the block's contents. Fenced examples are not actual routing. A separate substantive block before routing, or after explanatory prose or a new heading, remains valid.
 
 ## The Load-Bearing Test
 

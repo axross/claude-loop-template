@@ -1,68 +1,42 @@
 # Testing Scope
 
-Unit tests are the right tool when a behavior can be exercised through an exported contract with local data and local fakes. They are the wrong tool when confidence depends on framework wiring, browser behavior, or how multiple pieces work together.
+Choose the smallest boundary that exposes the promised behavior and would detect a plausible fault. A single user action can involve several contracts with different evidence needs.
 
 ## Choosing the Test Level
 
-Run a candidate behavior through this decision path before writing the test. The goal is to land each behavior at the _lowest_ level that still gives real confidence: a unit test when the contract is exercisable in isolation, an integration or e2e test the moment confidence depends on wiring, the data layer, or the browser.
+For a retry button, the application chooses which action to emit. The browser or device decides which control receives a physical interaction. Identify which of these decisions the change puts at risk before choosing a runner.
 
 ```mermaid
 flowchart TD
-  A[A behavior to cover] --> B{Reachable through an<br/>exported contract with<br/>local inputs and fakes?}
-  B -->|No| E[Integration or e2e]
-  B -->|Yes| C{Confidence depends on<br/>framework wiring, the data<br/>layer, routing, rendering,<br/>or the browser?}
-  C -->|Yes| E
-  C -->|No| D{Would isolating it force<br/>you to export a private<br/>helper or mock an<br/>internal dependency?}
-  D -->|Yes| E
-  D -->|No| U[Unit test]
-  E -.->|unit-testable pure core<br/>can be factored out| U
+  A[Which property must hold?] --> B{Does it depend on a real<br/>browser or device behavior?}
+  B -->|Yes| P[Observe it on the required platform]
+  B -->|No| C{Can the actual exported contract<br/>show it with local inputs and fakes?}
+  C -->|Yes| U[Exercise the unit or composed view]
+  C -->|No| D{Can an interaction with the<br/>mounted component show it?}
+  D -->|Yes| V[Exercise the component]
+  D -->|No| I[Exercise the needed integration or journey]
 ```
 
-The dashed edge is the common refactor: when a mostly-integration behavior hides a pure decision, extract that decision into an exported helper and unit-test it directly, while the wiring around it stays covered by the broader test.
+A fake repository can show which write a handler requests. To establish that a record was persisted, exercise the storage integration and read the record back.
 
-**Concrete Examples:**
-
-> Good unit target: `formatTags()` renders a tag array as a stable string.
-
-> Good unit target: `RecordResponse` decodes both paginated and single-record responses from the data layer.
-
-> Better integration/e2e target: a detail page renders data-layer content, formatted output, and route metadata correctly.
-
-> Better integration/e2e target: a UI component depends on a third-party callback API, context provider, focus behavior, or user interaction timing.
+Exercise `formatTags()` with a tag array and read its string result. To verify a page loads records selected by route metadata, exercise the router and data-layer integration that selects them. Extracting a reusable pure decision can make that decision easier to exercise. The integration still owns the mapping from a real route to the input of that decision.
 
 **Guidelines:**
 
-- MUST add or update unit tests when a non-trivial pure helper, schema, parser, serializer, validator, or handler changes.
+- MUST verify changes to a non-trivial helper, schema, parser, serializer, validator, or handler through its observable contract. Reuse an existing test that would detect the plausible fault. Add or update a test when the retained checks leave that fault undetected.
 - SHOULD use unit tests for boundary-value logic, schema defaults, validation failures, mutation safety, and handlers exercised with faked boundary objects.
-- MUST NOT use unit tests as a substitute for e2e coverage when the changed surface is user-facing UI.
-- SHOULD prefer integration or e2e coverage when confidence depends on routing, data-layer runtime behavior, browser APIs, rendering, providers, callbacks, or third-party UI behavior.
-- SHOULD turn manual user instructions into automated checks when possible: identify the caller, perform the same public action, and assert the result the caller can observe.
+- SHOULD turn manual user instructions into automated checks when possible by performing the same public action and asserting the result the caller can observe.
 - SHOULD keep unit tests fast, deterministic, and independent so they can run as a tight feedback loop.
+- MUST follow the project's required verification gates when selecting or changing the test level.
 
 ## Callback And Component Boundaries
 
-Components that accept callbacks or render children are easy to test badly because the tempting path is to extract the callback or mock the dependency that drives it. That tests implementation wiring instead of user-visible behavior.
-
-**Good Direction:**
-
-```ts
-// Prefer testing a component through the rendered behavior users depend on.
-// In most projects, route/component behavior belongs in integration or e2e tests.
-```
-
-**Avoid:**
-
-```ts
-// Avoid exporting a private callback only so a unit test can call it.
-// Avoid mocking the third-party dependency just to inspect arguments.
-```
+A callback can be right in isolation while the control invokes the wrong callback. For a view's event mapping or a decision about mounting a component, follow [Declarative UI](./declarative-ui.md). For a component that integrates a third-party widget, use a boundary that exercises their public interaction.
 
 **Guidelines:**
 
 - MUST NOT extract and export private callback functions solely to make them unit-testable.
 - MUST NOT mock a callback-driving dependency solely to inspect private callback arguments.
-- SHOULD test component behavior through rendered output and user-visible interaction when callbacks, providers, or browser behavior are involved.
-- SHOULD, when the unit under discussion is a component rather than a pure helper, defer to the project's end-to-end testing guidelines and to its own component or UI conventions where the project defines them.
 
 ## Synthetic Interaction Evidence
 

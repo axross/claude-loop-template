@@ -46,15 +46,26 @@ Some defect classes have a fixed minimum severity regardless of how small the di
 
 ## Verdict Mapping
 
-The reviewer emits exactly one verdict in the report Summary, derived from the severity counts so the outcome is reproducible rather than a matter of mood. The three cases partition every combination — no diff falls through, and none matches two:
+Count open findings for the internal verdict. A proposed deferral leaves a Major open. Once the report records the decision to defer and explains why it is safe to merge with the defect, keep the finding and its rationale under Major Findings and exclude it from the open count.
 
-- **Request Changes** — at least one Critical finding, OR more than two Major findings.
-- **Approve with Nits** — zero Critical and at most two Major, with at least one finding of any severity still open. A Major in this range does not hard-block the merge, but it still needs to be addressed or deliberately deferred with a stated reason.
-- **Approve** — no findings of any severity remain.
+- **Request Changes** — at least one open Critical or at least three open Majors.
+- **Approve with Nits** — at least one open finding, zero open Criticals and at most two open Majors.
+- **Approve** — zero open findings.
+
+**Examples:**
+
+Assume each row accounts for all findings in the review.
+
+| Findings                  | Merge recommendation                               | Internal verdict  |
+| ------------------------- | -------------------------------------------------- | ----------------- |
+| One open Major            | Wait for a fix or a documented, safe deferral.     | Approve with Nits |
+| One Major safely deferred | Proceed with the documented deferral.              | Approve           |
+| Three open Majors         | Wait until each Major is fixed or safely deferred. | Request Changes   |
 
 **Guidelines:**
 
-- MUST derive the verdict from the severity counts exactly as mapped above, and state it explicitly in the Summary.
+- MUST apply the merge impact under Severity Definitions when recommending whether to merge, even when one or two open Majors yield Approve with Nits.
+- MUST derive the internal verdict from the open counts above.
 - MUST NOT approve a change with an unresolved Critical finding, whatever the surrounding pressure.
 
 ## When in Doubt

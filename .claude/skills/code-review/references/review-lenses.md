@@ -40,20 +40,31 @@ Review can identify a smaller, clearer structure without turning the change into
 
 Maintainability is about the next person to touch this code. Flag structure that will cost future readers, but do not block a merge over taste the project has not codified.
 
-On a change that adds content, this lens also asks what should be **cut**, not only whether what is present is correct. Every other lens in this reference confirms that what the diff added is right; only this one is positioned to see what should not have been added at all — a rule a neighbour already owns, documentation copied in from upstream, restated general knowledge, a routing bullet that gestures instead of stating, an obligation count out of proportion to the change. The question is asked on every content-adding change regardless of output: silence is a claim that nothing should be cut, not the absence of one, so the internal review report records an explicit "checked, none" the same as any other lens. A posted review writes nothing for that null answer — a round with nothing to cut is already carried by the tally, and by nothing else; a positive answer is a finding, and goes inline like any other.
+For added content, look for material a reader could lose without losing a rule or behavior. Look for rules a neighbour already owns, copied upstream documentation, restated general knowledge, routes without a selection condition and obligations out of proportion to the change.
 
 **Guidelines:**
 
-- MUST, for a change that adds content, ask what should be cut on every review and record the answer in the internal review report — a positive answer with what and why, a null answer as an explicit "nothing" — but never write that null answer into a posted review's summary; a positive answer there is a finding, reported inline like any other and anchored to the added content.
+- MUST examine every content-adding change for cuts. Record what to remove and why in the internal findings, or record an explicit "nothing" in Verification Evidence. For posted output, apply the selected arrangement's [reporting shape](./posted-review-policy.md#reporting-shape) and [summary scope](./posted-review-policy.md#summary-scope).
 - MUST flag a name that misdescribes what a value or function does, and identifier or file names that break the surrounding directory's established convention.
 - MUST flag dead code introduced by the change — unused imports and variables, unreachable branches, and commented-out blocks.
 - MUST flag a comment that only restates the code it sits beside; the fix is deleting the comment, not rewording it.
 - MUST flag a reference to the project's own issue or ticket tracker left in a comment outside a `TODO(#123):` comment, or outside whatever TODO convention the project documents in its place; an SPDX identifier, a linter-suppression reason, a documentation standard's reference link, and a citation of an upstream bug or specification are not violations.
 - MUST flag a magic number or string where a shared constant or token already exists, or where one clearly should.
-- SHOULD flag a new shared abstraction with fewer than two real call sites (speculative generality) and, conversely, genuinely duplicated logic that should be consolidated — but only when the duplicates are the same concern, not merely similar-looking.
+- SHOULD flag a new shared abstraction with fewer than two real call sites (speculative generality) and, conversely, genuinely duplicated logic that should be consolidated — but only when the duplicates are the same concern, not merely similar-looking; a declared design-system tier changes this, as stated under Design-System Tier Placement below.
 - SHOULD flag a unit whose complexity or length crosses the project's configured threshold, or that mixes several responsibilities at one level.
-- SHOULD flag logic placed at the wrong tier — route-local code duplicated instead of shared, or one caller's concern hoisted into a shared module.
+- SHOULD flag logic placed at the wrong tier — route-local code duplicated instead of shared, or one caller's concern hoisted into a shared module — subject to Design-System Tier Placement below.
 - SHOULD flag a drive-by refactor unrelated to the stated goal as a scope concern, separately from the change itself.
+
+### Design-System Tier Placement
+
+A project's declared tier for domain-neutral UI changes how the speculative-generality and wrong-tier findings above apply.
+
+**Guidelines:**
+
+- SHOULD check the host project for a declaration naming the tier's location, what it admits, and its owner, in its documentation, agent entry file, or project-specific skill, before applying the next two bullets; without one, with a lint rule alone, with a bare `ui/` or `common/` directory, or with a statement missing any of the three, the two findings above stand.
+- SHOULD NOT report a single-consumer UI component placed in a declared tier that admits it as speculative generality or wrong-tier placement.
+- SHOULD flag a domain-neutral UI component, meaning a primitive or control with its own file and export, that the change adds or moves into a feature when a declared tier admits it, and leave pre-existing placement alone; a private fragment unexported in its caller's file is not left behind.
+- SHOULD flag an unused variant, prop, or slot as speculative generality inside a declared tier as anywhere else; the exemption never excuses it.
 
 ## Security and Privacy
 

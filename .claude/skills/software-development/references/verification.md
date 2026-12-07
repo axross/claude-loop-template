@@ -57,7 +57,7 @@ A check sent to a human is reported as a skipped check with its residual risk, u
 
 #### Leaving the Target as Found
 
-A simulator, emulator or attached device is shared by every session on the machine, and builds of one app commonly share an app id across checkouts. An exercise that leaves a device-wide setting changed, or a build installed, hands the next session a state it did not choose. When an exercise turned the network off and the check then failed, the network is still turned back on before the target is released.
+A simulator, emulator or attached device is shared by every session on the machine, and builds of one app commonly share an app id across checkouts. An exercise that leaves a device-wide setting changed, or a build installed, hands the next session a state it did not choose. If a network check starts with one connection enabled and another disabled, turn off only the enabled one. Even if the check fails, restore that connection and verify both settings against their starting values.
 
 Coordinating who may change a target at all — claiming it before a change and what to do when another session holds it — belongs to the project's change-loop writing-coordination practices where present, and is not restated here. Uninstalling discards the app's data, such as a sign-in or a local database; what that costs is the project's call.
 

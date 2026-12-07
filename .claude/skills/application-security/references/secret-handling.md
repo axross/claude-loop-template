@@ -12,7 +12,7 @@ A secret is safest when the code has only one place to read it and no path to le
 - MUST NOT hardcode a credential, token, DSN, connection string, or password literal in source, tests, or fixtures — even temporarily; read it from an env var and document a placeholder in `.env.example`.
 - MUST keep secret-bearing files (`.env.local`, `.env.*.local`, `*.pem`, `*.key`) gitignored so they never enter a commit.
 - MUST apply the framework's public/client env-var prefix ONLY to values safe for every visitor to read; treat the prefix as the public-bundle boundary, not a naming convenience.
-- MUST keep secrets out of log lines, error-report extras, and analytics payloads — pass a non-sensitive identifier, never the secret itself.
+- MUST keep secrets out of log lines, error-report extras, and analytics payloads, including nested error context.
 - SHOULD prefer scoped, short-lived credentials, and rotate any secret the moment it reaches version control or a shared log — deletion does not undo the exposure.
 - SHOULD add a placeholder line to `.env.example` in the same change that introduces a new runtime env var, so a fresh checkout documents what it needs.
 
@@ -60,11 +60,11 @@ Most app frameworks expose a subset of env vars to the browser/client via a pref
 
 ## Logging and Telemetry
 
-Every telemetry channel copies its payload into third-party retention the project cannot purge on demand, so a secret reaching any of them stays compromised for as long as those systems keep it.
+Logs and telemetry can copy secrets into systems with separate access and retention policies. Trace [diagnostic destinations](./privacy-and-exposure.md#diagnostic-destinations) when a logger or error tracker forwards context.
 
 **Guidelines:**
 
-- MUST flag a Critical when a secret value (DSN, token, password, session ID, auth header) is interpolated into any log or console output, any error-report extras, or any analytics event payload. Logs are captured by the hosting platform; the error tracker and analytics ship payloads off-server.
+- MUST flag a Critical when a secret value (DSN, token, password, session ID, auth header) reaches any log or console output, error-report extras, or analytics event payload.
 - MUST account for a "send default PII" option being enabled in the error-tracker config (if the project enables it) because IP addresses, cookies, and request bodies may already be attached.
 - MUST flag a Major when a change adds explicitly sensitive context (e.g., a bearer token) on top of that default.
 

@@ -6,11 +6,9 @@ Product and usage events — a feature used, a funnel step reached, a conversion
 
 ## What Earns a Metric
 
-A metric answers a question a dashboard or an alert asks continuously, so it earns its place by being watched rather than by being emitable. Re-deriving the same number from log lines works once, in an incident, slowly; a counter answers it on every refresh for the cost of an increment.
+A dashboard showing the fraction of writes that fail can use a counter named `writes_total` with an `outcome` label limited to `success` and `failure`. Divide failed writes by all writes over the same interval.
 
-> Worth a metric: how many requests per second this endpoint serves, what the p99 latency is, how deep the retry queue is, what fraction of writes fail.
-
-> Not worth a metric: that one specific request from one specific user failed at 09:14 — that is a log line, and the failure itself belongs to the error tracker.
+To find out how far the 09:14 request got, use its permitted [log milestones](./logging.md). To decide whether the failure warrants an incident report, apply the [collection contract](./error-tracking.md#collection-contract). Neither question needs a request ID on the counter.
 
 **Guidelines:**
 

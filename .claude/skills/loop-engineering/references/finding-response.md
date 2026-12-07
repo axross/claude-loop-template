@@ -1,10 +1,10 @@
 # Choosing a Response to Findings
 
-Apply this reference before choosing a response to pre-push or post-push review findings. It routes author-side judgment and correction selection; the stage's own reference still owns finding identity, disposition authority, evidence durability, fresh review, and round limits.
+Use this reference to assess a pre-push or post-push finding and choose a remedy.
 
 ## Judgment and Implementation Owners
 
-The driver needs to decide what the finding establishes before deciding how to change the work. A reviewer can identify a real concern while proposing an unsuitable fix. A disputed remedy does not erase that concern, and satisfying the suggested edit is not itself the task's outcome.
+A reviewer can identify a real defect and suggest a fix that breaks an approved requirement. Check the observation and the proposed fix separately.
 
 **Guidelines:**
 
@@ -20,10 +20,17 @@ When either owner is absent, use the following bounded summary for its missing r
 3. Choose a scope-bounded correction to the evidenced cause, or present the evidence for a different remedy or permitted dismissal. An obvious mechanical fix needs a direct check, not a speculative redesign.
 4. Verify the intended outcome and required preserved behavior, not only the vanished symptom. Disclose reproduction or verification gaps and distinguish urgent mitigation from permanent resolution.
 
-The summary supplies no new finding states or dismissal authority. An assessment that recommends no code change still passes through the applicable disposition contract. A shared-cause correction can serve several findings without collapsing their identities.
+One correction can address several findings. Each keeps its identity and needs a disposition, including when the driver recommends leaving the material unchanged.
 
 **Guidelines:**
 
 - MUST apply the standalone summary only for a missing owner and keep the current stage's authority and evidence contract in force; optional-owner absence never waives a required gate.
 
-The driver's response reasoning belongs in the current permitted work record, not in a replacement review input. Pre-push durable parks and fresh-review inputs remain governed by [pre-push-review.md](./pre-push-review.md); post-push dispositions and fresh-review requirements remain governed by [post-push-review.md](./post-push-review.md).
+## Return to the Review Stage
+
+If the remedy changes approved scope, [pause affected work and obtain fresh approval](./writer-ownership-and-recovery.md#changed-plan-and-decisions). A plan change during pre-push review [abandons the current round](./pre-push-review.md#review-input).
+
+For an in-scope response, keep the reasoning in the permitted work record. Each stage has its own disposition and fresh-review input.
+
+- Before the first push, use the [Finding Ledger](./pre-push-review.md#finding-ledger) for disposition and [Durable Parks](./pre-push-review.md#durable-parks) when waiting for a human disposition. [Verify the fix](./phase-progression.md#execute-and-verify) and use [Review Input](./pre-push-review.md#review-input) for fresh review within the [three-round cap](./pre-push-review.md#round-cap).
+- On an open pull request, [Addressing Findings](./post-push-review.md#addressing-findings) covers disposition, affected verification and replies. [Start and Rounds](./post-push-review.md#start-and-rounds) identifies the fix batches that need fresh review within the [four-round cap](./post-push-review.md#round-cap).

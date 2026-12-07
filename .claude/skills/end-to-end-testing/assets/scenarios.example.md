@@ -10,11 +10,11 @@ The project's coverage gate reads the table below. Parse the columns `Id`, `Titl
 other columns can be added freely. Priority is `must` | `should` | `may`. Keep
 genuinely-untested journeys here with an honest priority so the report shows real gaps.
 
-| Id                       | Title                                      | Area     | Priority |
-| ------------------------ | ------------------------------------------ | -------- | -------- |
-| cards.browse             | Visitor browses and filters the card list  | cards    | must     |
-| cards.detail             | Visitor opens a card and reads its detail  | cards    | must     |
-| checkout.payment.ok      | Buyer completes checkout and pays          | checkout | must     |
-| checkout.payment.decline | Declined card shows a recoverable error    | checkout | should   |
-| account.signout          | Signed-in user signs out                   | account  | may      |
-| fetch.remote.import      | Importing from a live third-party endpoint | fetch    | may      |
+| Id                       | Title                                     | Area     | Priority |
+| ------------------------ | ----------------------------------------- | -------- | -------- |
+| cards.browse             | Visitor browses and filters the card list | cards    | must     |
+| cards.detail             | Visitor opens a card and reads its detail | cards    | must     |
+| checkout.payment.ok      | Buyer completes checkout and pays         | checkout | must     |
+| checkout.payment.decline | Declined card shows a recoverable error   | checkout | should   |
+| account.signout          | Signed-in user signs out                  | account  | may      |
+| fetch.remote.import      | Import from a third-party site (manual)   | fetch    | may      |

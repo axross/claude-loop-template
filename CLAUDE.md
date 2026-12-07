@@ -4,17 +4,14 @@
 
 This file holds what is specific to Claude Code in the gates
 [AGENTS.md](./AGENTS.md) routes to: the instrument the host provides for each
-gate, and the project's recorded departures that run through it. Each rule it
-relies on stays with its owner: `loop-engineering` owns the loop, including how
-an injected instruction meets a gate (Phase Progression › Injected Instructions
-and Gates) and how an explicit request is recorded (Run State and Reporting ›
-Scoped Operation Grants).
+gate. Each rule it relies on stays with its owner: `loop-engineering` owns the
+loop, including how an injected instruction meets a gate (Phase Progression ›
+Injected Instructions and Gates) and how an explicit request is recorded (Run
+State and Reporting › Scoped Operation Grants).
 
 Where the host conditions opening a pull request or spawning a subagent on the
-user's explicit request, the next two sections are how the run asks for it
-through `AskUserQuestion`, and
-[the register](./docs/governance/skill-departures.md#deviation--the-explicit-request-is-asked-again-not-carried-forward)
-records the cases in which it asks again.
+user's explicit request, `AskUserQuestion` is how the run asks for it, and the
+next two sections say what it asks and when.
 
 ## Subagents Before the Plan Gate
 
@@ -28,12 +25,15 @@ the plan gate.
   unmet (see `loop-engineering` Plan Review). The plan-approval question then
   offers "approve with plan review unmet", "revise", or "decline".
 - The plan-gate confirmation asks its subagent item for the roles after the
-  gate only: the implementer and the pre-push and post-push reviewers.
+  gate only: the implementer and the pre-push and post-push reviewers. Those
+  roles are the effect the pre-gate answer does not cover, as `loop-engineering`
+  Run State and Reporting › Scoped Operation Grants has it.
 
 ## Confirming Delivery at the Plan Gate
 
-Every plan-approval exchange collects the explicit requests the rest of the run
-needs, in one `AskUserQuestion` call of at most four questions:
+A plan-approval exchange collects the explicit requests the rest of the run
+needs, in one `AskUserQuestion` call of at most four questions. The Guidelines
+below say which of them a revised plan or a fresh session asks again:
 
 1. **Plan approval.**
 2. **Delivery of the run's draft pull request, including subagent use** — the
@@ -46,6 +46,30 @@ needs, in one `AskUserQuestion` call of at most four questions:
    exists, otherwise the fallback reviewer subagent.
 4. **Watching the pull request's activity** until the ready transition or a
    reported stop.
+
+This is a conditional prompt that the project adopts under
+`professional-behavior` Asking the Human › Decisions in One Prompt. The
+adoption act is the maintainer's merge of
+[PR #79](https://github.com/axross/claude-loop-template/pull/79), of
+[PR #80](https://github.com/axross/claude-loop-template/pull/80) and of the
+change that records this refresh, which
+[issue #102](https://github.com/axross/claude-loop-template/issues/102)
+tracks. The adoption takes effect on that last merge.
+<!-- INIT: replace this paragraph's adoption evidence with your own maintainer's adoption pull request, and keep the adoption-act wording. The template's pull requests and tracking issue are not your project's evidence. -->
+
+Each question's text MUST show the human what it depends on:
+
+- Items 2 to 4 take effect only if item 1 approves the plan.
+- Items 3 and 4 apply only to a pull-request answer in item 2. A "neither"
+  answer discards them.
+
+The run evaluates item 1 first. On "revise", items 2 to 4 are held and are not
+re-asked unless the revision expands them. On "decline", they are discarded. A
+missing or conflicting answer is handled as `professional-behavior` Asking the
+Human › Decisions in One Prompt has it. For example, when the route is the
+fallback reviewer subagent but item 2 is "pull request without subagents", the
+route conflicts with the delivery answer, and the compatible delivery answer
+still stands.
 
 A "pull request with subagents" answer is the user's explicit request for that
 run's pull request and for the subagents the run spawns after the gate. The
@@ -61,30 +85,29 @@ other answers narrow it:
   governs the branch, and the review route and watching are inapplicable.
 - **Route declined.** The pull request stays draft and the post-push review gate
   is reported unmet.
-- **Watching declined.** Each CI or review result becomes a human wait, and
-  nothing is scheduled in its place:
-  [Waiting on a Pull Request](#waiting-on-a-pull-request) governs scheduling.
-  Where the subscription route exists, declining it is the departure
-  [the register](./docs/governance/skill-departures.md#deviation--watching-conditioned-on-the-humans-confirmation)
-  records. A subagent's completion notification still resumes the run.
-
-The first two guidelines carry out
-[the register entry](./docs/governance/skill-departures.md#deviation--the-explicit-request-is-asked-again-not-carried-forward)
-on asking again.
+- **Watching.** This project's guidance requires the human's consent for the
+  run before subscribing. `loop-engineering` Post-Push Review and Readiness ›
+  Waiting Bound governs declined, pending and withdrawn consent as installed.
 
 **Guidelines:**
 
-- MUST repeat the confirmation with every revised plan, whatever prompted the
-  revision.
-- MUST, in a fresh session that resumes a run whose own conversation lacks the
-  confirmation, ask it once, before any further change, even when the run is
-  already past push.
+- MUST re-ask plan approval with every revised plan. The prompt lists the
+  earlier answers that still hold; `loop-engineering` Run State and Reporting ›
+  Scoped Operation Grants says what carries forward.
+- MUST, in a fresh session whose own conversation lacks the confirmation, ask
+  once, before the first operation the host conditions on it, for every effect
+  the host conditions on an explicit request in this conversation. This holds
+  even when run state records the earlier answer and even when the run is
+  already past push, because a recorded answer does not stand in for the host's
+  condition (`loop-engineering` Resuming and Handoff › Reconstructing State, the
+  resumed-request example). The prompt does not re-ask other effects that run
+  state covers with evidence, such as the review route or a watching answer
+  carried with its human-evidence locator; a watching answer without that
+  locator is asked.
+  - Omit plan approval only when approval is recorded for the current revision.
+    At an awaiting-approval boundary, the full prompt applies.
 - MUST NOT stop after push to ask about the pull request. Asking at resumption
   is recovery, not such a stop.
-
-Asking these four together is a maintainer-approved, permanent deviation from
-`professional-behavior`'s separate-prompts rule, recorded in
-[the register](./docs/governance/skill-departures.md#deviation--combined-plan-gate-confirmation).
 
 ## Host Mechanics
 
@@ -99,27 +122,43 @@ This host works as follows:
 
 ### Reviewer Instances
 
-The run follows `loop-engineering` Review Session and Thread Cleanup as far as
-this host allows, and
-[the register](./docs/governance/skill-departures.md#deviation--reviewer-instances-that-cannot-be-closed-or-checked)
-records the departure. On this host:
+The run follows `loop-engineering` Selecting Review Workflows › Review Session
+and Thread Cleanup. On this host, the section's limb for a child that has only
+completed or stopped applies, because the host documents no operation that ends,
+closes or archives that child. The rest of this section records how:
 
-- The run never messages or resumes a reviewer instance; this is what it does in
-  place of closing one. In cloud sessions the host's Agent tool results mark the
-  agent id as not for user-facing text, and a task id is transient. In every
-  session type the run records neither in run state and quotes neither to the
-  human.
-- The spawn description names the role and round, so run state records each
-  instance by those, with its reviewed commit, its end and closure status and,
-  for a fallback post-push reviewer, the locator of its posted review.
-- At a stop, for an instance that is still running, the run inspects the pull
+- **The dated premise.** As of 2026-12-07, [the subagent documentation](https://code.claude.com/docs/en/sub-agents#resume-subagents)
+  describes no operation that ends, closes or archives an individual subagent
+  spawned through the Agent tool. The page mentions `shutdown_request` only as a
+  team-protocol message that requires agent teams, and a reviewer is not a
+  teammate.
+  - A finished subagent remains resumable. One stopped with `TaskStop` is
+    resumable once its stopped run has exited.
+  - `x` in `/tasks` stops a running subagent. That is a user stop, and Claude's
+    messages to it are refused. On a subagent that is not running, `x` only
+    dismisses its row. The documentation describes neither as ending the
+    instance.
+  - Stopping an instance is therefore not closing it.
+- **When the limb is applied.** The run re-reads that locator. If the page now
+  documents a close operation, the run follows the installed close and handoff
+  limbs. If the page is unreadable, the capability is uncertain: the run
+  identifies the missing lifecycle evidence and keeps cleanup unresolved.
+- **Recording.** The spawn description names the role and round. Run state
+  records each review attempt by role, round and reviewed commit, as a label
+  only, which does not identify the instance, alongside what that section
+  requires recording. For a fallback post-push reviewer it also records the
+  locator of its posted review.
+- **No identifier recorded.** Run state is posted where anyone who can read the
+  repository can read it, so no handle goes in it. In cloud sessions the host's
+  Agent tool results also mark the agent id as not for user-facing text. In every
+  session type the run records neither the agent id nor a task id and quotes
+  neither to the human.
+- **At a stop.** For an instance that is still running, the run inspects the pull
   request for a result it may already have posted, then stops the instance with
-  `TaskStop`. That leaves the instance resumable, so it is not closure. The run
-  does not wait on the human for this step, in any session type.
-- No documented step is known to end a finished instance, or one stopped with
-  `TaskStop`. The run reports it unclosed by its run-state identity and says
-  that no documented step is known. An unclosed instance does not block
-  completion once the other gates hold, as the register records.
+  the non-waiting `TaskStop`, without waiting on the human, in any session type.
+  `TaskStop` applies only to a handle that this session's spawn returned.
+
+The rest of that section applies as installed.
 
 ## Waiting on a Pull Request
 
@@ -127,8 +166,12 @@ records the departure. On this host:
 Waiting Bound). Where the host provides the two tools below, the pull request
 activity subscription is the route:
 
-- After the pull request opens, and only when watching was confirmed, call
-  `mcp__claude-code-remote__subscribe_pr_activity`.
+- After the pull request opens, and only when the human confirmed watching for
+  this run, call `mcp__claude-code-remote__subscribe_pr_activity`. First
+  reconcile any existing subscription recorded in run state, so that no second
+  one is created.
+- When the human withdraws consent, call
+  `mcp__claude-code-remote__unsubscribe_pr_activity` at once.
 - Call `mcp__claude-code-remote__unsubscribe_pr_activity` at each stop the
   waiting rule names, and when the run ends without reaching ready, as
   [Deliver a change](./docs/contributing/change-delivery.md#wait-for-review-and-mark-ready)

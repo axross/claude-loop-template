@@ -1,6 +1,6 @@
 # Verification Evidence
 
-Apply these rules when reviewing whether the author proved the change works. Verification evidence is the observable record of checks performed, not a general claim that the change was tested.
+Assess what each check establishes about the change.
 
 ## Review Finding Scope
 
@@ -13,9 +13,7 @@ Evidence adequacy and review finding scope are separate decisions. Code-review p
 
 ## Evidence-Adequacy Decision Flow
 
-Walk every changed surface through this flow. A reasoned skip is accounted for but remains unverified; it does not exit at "covered." Each flag is subject to [Review Finding Scope](#review-finding-scope); excluding a finding does not make its evidence adequate. The specific rule and the project's review severity tiers assign severity to reportable flags.
-
-Apply the following decisions in order:
+Apply these steps to each changed surface. Use [Review Finding Scope](#review-finding-scope) to decide which gaps to report. The applicable rule and the project's review severity tiers determine their severity.
 
 1. Identify the claimed obligation and the current integrated material it concerns.
 2. Record the property left unverified by a skipped required check, with its reason and residual risk. Continue assessing remaining checks and claims on the same surface; assess any reportable gap under Review Finding Scope.
@@ -25,9 +23,7 @@ Apply the following decisions in order:
 
 ## Acquisition Is Not Conformity Evidence
 
-Contributor output-verification practices own generating evidence against applicable rules and valid exceptions. This reference assesses that evidence, not whether an actor acquired its instructions. When those practices are available, consult them for a claim about integrated-output conformity; without them, keep the following limits rather than infer success from acquisition.
-
-Compare these independent observations:
+Knowing which instructions a contributor acquired answers a different question from observing the result.
 
 | Acquisition observation           | Output observation                                                          | Supported conclusion                                            |
 | --------------------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------- |
@@ -37,7 +33,7 @@ Compare these independent observations:
 
 **Guidelines:**
 
-- MUST consult contributor-verification practices, when available, for the generation and bounds of integrated-output evidence; without them, assess only independently observed properties, as illustrated above.
+- MUST consult contributor-verification practices, when available, for the generation and bounds of integrated-output evidence. In their absence, assess only independently observed properties of the inspected material, platform and stage.
 
 This assessment does not require reviewers in post-push review (review of the opened pull request by someone other than the author) to enumerate passed skill loads or checks. Fresh-review input and post-push review completion remain under the applicable review and change-loop practices, not a positive-attestation checklist here.
 
@@ -45,17 +41,13 @@ This assessment does not require reviewers in post-push review (review of the op
 
 A result answers a particular question at an observed material revision and stage. Static source inspection can establish an inspected branch, while rendering observes a surface, a simulator or emulator exercise observes that runtime, and a physical-device exercise observes the hardware. A contribution's earlier result can stop describing the integrated change.
 
-For the bounds of an integrated-output claim, consult contributor-verification practices when available. Without them, judge only observed properties of the inspected material and platform; unobserved dimensions stay unverified. QA assesses whether the supplied checks support that bounded claim.
-
 **Guidelines:**
 
 - MUST reject unrelated or stale results for the claimed property under Review Finding Scope.
 
 ## Evidence Required Before Completion
 
-A review should connect each changed surface to the command, manual check, or reasoning that covers it.
-
-Evidence is whatever actually establishes the check ran, and the change's own description is only one place it can live. The project's automated checks report against the change independently of its author, which makes them the stronger evidence of the two; an author's report in the session is the weaker but still admissible one. What the description does **not** carry is not thereby unverified — reaching for the description first, and reading its silence as absence, turns a formatting preference into a finding.
+An author's report is admissible evidence that a command ran. The project's independently reported result takes precedence for the same run. A reviewer can find either outside the change description.
 
 **Guidelines:**
 
@@ -66,20 +58,24 @@ Evidence is whatever actually establishes the check ran, and the change's own de
 
 ## A Result That Could Not Have Come Out Otherwise
 
-The rules above ask whether a surface is covered. This one asks something the coverage question cannot reach: whether the result offered as evidence was ever **capable of coming out differently**. A fixture that fails identically whether the code counts bytes or characters, a case that still passes after the fix it covers is reverted, and a harness that reports failure because it could not execute at all are all results that carry no information about the thing they name. Each reads exactly like evidence, which is why this has to be asked rather than assumed.
+Suppose a function could return either the UTF-8 byte count or the Unicode code point count. For `é` (U+00E9), UTF-8 encodes one code point as two bytes (`C3 A9`). A result of 2 supports the byte-count claim for this input. A result of 1 supports the code-point-count claim. For `a`, both counts are 1, so observing 1 leaves the choice unresolved.
 
 The insensitivity is usually in the setup rather than the assertion. Where the assertion itself is what fails to discriminate, the project's unit-testing practices own that rule — assert the distinguishing observable output, not that something merely happened — and this section does not restate it.
 
 **Guidelines:**
 
 - MUST ask of any result offered as evidence whether it would have differed had the behavior it covers been absent or broken, and treat a result that would not have differed as no evidence, however green.
-- MUST require that a fixture chosen to discriminate between two candidate behaviors actually differ under them; a fixture that is equal under both — an all-ASCII input for a check that claims to measure bytes rather than characters — proves neither.
+- MUST verify that the supplied fixture yields different expected results under the candidate behaviors the check claims to distinguish.
 - MUST treat a failing result as evidence only for the cause claimed, confirming the check ran and failed for that reason, since a harness that cannot execute fails indistinguishably from the defect it would have caught.
 - SHOULD ask how a green check was shown to be capable of failing — the fix reverted, the branch removed, the input broken — whenever that check is the only evidence for a behavior nothing else covers.
 
 ## Evidence Format
 
-Evidence should be short but specific enough that another reviewer can see what was covered.
+For a change to a draft banner in an app that ships on web and iOS, the handoff can be short.
+
+**Example:**
+
+> On this revision I opened a draft on the record-detail screen in desktop Firefox. The “Unpublished” banner was visible above the title. I checked the available runtimes and skipped iOS because this host has no iOS simulator. The banner could be clipped there. Its iOS layout still needs a human check on a physical device.
 
 **Guidelines:**
 

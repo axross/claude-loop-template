@@ -31,13 +31,14 @@ describe("findRecordById()", () => {
 
 **Guidelines:**
 
-- MUST exercise exported functions, exported schemas, exported handler objects, or documented side effects.
+- MUST exercise the unit through a caller-facing contract, such as a public function, schema, handler, or documented side effect.
 - MUST NOT assert private helper names, local variable names, intermediate implementation steps, or source-code structure.
 - MUST NOT mock the module under test or its internal helper imports to force a branch.
 - SHOULD choose inputs that naturally reach the branch or failure mode a caller cares about.
 - SHOULD assert call options only when the downstream call shape is part of the behavior, such as access flags, a selected collection or table, requested fields, or a preserved status value.
-- SHOULD assert stable error contracts, not every word of a third-party formatter unless the exact text is part of this project's API.
-- SHOULD keep one primary act per scenario; split tests when they call different methods, trigger different events, or verify unrelated outcomes.
+- SHOULD keep the events that reproduce one lifecycle fault in a single scenario. For example, fail the first send, then retry and assert that the outgoing retry carries the original message. Splitting those events would lose the history that exposes a discarded draft.
+
+For error assertions, follow [Stable Error Contracts](./assertions-snapshots-and-side-effects.md#stable-error-contracts).
 
 ## Exact Values at a Public Boundary
 
@@ -81,14 +82,14 @@ it("preserves the published status when updating a published record", async () =
 
 - SHOULD order tests as arrange, act, assert when the unit has setup, execution, and verification phases.
 - MUST NOT add empty AAA comments when spacing and variable names already make the phases obvious.
-- MUST NOT include loops, conditionals, retries, or branching inside a test unless the branching itself is the unit's public behavior.
+- SHOULD use the runner's native case or subtest mechanism for table iteration so a failure identifies its input. A loop over named cases and an idiomatic assertion such as Go's `if got != want` keep a single expectation visible. Avoid test logic that hides which scenario ran or retries a failing assertion until it passes.
 - SHOULD split a test if it needs multiple unrelated acts or assertions for unrelated outcomes.
 
 ## Caller Perspective Checklist
 
 Use this checklist before adding an assertion:
 
-1. Who calls this export?
+1. Who relies on this contract?
 2. What input, action, or event does that caller control?
 3. What result, error, or side effect can that caller observe?
 4. Would the caller care if the implementation changed but this observation stayed the same?

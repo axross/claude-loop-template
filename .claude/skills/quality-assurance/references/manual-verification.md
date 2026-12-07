@@ -1,10 +1,10 @@
 # Manual Verification Evidence
 
-Apply these rules to verify the author exercised the change in the running app. Manual verification is the **first line** of confirmation per the project's verification rules.
+Manual checks give the first evidence of what a user sees. When exercising a change, consult the project's contributor-verification practices, where available, for mapping affected surfaces and choosing a runtime or physical-device check.
 
 ## Required Manual Checks
 
-The table describes the manual evidence owed for each changed surface. For checks within [Review Finding Scope](./verification-evidence.md#review-finding-scope), the reviewer MUST ask the author to confirm (in the PR description or the review thread) that the following were checked when the diff touches the listed surface. Rows marked _(optional)_ apply only if the project has the corresponding capability. Which surfaces a change puts at risk is decided by the skill that owns each changed surface, and the method for mapping them belongs to the project's verification rules; this table does not re-derive either — it adds only the review-side check the reviewer demands for each surface.
+For each applicable row within [Review Finding Scope](./verification-evidence.md#review-finding-scope), the reviewer MUST ask the author to confirm the check in the PR description or review thread. The practices that own each surface determine which surfaces are at risk. Optional rows apply when the project has the corresponding capability. Use the [evidence format](./verification-evidence.md#evidence-format) to report what the check showed and what a skip leaves unverified.
 
 | Diff touches                                                                                                               | Required manual check                                                                                                                                                                         |
 | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -16,7 +16,11 @@ The table describes the manual evidence owed for each changed surface. For check
 | Not-found handling or any routing change                                                                                   | A non-existent identifier was requested and the not-found UI rendered correctly                                                                                                               |
 | Metadata generation, if the project produces any (e.g., page metadata, sitemap, robots, social-share image) _(optional)_   | The metadata response was inspected (e.g., view-source, the generated sitemap/robots endpoint, social-share preview)                                                                          |
 | The content/markup rendering pipeline _(optional)_                                                                         | A record containing the affected construct was rendered end-to-end                                                                                                                            |
-| Error-tracker / instrumentation config _(optional)_                                                                        | The app starts without throwing, and a test exception was confirmed to reach the error tracker (or the author confirmed reporting is intentionally disabled in dev)                           |
+| Instrumentation configuration (error tracking, metrics, or analytics) _(optional)_                                         | The app starts without throwing, and the author accounts for each affected destination as described below                                                                                     |
+
+For each affected destination, check the signal its configuration controls. Observe a recognizable test exception in the affected error tracker, an identifiable metric sample at the configured metrics receiver, or the expected analytics event at its destination.
+
+If delivery is intentionally disabled for a destination, name the environment and show the effective configuration that disables delivery there. If a destination cannot be observed, record a skip naming the signal, destination, environment, reason, and behavior that remains unverified. Report the observations for any other affected destinations.
 
 **Guidelines:**
 
@@ -34,7 +38,7 @@ New warnings in the dev log are the app's earliest signal that something regress
 
 ## What Manual Verification Cannot Replace
 
-A manual pass confirms the change worked once, on one machine; the automated format and lint gate re-runs that check on every future change.
+Loading a screen can reveal a clipped banner. The format and lint commands check source formatting and configured rules.
 
 **Guidelines:**
 
