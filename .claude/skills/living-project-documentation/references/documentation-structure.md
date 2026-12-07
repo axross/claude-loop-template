@@ -106,8 +106,10 @@ is gone. Three near-misses narrow or shift that meaning:
 
 ## Diagrams
 
-A state-transition diagram explains an observable contract. A diagram of the
-producer and worker explains which component owns a transition.
+In the Specification, place a state-transition diagram beside the claim about
+which transitions a caller can observe. In the Architecture, place a diagram
+of the producer and worker beside the claim about which component owns each
+transition.
 
 **Guidelines:**
 

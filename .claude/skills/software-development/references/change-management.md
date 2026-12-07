@@ -6,6 +6,10 @@ Apply these rules on every task to keep changes focused, safe, and easy to revie
 
 Unrequested changes enlarge the review surface and the blast radius of a task, making regressions harder to attribute and to revert.
 
+**Example:**
+
+> **Caller change:** A chart now accepts timestamps tagged as seconds as well as its existing milliseconds input. Its shared decoder expects milliseconds. Convert the new input in the chart caller and check that each input displays the expected time.
+
 **Guidelines:**
 
 - MUST only make changes that are necessary to fulfil the stated task. A task boundary is the single user-facing goal described in the request.

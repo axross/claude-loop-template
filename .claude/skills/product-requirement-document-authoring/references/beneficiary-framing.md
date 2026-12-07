@@ -1,10 +1,10 @@
 # Beneficiary Framing
 
-Elaborates the rule [SKILL.md § Beneficiary Framing](../SKILL.md#beneficiary-framing) states directly, under this skill's own unconditional-scope carve-out: the reasoning behind it, the two exceptions worked through examples, and why raising abstraction does not lower concreteness. Apply this reference before invoking either exception, or when the reasoning behind the rule itself is in question. Todo, Functional requirements, UI design, System design, Non-functional requirements, and the template's own placeholders all draw the rule from that one statement rather than restating it here.
+Consult these examples before invoking either exception to [Beneficiary Framing](../SKILL.md#beneficiary-framing), or when the rationale for the rule is in question.
 
 ## Why Naming Implementation Details Subordinates the Document
 
-A document that names implementation details has to be revised whenever the implementation shifts, which makes the document subordinate to the work it is supposed to judge — a spec should outlive the first draft of its own implementation, and a reviewer should be able to check the finished change against it without the spec having moved out from under them. Writing from the beneficiary's observation instead of the mechanism keeps the document stable across exactly the kind of change that happens routinely: a component gets renamed, a function gets split, a file gets moved.
+If a spec requires a named component, renaming it can appear to break the requirement even when the reader sees exactly the same result. A requirement that describes what the reader sees survives the rename and still detects a change in behavior.
 
 ## The Acceptance-Criterion Exception
 

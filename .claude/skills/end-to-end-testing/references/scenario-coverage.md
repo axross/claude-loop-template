@@ -1,24 +1,54 @@
 # E2E Scenario Coverage
 
-Apply these rules when tagging tests, extending the journey catalog, or reading the coverage report. Scenario coverage measures e2e coverage as **which real user or client journeys the suite asserts** — not lines of application code executed. It is an optional but recommended discipline; adopt it as a whole or not at all.
+Start with the user or client affected by the change. Choose an action whose failure would matter to them, and name the result that shows it worked. For a card-list filter, the visitor should see the matching card and see the other card disappear. A test that only opens the list misses that outcome.
 
-## Why Scenario Coverage, Not E2E Line Coverage
+Without a catalog, find or write the test that asserts the outcome and [run its file](./commands.md#running-e2e-tests). Scenario coverage is optional and recommended for tracking gaps. Projects that adopt it use the catalog, tags, and coverage gate together. Start with the [example catalog](../assets/scenarios.example.md) and choose a row by the affected area and priority.
 
-Scenario coverage is a deliberate choice over instrumenting the app and collecting e2e _line_ coverage. Line coverage was rejected because:
+## A Card-Filter Journey
 
-- **Noisy and gameable.** Executed ≠ asserted: a line runs when a test merely walks past it, so line coverage overstates how well journeys are _verified_.
-- **Slow and heavy.** It needs an instrumented coverage build, which is fragile under modern bundlers and slows the default e2e run. Scenario coverage is pure bookkeeping over test tags, so it adds near-zero cost.
-- **Cannot express gaps.** Line coverage has no notion of an _intended_ journey nobody has tested yet, so it can never say "the cancel journey is untested." A traceability catalog can — that visible-gap capability is the whole point.
+The `cards.browse` row describes a visitor browsing and filtering the card list. Its test in `e2e/tests/routes/cards/page.test.ts` uses a fixture with two cards, Atlas (a map) and Ember (a spell).
 
-The trade-off: the denominator is a **human judgment call** — an incomplete catalog inflates the percentage — so the catalog is reviewed alongside the code, and only critical journeys are hard-gated.
+```ts
+import { expect, test } from "@playwright/test";
+
+test(
+  "Filtering to maps shows only the map card",
+  {
+    tag: ["@scenario:cards.browse", "@area:cards", "@priority:must", "@smoke"],
+  },
+  async ({ page }) => {
+    const cards = page.getByTestId("cards");
+    const atlas = cards.getByTestId("atlas-card");
+    const ember = cards.getByTestId("ember-card");
+
+    await test.step("Browse the card list", async () => {
+      await page.goto("/cards");
+      await expect(atlas).toBeVisible();
+      await expect(ember).toBeVisible();
+    });
+
+    await test.step("Filter to maps", async () => {
+      await cards.getByTestId("type-filter").selectOption("map");
+      await expect(ember).toBeHidden();
+      await expect(atlas).toBeVisible();
+    });
+  },
+);
+```
+
+Use the scenario tag to [run the asserting test](./commands.md#running-e2e-tests).
+
+## Why Measure Journey Coverage?
+
+Line coverage counts code that a test executes even when it checks no outcome. Collecting it requires an instrumented build and adds time to each run. A catalog shows intended journeys that lack a passing test using results the suite already produces. An incomplete catalog inflates the percentage, so review the journey list alongside the code and gate critical journeys first.
 
 ## Mechanism
 
 Three pieces, joined by a stable scenario id:
 
-- **Catalog** — a human-authored journey list (for example `e2e/scenarios.md`) with one row per journey: a stable dotted id (e.g. `checkout.payment.success`), a title, an area, and a priority of `must` | `should` | `may`. This list is the coverage _denominator_. [assets/scenarios.example.md](../assets/scenarios.example.md) is a ready-to-copy starting point.
+- **Catalog** — a human-authored journey list (for example `e2e/scenarios.md`) with one row per journey: a stable dotted id (e.g. `cards.browse`), a title, an area, and a priority of `must` | `should` | `may`. This list is the coverage _denominator_.
 - **Tags** — each test declares which journeys it asserts through whatever tag mechanism the runner offers: a `@scenario:<id>` join tag (a test may carry several), plus optional `@area:<area>` / `@priority:<priority>` facet tags for filtered runs and grouped reporting, and an `@smoke` selection tag marking the fast pre-gate subset. Adapt the syntax to the runner.
-- **Reporter/gate** — a small tool the project writes tallies, for every catalog row, whether at least one **passing** test carries its scenario tag, prints `covered/total` overall and per priority plus the uncovered list, and fails on the gate conditions below. Keep its input a normalized `{ title, tags, status }` array so the join and the gate stay runner-agnostic, and let a thin per-runner adapter map the runner's report into that shape. Read `@`-tokens from both `tags` and `title`, since Playwright carries them in a field and Vitest/Jest in the title.
+- **Reporter/gate** — the project's coverage tool joins each row to passing results by its scenario tag. It reports `covered/total` overall and per priority, lists uncovered journeys, and enforces the phased gate below. Read tags from both `tags` and `title`. Normalize runner-specific scenario tags to `@scenario:<id>`.
 
 **How tags attach across runners** (the join is the same; only the syntax differs):
 
@@ -36,28 +66,8 @@ Three pieces, joined by a stable scenario id:
 - MUST NOT rename a scenario id without updating every tag that references it in the same change — the id is the contract between catalog and tests.
 - MUST keep facet tags (area, priority) consistent with the tagged scenario's catalog row, so filtered runs and grouped reports stay trustworthy; the gate flags a facet that disagrees with any scenario the test tags.
 - SHOULD carry an `@area` / `@priority` facet only when it matches every scenario the test asserts — a test spanning scenarios from different areas or priorities should carry the `@scenario` tags alone (or be split), so the facet check stays meaningful.
-- SHOULD keep genuinely-untested journeys in the catalog with an honest priority so the report shows real gaps; writing tests for surfaced gaps is follow-up work, not a prerequisite for reading the metric.
-- MUST count a scenario as covered only when a **passing** test carries its tag; a failing or skipped test leaves it uncovered.
-
-**Example — a catalog row and the test that asserts it:**
-
-```markdown
-| Id           | Title                                     | Area  | Priority |
-| ------------ | ----------------------------------------- | ----- | -------- |
-| cards.browse | Visitor browses and filters the card list | cards | must     |
-```
-
-```ts
-test(
-  "Card database browse and filter",
-  {
-    tag: ["@scenario:cards.browse", "@area:cards", "@priority:must", "@smoke"],
-  },
-  async ({ page }) => {
-    // ... asserts the browse-and-filter outcome ...
-  },
-);
-```
+- SHOULD keep genuinely-untested journeys in the catalog with an honest priority so the report shows real gaps; tests for those gaps can follow. When the journey itself is retired, remove its row and tags together.
+- MUST count a scenario as covered only when a **passing** test carries its tag; a failing or skipped test contributes no coverage.
 
 ## Phased Gate
 
@@ -78,5 +88,5 @@ The reporter can be an out-of-band script that reads the runner's machine-readab
 **Guidelines:**
 
 - SHOULD split the gate into a runner-agnostic core that parses the catalog and a normalized `{ title, tags, status }` results array, plus a thin per-runner adapter that maps the runner's own report into that array — so switching runners replaces the adapter and leaves the join and gate logic untouched.
-- MAY instead implement the gate as an in-suite meta-test that reads the catalog and scrapes `@scenario:` tags from the sibling test files, when that is simpler for the runner.
+- MAY instead implement the gate as an in-suite meta-test when that is simpler for the runner. It can check declared tags against the catalog from source files. Counting a row as covered still requires the asserting test's passing result.
 - SHOULD keep the gate fast and free of the system under test (pure file/report bookkeeping) so it can run anywhere, including where the app cannot be launched.

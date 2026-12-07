@@ -55,20 +55,20 @@ Each sentence should carry a single idea. Long sentences and run-in sequences us
 
 Concrete verbs and a real subject make a sentence do work; filler phrases, hedging adverbs, hedging modals, and colon-lead-in labels add words without information. Cut them on the second pass.
 
-**Good Examples:**
-
-> Three flags control retries.
-
-**Bad Examples:**
-
-> There are three flags that control retries.
-
 Common word-swaps to cut filler:
 
 - "in order to" → "to"
 - "at this point in time" → "now"
 - "due to the fact that" → "because"
 - "is able to" → "can"
+
+**Good Example:**
+
+> Three flags control retries.
+
+**Bad Example:**
+
+> There are three flags that control retries.
 
 **Guidelines:**
 
@@ -119,13 +119,13 @@ The worst offenders in technical writing — `it`, `this`, `that`, and `they` �
 
 **Good Examples:**
 
-> …the request handler. The request handler then…
+> The handler calls the worker. The worker logs the error.
 
 > This behavior … This setting …
 
 **Bad Examples:**
 
-> …the request handler. It then… (referent unclear)
+> The handler calls the worker. It logs the error.
 
 > This is important. (bare pronoun referring to the previous sentence)
 

@@ -1,6 +1,6 @@
 # Plan Document Template
 
-Apply this reference as the starting skeleton for a product requirement document — the structure a spec or tracking-issue plan follows. It is self-contained: copy the skeleton, fill each slot per the sibling references, and delete the annotations (the italic notes) before publishing. Required sections appear in every document; a conditional section is omitted only with a one-line stated reason, never silently.
+Use this skeleton to draft or review a complete PRD or tracking-issue plan. Each section is required unless its annotation marks it conditional. For an omitted conditional section, give a one-line reason.
 
 **Guidelines:**
 
@@ -51,9 +51,10 @@ _(See problem-and-scope.md → Background.)_
 
 ## Functional requirements
 
-_(Conditional — include when the work changes or adds user-observable behavior; for
-behavior-preserving work, omit with a stated reason, e.g. "omitted: refactor, public
-behavior unchanged".)_
+_(Conditional — include when observable behavior changes or either design subsection
+is warranted. If this section only hosts a design subsection, state in one line that
+observable behavior is unchanged. If neither condition applies, omit with a one-line
+reason.)_
 
 - <A user-perspective requirement phrased as "what should be", not "what to do".>
   _(See functional-requirements.md.)_

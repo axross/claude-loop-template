@@ -4,7 +4,7 @@ Apply this reference when project policy selects review of the initial implement
 
 ## Checkpoint Qualification
 
-This checkpoint follows verified initial implementation, whether the driver or another actor implemented it, and runs before the first `git push` and only then. Pushes before the pull request opens do not repeat it, as [Start and Rounds](./post-push-review.md#start-and-rounds) states. Implementation delegation and plan review supply no qualification for its fresh reader. Missing review evidence remains a visible gap even when project policy permits limited draft delivery.
+This checkpoint runs before the first push, after the driver or another actor has verified the initial implementation. Additional pushes before the pull request opens start neither review stage. [Post-push review starts when the pull request opens](./post-push-review.md#start-and-rounds). Implementation delegation and plan review supply no qualification for its fresh reader. Missing review evidence remains a visible gap even when project policy permits limited draft delivery.
 
 **Guidelines:**
 
@@ -52,7 +52,7 @@ Review the actual target revision and uncommitted diff, not an implementation re
 
 The ledger preserves findings through translation and recovery. Each finding has an ID, severity, citation, claim, suggested fix, disposition, and reason.
 
-The driver's interpretation and remedy selection follow [finding-response.md](./finding-response.md). The suggested fix remains part of the finding's record even when a justified correction uses a different remedy; the authority below still determines its disposition.
+Use [Choosing a Response to Findings](./finding-response.md) to assess the finding and select a remedy. Keep the original suggestion in the ledger even when the remedy differs.
 
 **Guidelines:**
 

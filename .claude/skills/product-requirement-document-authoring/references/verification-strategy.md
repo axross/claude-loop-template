@@ -11,7 +11,7 @@ A verification strategy is a numbered sequence a reviewer can follow without imp
 **Guidelines:**
 
 - MUST write the section as an ordered list; each step names a concrete command or an observable check with its expected outcome.
-- MUST order steps so the cheapest, most failure-prone checks run first.
+- MUST preserve the order of dependent steps. For bugs, reproduce the failure first, repeat the check after the fix, then run the required project gates. Within each stage, run the cheapest, most failure-prone independent checks first.
 - MUST keep every step traceable to an acceptance criterion or a verification gate; a step that verifies nothing the spec states is scope creep in disguise.
 
 ## Steps to Reproduce for Bug Work
@@ -32,7 +32,17 @@ For a bug, verification starts before the fix: the strategy opens with the steps
 
 - MUST list the verification gates the changed surface requires as trailing steps, drawn from your project's own verification conventions.
 - MUST state why a normally-expected gate is skipped (e.g., "docs-only change — test suites and build are unaffected"), never skip one silently.
-- SHOULD name the gate by what it verifies rather than reproducing its full command line, so the spec stays readable and does not drift when the command changes.
+- SHOULD name the gate and point to the section of the project's tooling guide that gives its command. Tell the reviewer where to run it and what result means it passed.
+
+### Example verification strategy for a macOS save bug
+
+In this example, the editor project's development guide gives the following instruction under “Lint checks”:
+
+> From the repository root, run `npm run lint`.
+
+1. On macOS with the affected editor build, open a saved file containing `draft`, replace the text with `final`, and press Command-S. Close and reopen the file. Observe that it still contains `draft`.
+2. On the fixed build, start with the same file containing `draft` and repeat the edit, save, close, and reopen actions on macOS. After reopening the file, verify that it contains `final`.
+3. From the repository root, run the lint command in the development guide's “Lint checks” section. Expect exit status 0.
 
 ## Coverage to Add or Update
 

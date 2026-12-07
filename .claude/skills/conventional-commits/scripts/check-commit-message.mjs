@@ -27,8 +27,7 @@
 
 import { readFile } from "node:fs/promises";
 
-// the required type and the additional types allowed for non-release changes,
-// per SKILL.md › Type.
+// see ../references/header-checks.md for the meaning of each supported type.
 const ALLOWED_TYPES = new Set([
   "feat",
   "fix",

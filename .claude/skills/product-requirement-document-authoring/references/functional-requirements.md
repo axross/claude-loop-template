@@ -15,7 +15,7 @@ Functional requirements exist to pin down user-observable behavior, so the secti
 
 ## What Should Be, Not What To Do
 
-A functional requirement describes the state of the world after the work — from the user's perspective — not the tasks that produce it. "A reader who reaches the end of an article sees up to three related articles" is a requirement; "add a RelatedArticles component to the article page" is an implementation step wearing a requirement's clothes. Declarative "what should be" phrasing keeps the requirement stable when the implementation approach changes, and keeps review focused on outcomes rather than plans.
+“A reader who reaches the end of an article sees up to three related articles” specifies an experience and its upper bound. “Add a RelatedArticles component” could be completed even if the reader sees four articles.
 
 **Guidelines:**
 
@@ -38,5 +38,5 @@ A requirements list that covers only the happy path leaves the riskiest behavior
 **Guidelines:**
 
 - MUST cover the primary flow and the relevant empty, error, and edge states the work introduces or alters.
-- SHOULD name the fallback behavior explicitly whenever a data-dependent feature can be data-less (e.g., "with no tag overlap, the three most recent other articles appear").
-- SHOULD state exclusions that matter to correctness (e.g., "draft articles never appear") as their own requirements rather than leaving them implied.
+- SHOULD name the fallback behavior explicitly whenever a data-dependent feature can be data-less (e.g., a search with no matches shows an empty result list).
+- SHOULD state exclusions that matter to correctness (e.g., “search results exclude drafts”) as their own requirements rather than leaving them implied.

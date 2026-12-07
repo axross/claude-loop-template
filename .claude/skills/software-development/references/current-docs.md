@@ -1,14 +1,19 @@
 # Current External Documentation
 
-Apply this reference when a change depends on framework, platform, service, or tool behavior that may have changed since the local skill was written. Official docs are part of the implementation context for these surfaces.
+Use vendor documentation to check claims about a dependency's behavior, including read-only API questions. For commands that operate the project itself, see [project-docs.md](./project-docs.md).
 
-Its subject is **vendor** documentation — someone else's product, whose behavior can change without notice. For the project's own contributor documentation, and what to do when it is silent, see [project-docs.md](./project-docs.md).
+## Check a Vendor Claim
+
+A vendor's default API reference lists a `timeout` parameter for the latest release. A project pinned to the previous major release still needs evidence that its version accepts `timeout`.
+
+**Guidelines:**
+
+- MUST follow the project's external-research practices, where present, for source ranking, version matching, when to stop and how to report evidence.
+- MUST use the installed source and lockfile to establish the version when the project has no external-research practices. Use matching official documentation as the primary source, name the sources and versions checked, and identify any gap that leaves the claim unverified.
 
 ## When to Refresh Docs
 
-A dependency that ships breaking changes or new defaults between releases makes memory an unreliable source: guidance written months ago describes a version the project may no longer be on. Which of a project's dependencies move that fast is a property of the project, so it is the project's own documentation that names them.
-
-The underlying principle — that anything the outside world can change is verified against a current source rather than recalled — is owned by the project's external-research practices, together with the source hierarchy, version-matching, the stop condition, and the rule on naming what was consulted. Consult those whenever a claim about a vendor's behavior is in play. This section covers only what that principle requires of a code change.
+The project's documentation identifies dependencies whose breaking changes or new defaults warrant a fresh lookup before an edit.
 
 **Guidelines:**
 

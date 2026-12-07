@@ -15,7 +15,7 @@ description: The review methodology for pull requests and local diffs...
 ---
 ```
 
-Every constraint on those two fields — that both are present, that `name` is kebab-case, within 64 characters, and matches its directory, and that `description` stays within its length cap — is decided mechanically by `scripts/check-skill-frontmatter.mjs`, which the parent `SKILL.md` requires you to run after editing frontmatter. This section therefore states the contract and carries no rules of its own.
+[AS001](./markdownlint-execution.md#interpret-as001-and-as010) requires both fields as nonempty single-line strings. It checks that `name` is kebab-case, is at most 64 characters and matches the directory. It measures `description` after decoding its YAML scalar.
 
 ## Frontmatter Is YAML, and a Description Is a YAML Scalar
 
@@ -41,7 +41,7 @@ Inside a double-quoted value only YAML's own escapes are legal: `\0`, `\a`, `\b`
 - MUST escape a literal `"` as `\"` inside a double-quoted value, and double a literal `'` to `''` inside a single-quoted one; an unpaired quote ends the scalar early and the rest of the line becomes a parse error.
 - MUST use single quotes, or a numeric escape, to carry a backslash sequence YAML does not define; a double-quoted value containing `\d` or `\s` is rejected outright rather than read as a literal backslash.
 - SHOULD leave a description unquoted when it carries no hazard, since quoting every value forces escape handling on the many descriptions that need none.
-- MUST NOT treat a passing `scripts/check-skill-frontmatter.mjs` run as proof that a host will load the skill unless that run includes this check; a validator reading frontmatter with a regex cannot see a construct that only a parser resolves.
+- MUST verify discovery and loading in the intended host before claiming host compatibility. AS001 checks the YAML and portable field contract.
 
 ## Invocation-Control and Discovery Fields
 
@@ -97,7 +97,7 @@ user-invocable: false
 
 ## Naming Rules
 
-Kebab-case names are portable and predictable. The name should communicate the durable responsibility, not an incidental implementation detail. The kebab-case form itself — and the uppercase, underscore, dot, space, and stray-hyphen shapes it excludes — is decided by `scripts/check-skill-frontmatter.mjs`, which the parent `SKILL.md` requires you to run; what follows is the part a regex cannot judge.
+Kebab-case names are portable and predictable. The name should communicate the durable responsibility, not an incidental implementation detail. AS001 checks kebab-case syntax. Authors choose the name that best describes the capability.
 
 **Guidelines:**
 
@@ -113,6 +113,5 @@ Discovery starts with the skill name and description. A name that already implie
 
 - SHOULD choose a name that a future contributor can map to the right skill on the first try.
 - SHOULD keep naming conventions consistent across the skill set.
-- SHOULD name the skill as a capability — what it lets an agent do — per [capability-framing.md](./capability-framing.md), which owns the preference and the suffixes to avoid.
-- SHOULD use a plain verb name (`address`, `handoff`) for a workflow entry-point skill whose `/<name>` invocation reads as a command.
+- SHOULD follow [Naming as a Capability](./capability-framing.md#naming-as-a-capability) when choosing a skill name, including when naming a workflow entry point.
 - MUST rename a skill when its existing name would misroute likely prompts after a scope change.

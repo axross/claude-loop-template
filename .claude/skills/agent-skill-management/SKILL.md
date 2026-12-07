@@ -1,16 +1,16 @@
 ---
 name: agent-skill-management
-description: Deciding whether guidance belongs in agent instructions, project documentation, host configuration or a skill, choosing its tier, and managing installation, active loading and actor-local acquisition. Triggers on adding, editing, renaming, moving or removing skills; writing or auditing an agent entry file; installed-copy or lockfile drift; missing discovery; same-name masking; stale, truncated or missing material; retained-context recovery; a defective loaded rule. Metadata belongs to skill-authoring practices; selection/output assessment follow task-specific development/review practices; the skill qualifies safeguards; project policy and host operations own activation and commands. Covers source ownership, targeted refresh, acquisition coverage and retention/recovery.
+description: Checking which agent skill is active, tracing a source change to its installed copy, and deciding where guidance belongs (instructions, docs, host configuration or a skill). Use when adding, editing, renaming, moving or removing skills, choosing a tier, auditing or writing an agent entry file, diagnosing drift, masking or missing discovery, checking actor-local acquisition, recovering lost text or reporting a defective loaded rule. Authoring owns metadata, development and review own task selection and output assessment, and project policy and host operations own safeguard activation and commands. Covers targeted refresh, lockfiles, safeguard qualification and retention.
 user-invocable: false
 ---
 
 # Agent Skill Management
 
-Use this capability to manage agent skills in a two-tier project, verify their discovery and active loading, write or audit an agent entry file, or establish actor-local acquisition, retention and recovery. Management includes adding, editing, renaming, moving, and removing skills. **Distributable** skills — portable capabilities other projects can install — are authored in a source directory (conventionally `skills/`, the source of truth) and **installed** into the skill root (the directory the agent actually loads — `.claude/skills/` for Claude Code, `.agents/skills/` for Codex and several others) with the [vercel-labs/skills](https://github.com/vercel-labs/skills) CLI (`npx skills`); a `skills-lock.json` file records what was installed. **Repository-local** skills — capabilities that encode a single project's own process and have to fire while a surface is being edited, never a document the project's own instructions could route to on demand — are committed directly under the skill root and are never touched by the CLI.
+To check which skill this session discovered and loaded, start with [Discovery and Active Loading](#discovery-and-active-loading). The host's reported origin matters even when an installed copy matches its source.
 
-Discovery is what routes to a skill in either tier: each skill advertises when it applies through its own `description`, so no written index is required. Some hosts maintain one anyway (e.g. an `AGENTS.md` table), which then becomes a second record to keep current.
+To trace a change, identify [which tier owns the editable source](#choosing-a-tier). For a distributable skill, check for [installed-copy drift](#lockfile-changes-and-installed-copy-drift) before a refresh can overwrite unexpected edits. Follow [Install and Refresh](#distributable-skills-install-and-refresh), then inspect the lockfile and verify the installed bytes. A [repository-local skill](#repository-local-skills) is edited in its committed skill root. Both paths end with the project's [verification](#verification).
 
-This skill is **self-contained**: it names no repository-specific file or layout and references no repository-root index, so it works installed on its own. The directory names below are the conventional defaults — `skills/` for the source, and a skill root of `.claude/skills/` on Claude Code or `.agents/skills/` on Codex. Substitute the host project's chosen paths where they differ, and note that a project targeting both hosts has two roots, one of which may be a symlink into the other.
+The examples use `skills/` for distributable source and `.claude/skills/` or `.agents/skills/` for the host's skill root. Use the project's actual paths and resolve symlinks where hosts share an installation. Each skill advertises when it applies through its `description`.
 
 **Guidelines:**
 
@@ -57,7 +57,7 @@ Every skill lives in exactly one tier, decided by one question: **would the skil
 - MUST place every new skill in exactly one tier using the portability question above, once [Is the Material a Skill?](#is-the-material-a-skill) has settled that it is one, and before writing its `SKILL.md`.
 - MUST NOT store a repository-local skill under the source directory or manage it with `npx skills`; it never appears in `skills-lock.json`.
 - MUST move a skill between tiers deliberately when its scope changes — a repository-local skill later generalized for sharing moves its source to `skills/<name>/` and is reinstalled with the CLI — never by keeping a copy in both.
-- MAY read a skill's tier off `skills-lock.json`: a skill listed there is distributable and installed; one absent from it is repository-local.
+- MAY use a `skills-lock.json` entry to locate a distributable skill's recorded source. If the entry is missing, check for a separate source or confirm the project maintains the skill directly in its committed skill root before choosing an edit path. An incomplete installation can also lack an entry.
 
 ## Repository-Local Skills
 
@@ -71,7 +71,7 @@ A repository-local skill's committed copy under the skill root **is** its source
 
 ## Distributable Skills: Install and Refresh
 
-A distributable skill is authored under `skills/<name>/SKILL.md` (with its `references/` beside it) and installed with the CLI. The CLI is run through `npx`; when the environment does not support symlinks, installs use `--copy` (the copy lands as a real directory under the skill root). The CLI version a project runs, and what to do when the bare command cannot be resolved, are covered under [The Lockfile](#the-lockfile).
+A distributable skill is authored under `skills/<name>/SKILL.md` (with its `references/` beside it) and installed with the [skills CLI](https://github.com/vercel-labs/skills) through `npx`; when the environment does not support symlinks, installs use `--copy` (the copy lands as a real directory under the skill root). For the CLI version to use with these commands, see [Lockfile Changes and Installed-Copy Drift](#lockfile-changes-and-installed-copy-drift).
 
 **Commands:**
 
@@ -94,7 +94,6 @@ A distributable skill is authored under `skills/<name>/SKILL.md` (with its `refe
   ```
 
 - List installed skills: `npx skills list`
-- Remove an installed skill: `npx skills remove <name>` (then delete its `skills/<name>/` source, and update the host's written skill index where it keeps one).
 
 **Guidelines:**
 
@@ -108,85 +107,51 @@ A distributable skill is authored under `skills/<name>/SKILL.md` (with its `refe
 - SHOULD run `npx skills add` from the repository root so `./skills` resolves and `skills-lock.json` is written there.
 - SHOULD confirm the install summary lists every expected skill as `copied` before committing — the check that catches a run which matched nothing and installed nothing.
 
+## Uninstall or Retire a Distributable Skill
+
+See [uninstall-or-retire.md](./references/uninstall-or-retire.md) for:
+
+- removing one consumer's installation or host link while preserving the source and other consumers
+- retiring an owned distributable from its source, managed installations, lockfile and catalog
+
 ## Discovery and Active Loading
 
 See [active-loading.md](./references/active-loading.md) for:
 
-- verifying an installation or refresh through separate observations of installation, source agreement, discovery, and active content
-- diagnosing missing discovery or unexpected loaded content, including same-name precedence, stale sessions and the verified source for a revision comparison
-- diagnosis before an authorized installation change
+- checking which origin and body the current session loaded, including after a refresh
+- diagnosing missing discovery, same-name masking or stale content before changing an installation
+- establishing the selected source when comparing skill revisions
 
 ## Actor-local Acquisition and Recovery
 
 See [actor-local-acquisition.md](./references/actor-local-acquisition.md) for:
 
-- establishing complete applicable bodies and references in each controlled internal actor's current context
-- qualifying a skill-acquisition safeguard, the mechanism that observes or refuses a controlled actor's mutation, and the separate human authorization it needs first
-- applying task-sensitive development or internal-review selection and output-assessment ownership
-- distinguishing native loading, direct acquisition and retained text, with full, partial, unknown, mismatch or unavailable coverage
-- correlating expected and observed material without inferring acquisition from a parent or reused assignment identifier
-- recovering truncation or lost retention from one verified revision, without redundant reads of complete retained text
-- separating acquisition from output verification and verification-evidence assessment, without adding attestations to post-push review (review of the opened pull request by someone other than the author)
+- checking whether a specific actor acquired the complete body and applicable references for its task, or recovering missing text after truncation or context loss
+- distinguishing acquisition evidence from assessment of that actor's work
+- qualifying a safeguard that observes or refuses an actor's mutation, including its separate authorization
 
 ## Proposing a Change to an Installed Skill
 
 See [installed-rule-changes.md](./references/installed-rule-changes.md) for:
 
-- routing a wrong, outdated, or missing loaded rule to its actual source according to skill tier
-- distinguishing additive local conventions, approved bounded deviations, and unadopted upstream proposals
-- checking human adoption, host priority, scope, and reassessment without requiring a dedicated register
-- keeping an optional deviation register whose entries are Active or Resolved, and when a project's declaring it exhaustive makes an unlisted departure a finding
-- correcting an owned source under applicable change gates or publishing an authorized third-party request
+- tracing a suspected wrong, missing or outdated loaded rule to the owner who can correct it
+- deciding whether a local convention, an adopted deviation or an upstream proposal applies
+- checking a deviation's scope and status, including entries in an optional or exhaustive register
 
 ## Agent Entry Files
 
 See [entry-file-contract.md](./references/entry-file-contract.md) for:
 
-- writing or auditing an agent entry file's routing, bootstrap order, comment marker, default branch, merging human and delegation standing request
-- the canonical parameterised line for each item that has one (items 2-6), and what an entry file does when the change-loop capability is absent
-- keeping an entry file from restating a rule a loaded skill owns
+- writing or auditing an entry file's routing, bootstrap order, comment marker, default branch, merging human and delegation request
+- selecting the canonical wording for items 2–6 and handling an absent change-loop capability
 
-## The Lockfile
+## Lockfile Changes and Installed-Copy Drift
 
-`skills-lock.json` is the install lockfile — analogous to `package-lock.json`. It records each distributable skill's `source`, `sourceType`, and a `computedHash` of the installed content, and is committed so the installed state is reproducible and drift is detectable. Repository-local skills never appear in it.
+See [refresh-and-drift.md](./references/refresh-and-drift.md) for:
 
-Since `skills@1.5.22`, the CLI writes a `local` `source` as a path relative to the lockfile's own directory — `/`-separated, so it stays portable across checkouts and platforms — rather than as an absolute path. It falls back to an absolute one only where no relative path exists, as when the source sits on a different filesystem root. Refreshing any single skill rewrites every `local` entry's `source` through that same normalization, not only the one refreshed, so a lockfile diff that touches entries for skills you did not edit is this normalization sweep, not drift. A CLI older than 1.5.22 still writes the absolute form, so a checkout's lockfile can carry either form depending on which version last ran the install.
-
-Verified against the [`v1.5.22` release notes](https://github.com/vercel-labs/skills/releases/tag/v1.5.22), published 2026-08-05.
-
-Re-installing from an owned local source after editing it is not a pin update. Pinning a skill source is separate from which CLI version a project runs: a refresh under a different CLI version can rewrite entries the project did not mean to change. Where the project has recorded no version, the plain `npx skills` form stays canonical.
-
-**Guidelines:**
-
-- MUST commit `skills-lock.json` and regenerate it by running the install command, never by hand-editing.
-- MUST treat a `computedHash` change with no corresponding source edit as install drift to investigate, not to blindly commit.
-- MAY pin a non-local installed skill source to a revision.
-- MUST NOT update a pin on a non-local skill source automatically; a pin refresh is a deliberate, scoped change that re-checks recorded deviations.
-- SHOULD treat a CLI "update available" result as information, not as a reason to refresh.
-- SHOULD run the CLI at the version the project recorded for its lockfile, in place of the bare `npx skills` of the commands above, and record that version where contributors will find it; where none is recorded and the bare form aborts with `could not determine executable to run`, retry once with an explicit version specifier (`npx --yes skills@latest …`).
-- SHOULD treat a diff touching only `local` `source` fields, with no `computedHash` change, as the normalization sweep above rather than drift; confirm which CLI version last ran the install when a lockfile keeps alternating between the two forms.
-
-## Installed-Copy Drift Check
-
-The installed copies are tracked artifacts, not build output, so nothing stops a hand-edit to one — and the next install discards it silently. This skill bundles `scripts/check-installed-copies.mjs`, a dependency-light Node check (standard library only) that compares each source skill against its installed copy file by file and byte for byte, so a forgotten reinstall or a hand-edit fails before merge instead of surfacing later.
-
-**Example:**
-
-```bash
-# Substitute the skill root the host reads (.claude/skills, .agents/skills, …).
-node skills/agent-skill-management/scripts/check-installed-copies.mjs skills .claude/skills
-```
-
-Both roots are **required**, and there is no default: a directory layout is a project's own choice, and a guessed root that matches nothing reports no drift — a pass indistinguishable from a real one. It reports four kinds of difference (a file missing from the installed copy, a file present only there, differing content, and a source skill with no installed copy at all), plus an installed skill that has neither a source nor repository-local status. Mark each repository-local skill with a repeatable `--local <name>`, or the check reads it as drift. It deliberately ignores `skills-lock.json`: the lockfile is written only by an install, so it records what the last install did rather than what is on disk now, and cannot witness an edit made to an installed copy afterwards — precisely the drift this check exists to catch. Its `source` field also names where a skill came from rather than where its installed copy lives, so it identifies neither of the two roots the check compares. Directory contents are the truth.
-
-It exits 0 when every installed copy matches, 1 on drift, and 2 on a bad invocation or a root that is not a directory.
-
-**Guidelines:**
-
-- MUST run this check after any change to a distributable skill, and treat exit 1 as a forgotten reinstall or a hand-edited copy rather than as a reason to edit the installed tree.
-- MUST name both roots explicitly at every call site, including the project's own gate, since the check cannot infer a layout it was not told.
-- MUST register every repository-local skill through `--local` (or the set inside a project's own copy) rather than letting a sourceless installed skill pass, or a DELETED source becomes indistinguishable from a deliberate one.
-- SHOULD wire it into the project's merge gate: it is offline and deterministic, which is exactly what a gate needs.
+- choosing the CLI version for a refresh or retrying an unresolved install command
+- interpreting lockfile changes to local source paths, content hashes or pinned sources
+- checking installed files for drift before a refresh and verifying the installed bytes afterward
 
 ## Verification
 
@@ -198,4 +163,4 @@ Skill changes are documentation changes: they gate on format, lint, and relative
 - MUST run the relative-link check whenever a skill's files or links moved, since a stale link inside an installed copy fails the same check as the source.
 - MUST confirm, after adding, renaming, moving, or removing a skill or a reference file, that discovery metadata and parent routing still resolve to the change — per your skill-authoring conventions, which own those rules — because a tier move changes paths that discovery and routing depend on.
 - SHOULD validate a changed skill with the structure validator your skill-authoring conventions ship, if any.
-- SHOULD diff a reinstalled copy against its source (`git diff --stat`) to confirm the reinstall changed exactly the expected files.
+- SHOULD inspect the tracked changes after a refresh (for example, `git diff --stat HEAD`) to confirm the reinstall affected the expected files. The [installed-copy drift check](#lockfile-changes-and-installed-copy-drift) establishes byte-for-byte agreement.

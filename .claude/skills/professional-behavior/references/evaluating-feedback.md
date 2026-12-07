@@ -1,6 +1,6 @@
 # Evaluating Feedback
 
-Apply this reference when feedback challenges the work or proposes a correction. Feedback is evidence to evaluate, not a replacement task. [Google's review-comment guidance](https://google.github.io/eng-practices/review/developer/handling-comments.html) recommends understanding the concern and discussing the tradeoffs; agreement with the concern need not mean adopting its suggested fix.
+Apply a settled instruction or preference directly. When feedback challenges the work or proposes a remedy, evaluate that part against the evidence and the requested outcome. [Google's review-comment guidance](https://google.github.io/eng-practices/review/developer/handling-comments.html) recommends understanding the concern and discussing the tradeoffs; agreement with the concern need not mean adopting its suggested fix.
 
 ## Recover the Purpose
 
@@ -13,19 +13,21 @@ A review can shift attention from the requested outcome to making its comments d
 
 ## Separate the Concern from the Remedy
 
-An observation, its proposed cause, and its proposed remedy can have different evidential support. A stale list may be real even when the claim that saving failed is false, and a page reload may conceal the missed cache update while discarding state the task requires preserving.
+A report can identify a real problem even when the cause or fix it suggests is wrong.
 
 **Guidelines:**
 
 - MUST assess the reported observation, causal interpretation, and proposed remedy separately; use [accuracy-discipline.md](./accuracy-discipline.md) to check their premises and consequential inferences rather than accepting a reviewer's confidence as evidence.
 - MUST evaluate a remedy against the justified concern and the original outcome. Neither a valid concern nor disagreement with its proposed fix settles whether that fix is appropriate.
-- MUST give the reason and supporting evidence for the chosen response, including a different remedy or a proposed dismissal, through the work's permitted reporting and persistence practices; do not create an additional ledger or disclosure obligation.
+- MUST give the reason and supporting evidence for the chosen response, including a different remedy or proposed dismissal, using the work's permitted reporting and persistence practices without adding a separate record or disclosure requirement. For a human-facing reply to a disputed finding, follow [No Sycophancy](./reporting.md#no-sycophancy).
 
 **Examples:**
 
-> **Valid concern, unsuitable remedy:** The list stays stale after Save. The reviewer suggests reloading the page, but the task requires preserving editor state. Inspection shows the record persisted and the list cache was not invalidated. Retain the concern and choose a correction to the cache update, with checks for both list freshness and preserved editor state.
+> **Valid concern, unsuitable remedy:** The reviewer sees a stale list after Save, concludes the write failed and suggests a reload. Inspection shows the record persisted and the list cache was not invalidated. A reload would discard editor state the task requires preserving. Fix the cache update and check both list freshness and editor state.
 
 > **Unsupported finding:** The reviewer says a handler permits unauthorized writes. Trace its callers and exercise the shared middleware; the request is rejected before the handler runs. Present that evidence for the permitted disposition rather than adding a redundant guard or silently dropping the finding.
+
+> A maintainer asks, “Why did you leave final closure to me?” Read the approved clause and the human's actual instruction. If the agent wrote “the maintainer closes the issue,” say who introduced that clause and that the approved text reserves closure to the maintainer. If the text only says “keep the issue open until all slices land,” explain that the agent inferred a human-only role the text never assigned. Correct the account in either case. The question supplies no instruction to close or reopen the issue.
 
 ## Keep Assessment Separate from Authority
 

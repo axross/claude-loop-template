@@ -1,6 +1,6 @@
 # Logging
 
-Apply this reference when instrumenting or reviewing any code that emits log output. "Logs" is the first of the three observability signal types; this file assumes a **structured logger** (JSON or key-value output — e.g. Pino, Winston, Bunyan, zap, slog, structlog, or a React Native logger). If a project has no structured logger, drop transient `console` diagnostics before committing and report unexpected failures to the error tracker instead (see [error-tracking.md](./error-tracking.md)).
+Apply this reference when instrumenting or reviewing any code that emits log output. "Logs" is the first of the three observability signal types; this file assumes a **structured logger** (JSON or key-value output — e.g. Pino, Winston, Bunyan, zap, slog, structlog, or a React Native logger). If a project has no structured logger, drop transient `console` diagnostics before committing and use the project’s collection contract to decide which failures reach the tracker (see [error-tracking.md](./error-tracking.md)).
 
 ## When to Log
 
@@ -9,7 +9,7 @@ A log line pays off during an incident, when the question is which operation was
 **Guidelines:**
 
 - SHOULD log the start and end of any operation that is slow, depends on an external system, or can fail (database queries, HTTP fetches, sign-in requests, file or media processing).
-- SHOULD log unexpected-but-recoverable conditions (a record skipped due to a parse error, an invariant violated while execution continued).
+- SHOULD log unexpected-but-recoverable conditions through an authorized channel, such as corrupt required state. An optional diagnostic selector whose invalid value means “off” takes that default quietly.
 - SHOULD NOT log trivial or extremely frequent operations (individual UI renders, synchronous computations, per-iteration work inside a hot loop).
 
 ## Log Levels
@@ -23,19 +23,16 @@ Levels are the filter operators reach for under pressure, so a message at the wr
 | `warn`  | Recoverable unexpected conditions — execution continues but something is worth investigating.                                                          | Shown                                                |
 | `error` | Reserved — see the rule below.                                                                                                                         | —                                                    |
 
-The flow below picks the level from the existing rules in order — an error with a dedicated tracker never routes to `logger.error()`, and an uncertain trace defaults to `debug`:
+Choose a level for a record the project permits. An actionable skip and a report of an incident serve different purposes.
 
 ```mermaid
 flowchart TD
-  A{What is this line?} --> B{An unexpected failure?}
-  B -->|Yes| C{Does the project have a dedicated error tracker?}
-  C -->|Yes| D[Report to the error tracker - do NOT use logger.error]
-  C -->|No| E[logger.error - the sanctioned failure channel here]
-  B -->|No| F{Execution continues, but something is worth investigating?}
-  F -->|Yes| G[logger.warn]
-  F -->|No| H{A notable normal-progress milestone?}
-  H -->|Yes| I[logger.info]
-  H -->|No / unsure| J[logger.debug - cheap to promote later]
+  A{What are you recording?} -->|Recoverable skip worth investigating| W[logger.warn]
+  A -->|Notable progress milestone| I[logger.info]
+  A -->|Routine diagnostic step| D[logger.debug]
+  A -->|Unexpected failure for incident reporting| T{Does the project have a dedicated error tracker?}
+  T -->|Yes| C[Apply the tracker collection contract]
+  T -->|No| E[Use logger.error only if the sink and data are permitted]
 ```
 
 **Guidelines:**
@@ -43,11 +40,11 @@ flowchart TD
 - SHOULD use `logger.info()` for normal-progress milestones that stay valuable in production.
 - SHOULD use `logger.warn()` for recoverable unexpected conditions where execution continues.
 - SHOULD use `logger.debug()` for routine per-step lifecycle tracing, and prefer `debug` over `info` when unsure — a trace that turns out to matter is cheap to promote, whereas surplus production `info` is exactly the noise levels exist to filter.
-- MUST NOT use `logger.error()` for errors **when the project has a dedicated error tracker** — report the error there and let it propagate (see [error-handling.md](./error-handling.md)). Only when there is **no** error tracker is `logger.error()` the sanctioned channel for an unexpected failure.
+- MUST NOT use `logger.error()` for errors **when the project has a dedicated error tracker** — a denied or unavailable capture leaves the original [recovery or rethrow](./error-handling.md) in place. Without a dedicated tracker, use `logger.error()` for an unexpected failure only when the project authorizes that sink and its fields.
 
 ## Logger Setup
 
-One shared root logger owns severity and transport configuration; per-module child loggers make every line attributable to the code that emitted it without each module re-deciding how logging works. When a transport also forwards a line onward — mirroring it into a breadcrumb, or turning a designated level into a product event — [product-event-tracking.md](./product-event-tracking.md) owns that fan-out and where it belongs.
+One shared root logger owns severity and transport configuration; per-module child loggers make every line attributable to the code that emitted it without each module re-deciding how logging works. When a transport also forwards a line onward — mirroring it into a breadcrumb, or turning a designated level into a product event — [product-event-tracking.md](./product-event-tracking.md) owns that fan-out and where it belongs. Forward only signals and fields permitted for the destination in the current consent state.
 
 **Guidelines:**
 
@@ -71,19 +68,19 @@ A structured logger takes a **context object** of searchable fields alongside th
 // No context needed
 logger.info("Started fetching records.");
 
-// With context — identifiers and timing as structured fields
-logger.info({ id }, "Started fetching record.");
+// With context — an allowed operation name and timing
+logger.info({ operation: "read_record" }, "Started fetching record.");
 logger.info(
-  { id, duration: performance.now() - startedAt },
+  { operation: "read_record", durationMs: performance.now() - startedAt },
   "Completed fetching record.",
 );
 ```
 
 **Guidelines:**
 
-- SHOULD attach identifiers (an entity `id`, `url`, `filename`) as structured fields rather than interpolating them into the message string.
-- SHOULD include timing (`duration`) on "completed" lines for operations where latency matters.
-- MUST NOT log values that can contain sensitive user data (passwords, tokens, PII) — log identifiers and metadata only. When the logger mirrors lines into error-tracker breadcrumbs, this context ships off-system too (see [error-tracking.md](./error-tracking.md)).
+- SHOULD attach permitted identifiers as structured fields. Raw URLs, filenames and record IDs can reveal private content.
+- SHOULD include elapsed time on completion logs when latency matters. Follow the project's established field name and unit. When the project has no timing convention, use `durationMs` for milliseconds.
+- MUST exclude sensitive user data, including passwords, tokens and PII. Allow only fields and values authorized for the local sink and gate each forwarding transport under its own contract (see [error-tracking.md](./error-tracking.md)).
 - SHOULD match the argument order your logger expects (some take `(context, message)`, others `(message, context)`); keep it consistent project-wide.
 
 ## Message Conventions
@@ -98,15 +95,12 @@ A consistent past-tense / gerund phrasing makes a log stream scannable — you c
 
 ```typescript
 // CORRECT — bracket the operation
-logger.info({ url }, "Started fetching external metadata.");
+logger.info("Started fetching external metadata.");
 // ... operation ...
-logger.info({ url, duration }, "Completed fetching external metadata.");
+logger.info({ durationMs }, "Completed fetching external metadata.");
 
 // CORRECT — warn on a recoverable skip
-logger.warn(
-  { id: record.id, error: parseError },
-  "Skipped a record due to parse error.",
-);
+logger.warn({ reason: "record_invalid" }, "Skipped an invalid stored record.");
 
 // WRONG — vague, not scannable
 logger.info("done");

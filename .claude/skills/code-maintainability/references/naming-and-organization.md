@@ -1,6 +1,6 @@
 # Naming and Organization
 
-Apply this reference to place changed files where they belong with the name they should carry — while writing them, and while reviewing where someone else put them.
+Use the identifier sections for names in code and the file and tier sections when a change adds or moves files.
 
 ## File Naming
 
@@ -14,30 +14,31 @@ A file that breaks the surrounding naming convention is harder to locate and mak
 
 ## Directory Tier
 
-Place shared logic at the lowest tier that has more than one caller. Most projects progress from route-local code, to a group-shared tier, to a global/shared tier — a module planted too high invites unrelated callers, and one planted too low gets copied when a second caller appears.
+A domain-neutral UI component admitted by a [declared design-system tier](#declared-design-system-tier) belongs there regardless of caller count. For other modules, count the routes or features that use the module. A route's form and summary count as one consuming route.
 
-| Tier            | When to use                                       |
-| --------------- | ------------------------------------------------- |
-| Route-local     | Used only by the files of one route/feature       |
-| Group-shared    | Used by ≥ 2 routes/features within the same group |
-| Global / shared | Used broadly across the application               |
-
-Resolve the tier from the caller count, not from where a file is convenient to drop:
-
-```mermaid
-flowchart TD
-  A[New module to place] --> B{More than one<br/>caller?}
-  B -- No --> C[Route-local tier<br/>co-locate with its one caller]
-  B -- Yes --> D{All callers within<br/>one feature group?}
-  D -- Yes --> E[Group-shared tier]
-  D -- No --> F[Global / shared tier]
-```
+| Caller scope                                | Lowest tier     |
+| ------------------------------------------- | --------------- |
+| One route or feature                        | Route-local     |
+| Two or more routes or features in one group | Group-shared    |
+| Routes or features across groups            | Global / shared |
 
 **Guidelines:**
 
-- MUST place a module used by only one route/feature in that route's local tier; the same module sitting in a group-shared or global tier is the finding — pull it down.
-- MUST promote a route-local module to the lowest shared tier covering all its callers once a second route/feature imports it; a route-local file imported across routes is the finding.
-- MUST keep a helper or component out of any location the framework would misinterpret (e.g., a non-route file dropped directly into a directory the framework treats as a route segment).
+- MUST use the lowest tier covering all callers when caller scope governs placement. Promote a route-local module to that shared tier when a second route or feature imports it.
+- MUST keep helpers and components out of locations the framework would misinterpret, such as a directory where it treats each file as a route.
+
+### Declared Design-System Tier
+
+A project can name a location for domain-neutral UI and state that in its documentation. Counting callers then keeps a generic component inside its first feature, where that feature's vocabulary leaks into the component's import path and props. A React component development capability, where the project has one, owns the full placement rule for UI components; this summary applies whenever a placement decision concerns a UI component the change adds or moves, and it is the rule where that capability is absent.
+
+A tier is **declared** only when the host project states where it lives, what it admits (domain-neutral UI with no domain vocabulary), and who owns it (a named person, team, or role), in contributor or convention documentation, an agent entry file, or a project-specific skill. A lint rule alone, a directory named `ui/` or `common/` with no such statement, or a statement missing any of the three is no declaration, and the caller-count rule applies. A UI component here is a primitive or control with its own file and export; a fragment unexported in its caller's file is never a placement candidate.
+
+**Guidelines:**
+
+- MUST place a domain-neutral UI component that the change adds or moves, and that a declared design-system tier admits, in that tier regardless of its caller count.
+- MUST keep a wrapper that binds such a component to one feature's entity or policy with that feature, not in the tier.
+- MUST keep caller-count placement for helpers, hooks, formatters, and every other module that is not a UI component, even when a declared tier would hold it, and for a UI component with domain vocabulary or one the declaration does not admit.
+- MUST NOT treat an edit to a component already in a feature as an obligation to move it.
 
 ## Route File Layout
 
@@ -54,7 +55,7 @@ When a change adds or moves a route/feature, follow the project's own routing co
 
 ## Identifier Naming
 
-A symbol named or cased unlike its neighbors makes the reader stop to check whether the difference carries meaning.
+A new symbol's spelling and casing tell readers how it relates to its neighbors. For a familiar word with an unclear domain meaning, check [Domain Meaning](#domain-meaning). If the name describes several jobs, check [Cohesion](./abstraction-boundaries.md#cohesion). If a comment explains what the name was meant to say, check [Self-Explanatory Implementation](./complexity-and-readability.md#self-explanatory-implementation).
 
 **Guidelines:**
 
@@ -66,7 +67,7 @@ A symbol named or cased unlike its neighbors makes the reader stop to check whet
 
 ### Default Vocabulary
 
-A project with an established convention has already answered these questions, and its convention wins. So does a capability that owns the kind of value being named, and so does a platform or host API the value crosses into: this table is the fallback for a name nothing else governs, never an override of something that already does. Where nothing governs it, a stated vocabulary keeps two contributors from inventing two — and it makes a name carry its kind, so a reader learns what a value is without chasing its declaration.
+These patterns tell readers a value's kind when no project, capability, or platform convention governs its name.
 
 | Pattern              | Names                                                                       | Example                                     |
 | -------------------- | --------------------------------------------------------------------------- | ------------------------------------------- |
@@ -87,11 +88,13 @@ A project with an established convention has already answered these questions, a
 
 ### Domain Meaning
 
-A general word asked to carry a domain-specific meaning collides with the plain word every reader already knows. A living-project-documentation capability's glossary guidance owns the principle for choosing such a term — the pricing between a term that visibly does not compose and one that composes to something nearly right, and the per-axis table of near-misses that follows it — and this section defers to it rather than restating it. Where that capability is not installed, the test below still flags the same names; only the reasoning for choosing the exact replacement word lives upstream.
+Suppose an exported `Period` means the time after an invoice falls due when payment still incurs no fee. `InvoiceGracePeriod` identifies that concept even at an import site. Within `isWithinInvoiceGracePeriod`, a local `period` can be clear from its scope.
+
+When choosing a replacement, the living-project-documentation capability's glossary guidance owns the choice of words whose ordinary meanings compose to the intended concept. A plausible near-match can mislead a reader who sees no reason to look it up. The following test also applies without that capability.
 
 **Guidelines:**
 
-- MUST apply this test to a name in question: read it alone, with no other code in view — does it tell you which domain concept it names? If not, and the identifier is not scoped to one function or one component, it needs a compound. Without a project glossary, this test rests more on reviewer judgment, since it checks against no definition that exists outside the code.
-- MUST leave a general word alone where an identifier's own scope already disambiguates it — a local variable, a private helper, or a style key used only inside the one function or component that declares it.
-- MUST NOT let one word name both a collection and its own constituent (a list called `Runouts` alongside a single element called `Runout` is fine; the same bare word standing for both is the finding).
-- MUST NOT defer this section to an established project vocabulary the way the parent guideline that matches a new identifier's casing and pattern to its neighborhood does; a pervasive but wrong term is the defect that neighborhood consistency does not excuse, and this section's rule outranks that parent guideline where the two disagree on one identifier.
+- MUST read a domain name in question in isolation. If it leaves the domain concept ambiguous and its scope extends beyond one function or component, use a disambiguating compound. Without a project glossary, use reviewer judgment.
+- MUST keep a general name when its scope supplies the meaning, as with a local variable, private helper, or style key used only within its declaring function or component.
+- MUST NOT use the same word for a collection and its constituent. Distinct singular and plural names such as `Runout` and `Runouts` distinguish them.
+- MUST NOT excuse a misleading domain term because neighboring identifiers use it. Domain meaning takes precedence when it conflicts with the neighborhood naming pattern.

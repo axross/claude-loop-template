@@ -1,17 +1,6 @@
 // commonmark.mjs — which lines of a Markdown document are prose, and which only
-// show example text. shared by this skill's validators.
-//
-// two rules live here, and both exist for the same reason: a validator has to be
-// able to read a document that shows the very syntax it checks for.
-//
-// the fenced-block rule (`scanLines`, `unterminatedFenceLine`). the skill-body
-// and check-links.mjs must ignore content inside fenced code blocks, so the
-// skill-authoring docs can show `[file.md](./references/file.md)` or a
-// `- MUST …` bullet as an example without either validator reading it as the
-// real thing. that rule lived twice — once here in JavaScript and once as an awk
-// program inside check-links.sh — and the two drifted: both used to toggle state
-// on any fence-looking line, so an inner ```ts block inverted the state and
-// exposed the enclosing block's content as body text.
+// show example text. the repository link checks and obligation reports use
+// these helpers to skip fenced examples while scanning all Markdown.
 //
 // the prose rule (`extractProse`). fenced blocks, inline code spans, and HTML
 // comments all carry text a reader is meant to see and a checker is not meant to
@@ -171,11 +160,7 @@ export function* scanLines(body) {
  * an unterminated fence is legal CommonMark — the block simply runs to the end
  * of the document — so this module states only the fact; how a caller
  * responds to it is that caller's own contract, not a rule handed down here.
- * check-links.mjs treats it as a WARN, because the links it did see before
- * the opener still answer its question. check-skill-body.mjs treats the same
- * signal as a failure, because its own checks cannot see past the fence and
- * would otherwise report a false PASS. Either way, everything after that
- * opener went unread.
+ * check-links.mjs warns when a fence obscures the rest of the document.
  *
  * @param {string} body
  * @returns {number | null}
@@ -191,10 +176,13 @@ export function unterminatedFenceLine(body) {
 const CODE_SPAN_RE = /(`+)(?!`)[\s\S]*?(?<!`)\1(?!`)/;
 const ESCAPE_RE = /\\[!-/:-@\[-`{-~]/;
 const RAW_HTML_RE = /<(?:[A-Za-z][A-Za-z0-9-]*(?:(?:[ \t]+(?:\n[ \t]*)?|\n[ \t]*)[A-Za-z_:][A-Za-z0-9_.:-]*(?:[ \t]*(?:\n[ \t]*)?=[ \t]*(?:\n[ \t]*)?(?:[^ \t\n\r"'=<>`]+|'[^']*'|"[^"]*"))?)*[ \t]*(?:\n[ \t]*)?\/?>|\/[A-Za-z][A-Za-z0-9-]*[ \t]*(?:\n[ \t]*)?>|!--(?:>|->|[\s\S]*?-->)|\?[\s\S]*?\?>|![A-Za-z][^>]*>|!\[CDATA\[[\s\S]*?\]\]>)/;
-const AUTOLINK_RE = /<[A-Za-z][A-Za-z0-9+.-]{1,31}:[^<>\x00-\x20]*>/;
+const URI_AUTOLINK_RE = /<[A-Za-z][A-Za-z0-9+.-]{1,31}:[^<>\x00-\x20]*>/;
+const DOMAIN_LABEL = /[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?/;
+const EMAIL_LOCAL_PART = /[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+/;
+const EMAIL_AUTOLINK_RE = new RegExp(`<${EMAIL_LOCAL_PART.source}@${DOMAIN_LABEL.source}(?:\\.${DOMAIN_LABEL.source})*>`);
 const LINK_TITLE_RE = /(?:"(?:\\[^\n]|[^"\\])*"|'(?:\\[^\n]|[^'\\])*'|\((?:\\[^\n]|[^()\\])*\))/;
 const LINK_SPACE_RE = /^[ \t]*(?:\n[ \t]*)?/;
-const INLINE_TOKEN_RE = new RegExp([ESCAPE_RE.source, CODE_SPAN_RE.source, RAW_HTML_RE.source, AUTOLINK_RE.source, "`+", "\\[|\\]"].join("|"), "g");
+const INLINE_TOKEN_RE = new RegExp([ESCAPE_RE.source, CODE_SPAN_RE.source, RAW_HTML_RE.source, URI_AUTOLINK_RE.source, EMAIL_AUTOLINK_RE.source, "`+", "\\[|\\]"].join("|"), "g");
 
 /** validated destination length, or -1; inline tails end at an unmatched ')'. */
 function linkDestinationLength(source, inline = false) {
@@ -362,7 +350,7 @@ export function extractProse(body, { preserveFenceBoundaries = false } = {}) {
 
   const byLine = [];
   let paragraph = [];
-  let listIndent = 0;
+  const listIndentsByQuoteDepth = [];
   let htmlEnd = null;
   let htmlQuoteDepth = 0;
   let htmlListIndent = 0;
@@ -378,10 +366,25 @@ export function extractProse(body, { preserveFenceBoundaries = false } = {}) {
     const quote = text.match(/^(?: {0,3}>[ \t]?)+/)?.[0] ?? "";
     const previousQuote = paragraph[0]?.text.match(/^(?: {0,3}>[ \t]?)+/)?.[0] ?? "";
     const content = text.slice(quote.length);
-    const quoteDepth = quote.replace(/[^>]/g, "").length;
+    const quoteMarkers = [...quote.matchAll(/( *)>[ \t]?/g)];
+    const quoteDepth = quoteMarkers.length;
+    const previousQuoteDepth = previousQuote.replace(/[^>]/g, "").length;
+    const exitedList = quoteMarkers.findIndex(([, indentation], depth) => indentation.length < (listIndentsByQuoteDepth[depth]?.at(-1) ?? 0));
+    if (exitedList !== -1) {
+      listIndentsByQuoteDepth.length = exitedList + 1;
+      listIndentsByQuoteDepth[exitedList] = listIndentsByQuoteDepth[exitedList].filter(indent => indent <= quoteMarkers[exitedList][1].length);
+    }
+    const listIndents = listIndentsByQuoteDepth[quoteDepth] ??= [];
+    let listIndent = listIndents.at(-1) ?? 0;
     const itemIndent = columnWidth(content.match(/^[ \t]*/)[0]);
+    const containingIndent = listIndents.findLast(indent => indent <= itemIndent) ?? 0;
+    const blockStart = startsBlock(content, containingIndent, paragraph.length > 0);
+    const thematic = isThematicBreak(content, containingIndent);
     if (htmlEnd && (quoteDepth < htmlQuoteDepth || (content.trim() !== "" && itemIndent < htmlListIndent))) htmlEnd = null;
-    if (!htmlEnd && paragraph.length === 0 && content.trim() !== "" && itemIndent < listIndent) listIndent = 0;
+    if (!htmlEnd && content.trim() !== "" && itemIndent < listIndent && (paragraph.length === 0 || fence || blockStart || thematic)) {
+      while (listIndents.at(-1) > itemIndent) listIndents.pop();
+      listIndent = containingIndent;
+    }
     const indented = !fence && !htmlEnd && paragraph.length === 0 && itemIndent >= listIndent + 4;
     if (indented) {
       byLine[line] = stripCodeSpans(text);
@@ -389,14 +392,17 @@ export function extractProse(body, { preserveFenceBoundaries = false } = {}) {
     }
     const bullet = content.match(/^([ \t]*(?:[-+*]|\d{1,9}[.)]))([ \t]+|$)(.*)$/);
     const newItem = bullet && listIndent > 0 && itemIndent < listIndent;
-    const boundary = startsBlock(content, listIndent, paragraph.length > 0) || newItem ||
-      (quote && quote.replace(/[^>]/g, "").length !== previousQuote.replace(/[^>]/g, "").length);
+    const boundary = blockStart || newItem ||
+      (quoteDepth > 0 && quoteDepth !== previousQuoteDepth) || exitedList !== -1;
+    if (boundary || paragraph.length === 0 || content.trim() === "") listIndentsByQuoteDepth.length = quoteDepth + 1;
     let blockContent = content;
-    if (!htmlEnd && !fence && bullet && (boundary || paragraph.length === 0) && !isThematicBreak(content, listIndent)) {
+    if (!htmlEnd && !fence && bullet && (boundary || paragraph.length === 0) && !thematic) {
       flush();
       const markerWidth = columnWidth(bullet[1]);
       const padding = columnWidth(bullet[1] + bullet[2]) - markerWidth;
       listIndent = markerWidth + (padding > 4 ? 1 : padding);
+      while (listIndents.at(-1) > itemIndent) listIndents.pop();
+      listIndents.push(listIndent);
       blockContent = " ".repeat(padding > 4 ? padding - 1 : 0) + bullet[3];
     }
     const blockIndent = blockContent === content ? listIndent : 0;
@@ -431,8 +437,8 @@ export function extractProse(body, { preserveFenceBoundaries = false } = {}) {
       }
     }
     const heading = /^[ \t]*#{1,6}(?:[ \t]|$)/.test(content) && startsBlock(content, listIndent);
-    const thematic = isThematicBreak(content, listIndent);
-    const setext = paragraph.length > 0 && /^ {0,3}(?:=+|-+)[ \t]*$/.test(content);
+    const setext = paragraph.length > 0 && quoteDepth === previousQuoteDepth && itemIndent >= listIndent && itemIndent <= listIndent + 3 &&
+      /^[ \t]*(?:=+|-+)[ \t]*$/.test(content);
     if (fence || content.trim() === "" || (previous && line !== previous.line + 1) || boundary || thematic || setext) flush();
     if (fence) continue;
     if (content.trim() === "") {

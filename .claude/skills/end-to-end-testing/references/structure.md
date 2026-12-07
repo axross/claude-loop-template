@@ -82,25 +82,13 @@ One behavior per test keeps failures diagnosable, and named steps turn a multi-p
 - MAY omit steps in a short atomic test (a single arrange → act → assert).
 - MUST NOT pad an atomic test with a one-step wrapper just to satisfy step structure.
 
-**Example — steps narrate a multi-phase journey; an atomic test omits them:**
+The [card-filter journey](./scenario-coverage.md#a-card-filter-journey) has two phases. It establishes which cards the visitor can browse, then changes the filter and checks which card remains.
+
+**Example — an atomic test**
 
 ```ts
 import { expect, test } from "@playwright/test";
 
-// Multi-phase: each phase is a named step.
-test("Item summary section", async ({ page }) => {
-  const summary = page.getByTestId("page").getByTestId("summary");
-
-  await test.step("Verify the title", async () => {
-    await expect(summary.getByTestId("title")).toBeVisible();
-  });
-
-  await test.step("Verify the primary action", async () => {
-    await expect(summary.getByTestId("primary-action")).toBeVisible();
-  });
-});
-
-// Atomic: one arrange → act → assert, no step wrapper.
 test("Home page has the expected title", async ({ page }) => {
   await page.goto("/");
 

@@ -1,6 +1,6 @@
 ---
 name: application-security
-description: Writing or reviewing code that handles untrusted input, secrets, outbound requests, rendered content, or third-party dependencies — the OWASP Top 10:2025 lens in two modes, writing secure-by-default code and judging the risk a change introduces. Triggers on "is this safe", "secure by default", "harden", "security", "secret", "privacy", "PII", "XSS", "injection", "SSRF", "safe fetch", "access control", or a dependency review. Covers secrets and environment variables, input validation, output encoding, SSRF, access control and data exposure, and supply-chain risk.
+description: Writing secure-by-default code or reviewing a change for OWASP Top 10:2025 risks such as injection, XSS, SSRF, exposed secrets, and broken access control. Trace a query parameter displayed on a page through runtime input validation and output encoding at the HTML sink. Triggers on "is this safe", "secure by default", "harden", or "security". A tool-owned admin UI owns its request validation and CSRF checks. Also covers privacy, PII, safe fetch, and dependency review.
 user-invocable: false
 ---
 
@@ -19,14 +19,15 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "S
 
 Two 2025 relocations matter for routing: **SSRF** is no longer its own category — it folded into **A01 Broken Access Control** — and vulnerable/outdated components expanded into the new **A03 Software Supply Chain Failures**.
 
-| Risk topic                     | Primary OWASP Top 10:2025 category                        | Reference                       |
-| ------------------------------ | --------------------------------------------------------- | ------------------------------- |
-| Secrets & environment vars     | A04 Cryptographic Failures, A02 Security Misconfiguration | `secret-handling`               |
-| Input validation               | A05 Injection                                             | `input-validation`              |
-| Injection & output encoding    | A05 Injection                                             | `injection-and-output-encoding` |
-| SSRF & outbound fetch          | A01 Broken Access Control                                 | `ssrf-and-embeds`               |
-| Access control & data exposure | A01 Broken Access Control, A02 Security Misconfiguration  | `privacy-and-exposure`          |
-| Supply chain                   | A03 Software Supply Chain Failures                        | `supply-chain`                  |
+| Risk topic                     | Primary OWASP Top 10:2025 category                        | Reference                                                                   |
+| ------------------------------ | --------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Secrets & environment vars     | A04 Cryptographic Failures, A02 Security Misconfiguration | `secret-handling`                                                           |
+| Input validation               | A05 Injection                                             | `input-validation`                                                          |
+| Injection & output encoding    | A05 Injection                                             | `injection-and-output-encoding`                                             |
+| SSRF & outbound fetch          | A01 Broken Access Control                                 | `ssrf-and-embeds`                                                           |
+| CSRF on mutation endpoints     | A01 Broken Access Control                                 | [CSRF guidance](./references/ssrf-and-embeds.md#csrf-on-mutation-endpoints) |
+| Access control & data exposure | A01 Broken Access Control, A02 Security Misconfiguration  | `privacy-and-exposure`                                                      |
+| Supply chain                   | A03 Software Supply Chain Failures                        | `supply-chain`                                                              |
 
 ## Secret and Environment-Variable Handling
 
@@ -40,16 +41,17 @@ See [secret-handling.md](./references/secret-handling.md) for:
 
 See [input-validation.md](./references/input-validation.md) for:
 
-- parsing and coercing every request input at the boundary before it reaches the data layer, an outbound `fetch`, or a rendering pipeline
-- treating route params, query params, bodies, and stored records as untrusted regardless of their static types
-- reviewing a handler, server action, data-access function, or file upload for a missing runtime check
+- checking the runtime shape of route and query parameters before use, including a parameter displayed as page text
+- checking the source of a new authored-content feed into a rendering pipeline
+- reviewing a failed parse against its boundary contract, including an optional selector's quiet default and corrupt required state
+- reviewing a handler, server action, data-access function, or file upload for a missing runtime check on a request input or stored record
 
 ## Injection and Output Encoding
 
 See [injection-and-output-encoding.md](./references/injection-and-output-encoding.md) for:
 
-- encoding untrusted content per output context and rendering it only through the framework's safe sinks
-- allowlisting URL schemes and sanitizing rich-text HTML when the format permits it
+- choosing the framework sink for each output context, including text and attributes such as `title`, and checking where a parsed query parameter appears as page text
+- checking allowed schemes when a value becomes a URL, or sanitization when a feature renders authored HTML
 - reviewing a render component, custom node, or pipeline change for a raw-HTML sink or a bypassed encoding path
 
 ## SSRF and Outbound Fetch
@@ -58,7 +60,13 @@ See [ssrf-and-embeds.md](./references/ssrf-and-embeds.md) for:
 
 - fetching a user- or CMS-controlled URL safely: allowlist over denylist, resolve-and-validate against reserved ranges, redirect and DNS-rebinding handling, tight timeouts
 - the outbound-fetch triage diagram and the reserved-range / cloud-metadata reference table
-- reviewing a new fetch caller, image host entry, metadata route, or mutation endpoint for an SSRF or CSRF gap
+- reviewing a new fetch caller, image host entry, or metadata route for an SSRF gap
+
+## CSRF on Mutation Endpoints
+
+See [ssrf-and-embeds.md](./references/ssrf-and-embeds.md#csrf-on-mutation-endpoints) for:
+
+- reviewing a state-changing endpoint for CSRF defenses, including when the handler makes no outbound request
 
 ## Access Control and Data Exposure
 
@@ -66,6 +74,7 @@ See [privacy-and-exposure.md](./references/privacy-and-exposure.md) for:
 
 - defaulting to the least data on public surfaces and gating unpublished, preview, and admin content behind an explicit check
 - keeping internal identifiers, storage keys, and environment-derived values out of public responses, metadata, and analytics
+- tracing serialized diagnostics and nested causes through local logs, automatic capture, and remote forwarding under the application's consent policy
 - reviewing a diff for a public route, metadata generator, or localhost-gated path that leaks non-public data
 
 ## Supply Chain

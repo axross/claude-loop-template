@@ -100,8 +100,12 @@ Recasting is a mechanical pass in a fixed order — outermost surface first, bec
 
 ```mermaid
 flowchart TD
-  A[Skill reads as a document] --> B{Name states an artifact,<br/>not an activity?}
-  B -->|yes| C[Rename: directory + name field<br/>+ every reference]
+  A[Skill reads as a document] --> Tier{Distributable skill?}
+  Tier -->|yes| Source[Select the editable source directory]
+  Tier -->|no| Local[Select the repository-local skill directory]
+  Source --> B{Name states an artifact,<br/>not an activity?}
+  Local --> B
+  B -->|yes| C[Rename the selected directory,<br/>update the name field and every reference]
   B -->|no| D{description opens in<br/>document voice?}
   C --> D
   D -->|yes| E[Rewrite the opening clause;<br/>keep coverage and length]
@@ -111,11 +115,11 @@ flowchart TD
   F -->|no| H{Body describes a practice<br/>rather than instructing?}
   G --> H
   H -->|yes| I[Sweep body voice]
-  H -->|no| J[Run the structure validator]
+  H -->|no| J[Run the structure validator on the<br/>selected skill at its resulting path]
   I --> J
-  J --> K{Distributable skill?}
-  K -->|yes| L[Edit the source, reinstall,<br/>commit regenerated copies]
-  K -->|no| M[Commit in place]
+  J --> K{Which directory was selected?}
+  K -->|distributable source| L[Reinstall from the validated source,<br/>then commit the source and regenerated copies]
+  K -->|repository-local| M[Commit the validated skill in place]
 ```
 
 **Guidelines:**
@@ -124,5 +128,5 @@ flowchart TD
 - MUST keep `description` within its byte cap after rewriting an opening clause, trimming duplicated synonyms rather than trigger text.
 - MUST update every reference to a renamed skill — cross-references, the host project's skill index if it keeps one, and any workflow that invokes it — in the same change.
 - MUST edit a distributable skill at its source and reinstall rather than hand-editing the installed copy, per your project's skill-management conventions.
-- SHOULD run the bundled `scripts/check-skill-frontmatter.mjs` after a recast; it reports document-voice names and descriptions as advisory warnings (see [audit-checklist.md](./audit-checklist.md)).
+- SHOULD check the recast skill with the [protected runner](./markdownlint-setup.md#check-one-skill) and review AS101 warnings about document-style names or descriptions.
 - SHOULD recast a skill when work already touches it, rather than opening a sweep across every skill at once.

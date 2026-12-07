@@ -20,7 +20,7 @@ An author weighing whether to act on a finding needs to see the cost of leaving 
 **Guidelines:**
 
 - MUST include a "Risk:" or "Why:" line for every Critical and Major finding, so the author sees the cost of the issue and not only the rule name.
-- SHOULD prefer a concrete failure mode ("a non-string `id` would bypass the filter and return unauthorized records") over an abstract appeal ("violates principle X").
+- SHOULD prefer a concrete failure mode ("operators may follow a stale retry limit when the policy changes") over an abstract appeal ("violates principle X").
 
 ## Acknowledging Strengths
 

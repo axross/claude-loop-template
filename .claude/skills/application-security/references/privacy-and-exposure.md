@@ -38,6 +38,16 @@ Values sent to the browser/client are public. The framework's public/client-expo
 - MUST verify `process.env.*` access remains limited to the env-access files allowed by [secret-handling](./secret-handling.md).
 - SHOULD ask for a narrower public value when a client component only needs a derived boolean or public identifier.
 
+## Diagnostic Destinations
+
+A local logger can serialize an exception's cause and a console integration can forward that output. A fixed outer message can therefore expose JSON source, SQL or bound parameters.
+
+**Guidelines:**
+
+- MUST verify each destination's authorization against its actual serialized fields, including nested causes and context attached by automatic capture. Approve a retained cause only where that detail is permitted for every recipient, including log forwarding bridges. Otherwise require a fixed classification with the original exception omitted.
+- MUST flag consent checks placed after remote capture or enqueue. A transport that discards events after capture still exposes them to the collector.
+- SHOULD request evidence from the project's error-tracking verification procedure when a destination or forwarding path is uncertain. Withhold approval until the evidence covers each recipient and its consent gate.
+
 ## Localhost / Production Divergence
 
 Code gated to the local environment escapes every production test and review scenario, so its divergence from the production path surfaces only after deployment.

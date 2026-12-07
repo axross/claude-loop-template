@@ -15,14 +15,15 @@ the producer and consumer before consulting a recovery Procedure.
 
 ## Permission and execution
 
-A release operator activates a rollout. A device operator checks the
-installation and restores service if verification fails. Both procedures can
-depend on the same permission to release. When one operator carries out a
-single task, a locally scoped permission check can fit directly in its steps.
+In the [deployment Procedure](../assets/docs-example/operating/deployment.md),
+the release operator records the previous revision before migrating. A clean
+deploy still needs five minutes of worker claim-rate checks. If a destructive
+migration removed data, the operator hands the restore to on-call.
 
 **Guidelines:**
 
-- SHOULD extract a Policy when several entry points depend on a permission rule that changes independently.
+- SHOULD give a Procedure its operator, prerequisites, ordered actions, success signal and recovery path. Walk each branch from the operator's entry using inputs they can obtain, then run the [checks for the project’s format and distribution](./validators.md).
+- SHOULD keep a task-specific permission with its steps. Extract a Policy when several entry points depend on a permission rule that changes independently.
 - MUST identify the adopted scope, exception authority and reopening conditions, and connect every affected entry point, including manual and emergency paths, to the actual authority.
 - SHOULD give operators separate procedures when their tasks have different prerequisites, success signals or recovery actions.
 - MUST state the local stop condition beside a consequential step. A successful recovery command establishes what ran. Permission to run it comes from the project's authority.

@@ -1,19 +1,17 @@
 ---
 name: code-maintainability
-description: Writing, refactoring, or reviewing code for maintainability or design — keeping what you change readable, cohesive, and cheap to change next time. Triggers on "readable", "too long", "refactor", "abstraction", "cohesion", "magic number", "dead code", "what should this be called", "should this live elsewhere", or writing or keeping a comment. While authoring, each concern is a practice to uphold; while reviewing, a finding to raise against the diff. Covers cohesion as the test of what belongs in one unit, naming and file organization, abstraction boundaries, complexity limits, dead code, and SOLID/DRY/KISS/YAGNI judgment.
+description: Writing, refactoring, or reviewing code for maintainability. Use when a name misleads, a comment explains an unclear export, two callers might share a helper, a module may belong elsewhere, or a function is too long. Project development, structure, component, routing, and domain conventions own their specific rules. Covers naming, cohesion, abstraction boundaries, complexity and length budgets, magic numbers and strings, dead code, comments, and SOLID, DRY, KISS, and YAGNI decisions.
 user-invocable: false
 ---
 
 # Code Maintainability
 
-Use this capability whenever you write, refactor, or review changed code, to keep it readable and cheap to change. Each concern below is one lens with two modes: a practice to uphold while you author the code, and a finding to raise while you review a change. Hold the line the same way in both modes — the standard does not soften because you wrote the code yourself.
-
-Where the project's development or structure conventions own a rule — or a project-defined component, routing, or domain skill does — this capability applies the maintainability lens and defers to that owner by name rather than restating it. Rules gated on "if the project has such a convention" are conditional: skip them cleanly on a project that has none.
+Apply the same standard when writing, refactoring, and reviewing code. In a review, identify the changed code that violates it.
 
 **Guidelines:**
 
-- MUST defer each rule to its owning skill by name where one exists (the project's development, structure, component, routing, or domain conventions), summarizing rather than duplicating its wording.
-- MUST treat a concern gated on a project-specific convention as inapplicable — not a violation — on a project that does not ship that convention.
+- MUST defer to the owning skill by name when project development, structure, component, routing, or domain conventions govern a rule. Summarize its rule without duplicating it.
+- MUST skip a convention-dependent rule where the project has no such convention.
 
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119.html).
 
@@ -21,40 +19,36 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "S
 
 See [naming-and-organization.md](./references/naming-and-organization.md) for:
 
-- Keeping file names on the project's established file-naming convention (e.g., kebab-case) and the co-located sibling files that convention requires (such as a paired style-module file)
-- Placing components, helpers, and data-access modules in the correct directory tier (route-local before group-shared before global), with a decision flowchart for the tier
-- Following the project's own routing convention, if it defines one, and co-locating a route's required sibling files (props/types, not-found, social-image)
-- Matching identifier names and casing to the conventions in and around the changed file
-- The fallback identifier vocabulary for a name nothing else governs, and how it yields to a project convention, an owning capability, or a platform/host API the value crosses into
-- Naming an identifier at risk of an undisambiguated domain-specific meaning, even under an established project convention: the living-project-documentation capability's closest-composing naming principle, its locality carve-out, and what still holds when that capability is absent
+- An identifier that breaks a casing or naming pattern, or a domain name that misleads even when it matches its neighbors, including exports and names local to one function or component
+- Choosing a default identifier when no project convention, owning capability, or platform API governs the name
+- Adding or moving a module, including a shared helper or a UI component that a declared design-system tier admits
+- Checking a new file's name and required siblings, or adding or moving a route under a project routing convention
 
 ## Abstraction Boundaries
 
 See [abstraction-boundaries.md](./references/abstraction-boundaries.md) for:
 
-- Deciding or reviewing what belongs inside one function, class, or module, and why the cohesion scale is non-linear — functional far stronger than the rest, coincidental and logical far weaker than the intermediate levels
-- Placing new shared logic at the lowest tier that has more than one caller (route-local before group-shared before global)
-- Splitting the server / client boundary per the project's own component convention, if it defines one
-- Keeping a domain-specific pipeline (such as a content-rendering chain) behind its single owning module, per the project's own domain convention, if it defines one
-- Keeping tier imports pointed the right way, so shared code never depends on route-local code
+- A name with two verbs, a vague object, or a descriptive clause that suggests one unit does several jobs
+- Testing a proposed extraction for cohesion once its callers share a concern, or checking what holds an existing function, class, or module together
+- Checking an added or changed import across directory tiers, including imports in existing modules and in a declared design-system tier
+- A component crossing a project's server/client boundary, or a change to a domain pipeline with a project-defined owner
 
 ## Complexity and Readability
 
 See [complexity-and-readability.md](./references/complexity-and-readability.md) for:
 
-- Staying within the project's configured linter and complexity or length budget, including assessing a function that exceeds it
-- Giving magic numbers and strings a named constant or design token, reserving an inline lint-suppression directive (with a justifying comment) for the rare justified case
-- Deciding whether to remove or keep apparently dead code (unused imports, unreachable branches, commented-out blocks)
-- Why an explanatory comment and a doc-comment are both the last resort rather than the plan — the best version of a passage carries none — why a doc-comment that exists because the exported name or the exported set is unclear is a boundary defect before it is a documentation task, and why a unit, a nullability, or a bound's inclusivity belongs in the type or the name before either
-- The ordered remedy set tried before a comment is admissible — the name and the type, then the interface, then how the unit is divided — and re-examining that division, citing [abstraction-boundaries.md](./references/abstraction-boundaries.md)'s cohesion judgment, before accepting a comment neither the type nor the name could remove
-- Why a boundary doc-comment that has to describe implementation details signals a shallow interface, not a well-documented one
-- Deferring doc-comment, restating-comment, and comment-voice rules to the project's development conventions, and extracting a repeated inline type into a named alias in a statically-typed language
+- Reading a procedure whose steps obscure what it does, or deciding whether to write or keep a comment, especially a doc-comment that compensates for an unclear export
+- Checking whether a changed declaration owes a doc-comment or throws tag, or whether a comment meets project rules for admissibility and voice
+- A function approaching, meeting, or exceeding a configured complexity or length limit, or an untyped escape such as `any` where the project forbids it
+- Nested control flow or a repeated inline type in a statically typed language
+- An unexplained literal, lint suppression, unused import or export, unreachable branch, or commented-out block
 
 ## Scope Discipline
 
 See [scope-discipline.md](./references/scope-discipline.md) for:
 
-- Keeping the change matched to its stated goal, including assessing a file the goal does not name — no drive-by refactors, per the project's development conventions
-- Flagging pre-existing problems separately instead of bundling them into this change
-- Assessing a new helper, prop, configuration option, or generic type parameter for speculative scope
-- Justifying a new abstraction with two or more concrete call sites (YAGNI), and extracting or consolidating repeated logic only when it is truly the same concern (DRY without coupling unrelated callers)
+- Deciding whether two callers repeat the same concern, whether similar blocks should evolve separately, or when a third occurrence signals duplication
+- A proposed abstraction with one caller, especially when a future caller is documented or a declared design-system tier admits a single-consumer UI component
+- A new prop, configuration option, or type parameter with no concrete use, or a new generic parameter used at only one concrete type across its callers
+- A diff that exceeds its goal or the project's size target, including how to report pre-existing problems separately
+- Simplifying a clever expression or a server-side component that fetches unrelated entities under a project's component convention

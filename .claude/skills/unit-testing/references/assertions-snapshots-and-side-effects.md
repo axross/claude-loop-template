@@ -26,17 +26,45 @@ expect(decode(TagResponse, response)).toMatchSnapshot();
 - SHOULD assert only behavior relevant to the scenario, but include enough fields to catch the likely regression.
 - SHOULD use a partial-match assertion when partial object behavior is the contract and extra fields are intentionally irrelevant.
 - MUST NOT assert every incidental field merely because it exists in the returned object.
-- SHOULD assert stable error contracts, not every word of a third-party formatter unless the exact text is part of this project's API.
 
-## Distinguishing Observable Output
+## Stable Error Contracts
 
-Reaching a branch is necessary but not sufficient. An assertion that only checks something renders or exists proves reachability, not behavior — it keeps passing even after the branch itself is deleted.
+A record lookup promises callers the error code `NOT_FOUND` for a missing record. A third-party formatter supplies diagnostic text that can vary. The first assertion catches a missing or changed code and still passes when the formatter rephrases the diagnostic.
+
+```ts
+await expect(loadRecord("missing")).rejects.toMatchObject({
+  code: "NOT_FOUND",
+});
+```
+
+The display API promises the exact English message “Record not found.” for the same failure. Even dropping the final period breaks that promise.
+
+```ts
+expect(recordErrorMessage({ code: "NOT_FOUND" }, "en")).toBe(
+  "Record not found.",
+);
+```
 
 **Guidelines:**
 
-- MUST assert the branch's **distinguishing observable output**, not merely that something renders or exists — a test that exercises a conditional state but only makes an element-merely-renders assertion would still pass if the branch were deleted.
-- MUST assert the difference the branch produces: the toggled attribute or state, the changed text, the emitted call.
-- SHOULD add a negative case proving the distinguishing output is absent when the branch is not taken, where practical.
+- SHOULD assert the error details the public API guarantees. Match the full message when callers are promised its exact wording.
+
+## Deriving an Expected Value
+
+For a USD checkout, the gateway requires the amount in whole cents. A $12.50 charge consists of twelve dollars (1,200 cents) plus another 50 cents. Exercise the payment adapter with that total and assert that the outgoing request carries 1,250 cents. Even a one-line adapter can undercharge a customer. If production and test both use the same erroneous multiplier of 10, both calculate 125 and the test passes.
+
+**Guidelines:**
+
+- MUST derive the expected result independently from the contract, a worked example, or an invariant that the plausible fault would violate. Calling the production conversion helper or reproducing its formula as the expectation can repeat the same mistake.
+
+## Distinguishing Observable Output
+
+A render that checks for the always-present screen root still passes if the failure branch disappears. Finding the Retry button by its accessible name can distinguish that branch when the contract calls for a retry control only after failure.
+
+**Guidelines:**
+
+- MUST assert the observable difference the branch promises, such as the presence of a specific control, a toggled attribute, changed text, or an emitted request.
+- SHOULD check whether an existing case would fail if the output were always present. If the success case already checks that Retry is absent, reuse it. Add a negative check when that fault matters and would otherwise pass.
 
 ## Snapshot Discipline
 
@@ -58,6 +86,8 @@ expect(parsedTree).toMatchInlineSnapshot(`
 `);
 ```
 
+A short snapshot of the actual view's accessible output can also be the contract. For a failed order, a snapshot containing only the promised alert text and named Retry button would catch a missing recovery control. Keep it if a reviewer can recognize those promises in the diff. Drop a render of the same screen that merely asserts its always-present root exists if it adds no other evidence. An event mapping needs [an interaction with the control](./declarative-ui.md#a-retry-interaction).
+
 **Bad Snapshot Situation:**
 
 ```ts
@@ -74,29 +104,38 @@ expect(fullRecordWithDatesAndRelations).toMatchSnapshot();
 
 ## Async, Errors, And Side Effects
 
-Async tests should fail deterministically when a promise rejects, resolves incorrectly, or skips a side effect. Error tests should prove the caller receives the intended failure contract.
+An async test can pass before a background operation has finished. Give the runner a completion signal that carries failures back to the test, then check the result, error, or promised side effect. In JavaScript, the assertion itself may need to be awaited, as in `await expect(loadValue()).resolves.toEqual({ ok: true })`.
 
-**Examples:**
-
-```ts
-await expect(validateReferences(repository, data)).rejects.toThrow(
-  /relation='media'/,
-);
-```
+A USD checkout promises one charge request for the purchase total and rejects a negative total with `InvalidTotalError` without requesting a charge. Its promise settles after its gateway work completes. Each case starts with a [fresh gateway fake](./fixtures-fakes-and-aha.md#framework-and-boundary-fakes) that records the requested amounts in cents.
 
 ```ts
-await expect(loadValue()).resolves.toEqual({ ok: true });
+describe("checkout()", () => {
+  it("requests a charge of 1,250 cents for a $12.50 purchase", async () => {
+    const { gateway, amounts } = createRecordingGateway();
+
+    await checkout(gateway, { totalUsd: 12.5 });
+
+    expect(amounts).toEqual([1250]);
+  });
+
+  it("rejects a negative total without requesting a charge", async () => {
+    const { gateway, amounts } = createRecordingGateway();
+
+    await expect(checkout(gateway, { totalUsd: -1 })).rejects.toThrow(
+      InvalidTotalError,
+    );
+
+    expect(amounts).toEqual([]);
+  });
+});
 ```
 
-```ts
-expect(wasUpdateCalled()).toBe(false);
-```
+A call flag suffices when the only promise is whether a request occurs. It would accept a charge of 125 cents in the first case. If it is unclear which request details the caller can rely on, use the [caller perspective checklist](./behavior-and-implementation-details.md#caller-perspective-checklist).
 
 **Guidelines:**
 
-- MUST `await` async work, including resolves/rejects assertions.
-- MUST NOT use unobserved promises or floating async callbacks in tests.
-- SHOULD use a rejects-to-throw assertion for expected failures from async functions.
+- MUST wait for the relevant work and its assertions through the language or runner's completion mechanism. For example, await or return a promise assertion, or join a task and check its error before the test finishes.
+- SHOULD verify the expected failure through the caller's error channel, such as a returned error, a raised exception, or a rejected promise.
 - SHOULD verify mutation safety when a helper clones or transforms caller-owned objects.
 - SHOULD silence or fake logs in unit tests when logs are incidental to the behavior under test.
-- MUST assert observable side effects when the side effect is the behavior, such as a mocked `update` receiving a preserved status value or not being called after invalid input.
+- MUST assert the promised side effect, including any payload that distinguishes a correct request. Assert call counts or order only when the contract promises them.

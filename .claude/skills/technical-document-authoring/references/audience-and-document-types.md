@@ -28,7 +28,7 @@ Open with a short statement that tells the reader what the document covers, what
 
 **Example:**
 
-> If a feature isn't documented, it doesn't exist.
+> This runbook covers restoring a database from an existing backup. You need a backup ID and permission to restore it. Creating a backup is outside the scope of this runbook.
 
 **Guidelines:**
 
@@ -40,7 +40,7 @@ Open with a short statement that tells the reader what the document covers, what
 
 ## The Four Document Types
 
-Every technical document is primarily _one_ of four types (per the [Divio documentation system](https://docs.divio.com/documentation-system/)): tutorial, how-to guide, reference, and explanation. Mixing types in one document is the single most common cause of unusable docs — readers seeking instructions encounter theory; readers seeking understanding encounter procedures.
+Choose the primary type by what the reader came to do. The [Divio documentation system](https://docs.divio.com/documentation-system/) distinguishes four types:
 
 - **Tutorial** — a learning-oriented walkthrough for a beginner. Promises that following along produces a working result. Optimizes for confidence and concrete progress.
 - **How-to guide** — a goal-oriented recipe for a reader who already knows the basics and has a specific task. Lists the steps in order from a sensible starting state to the achieved goal.
@@ -49,7 +49,7 @@ Every technical document is primarily _one_ of four types (per the [Divio docume
 
 **Guidelines:**
 
-- SHOULD make every technical document primarily _one_ of the four types; mixing types in one document is the single most common cause of unusable docs.
+- SHOULD give each document one primary type. For a document that needs elements of another type, see [When a Document Genuinely Spans Types](#when-a-document-genuinely-spans-types).
 - MUST NOT let a tutorial detour into edge-case explanation or reference tables.
 - MUST NOT teach concepts the reader already has inside a how-to guide; link to explanations instead.
 - MUST NOT put narrative, opinion, or step-by-step instruction in a reference.

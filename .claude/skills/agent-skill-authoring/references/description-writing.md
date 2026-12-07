@@ -1,6 +1,6 @@
 # Description Writing
 
-Apply this reference when authoring or revising a skill's `description`. It is the only body-adjacent text every host reads during discovery, and on a host that shows a skill listing it is what the routing decision is made from.
+Apply this reference when authoring or revising a skill's `description`. Readers use this field to choose a skill before opening its body.
 
 ## The Four-Slot Contract
 
@@ -20,7 +20,7 @@ The order is fixed because a reader comparing many catalog entries side by side 
 **Example:**
 
 ```yaml
-description: Reviewing a code change — a pull request, a branch diff, or your own work before calling it done. The methodology for judging whether a change already written is safe to merge. Not for writing the change. Covers severity floors, file-line evidence, and the review lenses.
+description: Reviewing a pull request or branch diff for defects that would block a merge. Use implementation guidance for writing the change. Covers severity, file and line evidence, and review findings.
 ```
 
 **Guidelines:**
@@ -78,7 +78,7 @@ Left unstated, such a surface routes a prompt to a skill that then cannot serve 
 
 ## Length Discipline
 
-Discovery metadata competes for context across the entire skill set. One hard cap is compared exactly by `scripts/check-skill-frontmatter.mjs`, which the parent `SKILL.md` requires you to run after editing frontmatter: `description` measured in **bytes**, because a host that applies the spec's limit byte-wise refuses to load a skill that exceeds it. The target below is judgment the validator cannot make.
+Discovery metadata competes for context across the entire skill set. AS001 enforces the 1,024-byte cap on the decoded `description`. AS102 reports descriptions over 800 bytes and, when a collection is measured, a mean over 640 bytes. Use those advisories to decide where trimming would improve routing. [Budget measurements](./markdownlint-advisories.md#budget-measurements)
 
 The target is a **centre of gravity for the corpus, not a per-skill ceiling**. A skill whose body carries genuine breadth, or one participating in several mutual disclaimers, legitimately sits above it; a narrow single-library skill should sit below. What the target governs is the whole set: a corpus whose mean drifts upward is one where slot 4 has been allowed to grow, and trimming coverage is what brings it back.
 

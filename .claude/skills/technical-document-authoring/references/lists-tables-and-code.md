@@ -37,15 +37,16 @@ List items in a single list should share grammatical form — the same part-of-s
 
 ## Numbered Procedure Steps
 
-Numbered steps describe actions the reader performs, so each step leads with an imperative verb and covers one user-visible action. Surfacing the expected result and any decision points keeps the reader oriented as they work through the procedure.
+Give the reader a way to tell whether to continue or take another action.
 
-**Good Examples:**
+**Good Example:**
 
-> "…Run `npm install`. The command writes a `node_modules/` directory." — the expected result appears immediately after the step so the reader can verify before moving on.
-
-**Bad Examples:**
-
-> A command split across formatting that breaks the copy is a defect, not a style choice.
+> Check that Python 3 is available before running the [service URL example](#code-examples):
+>
+> 1. Open a terminal.
+> 2. Run `python3 --version`. The output should start with `Python 3.`
+>
+>    **If the shell cannot find `python3`,** install Python 3 and repeat step 2.
 
 **Guidelines:**
 
@@ -92,32 +93,37 @@ Tables earn their cost when the comparison axis is real and every column holds a
 
 ## Code Examples
 
-Code examples teach best when they are minimal, runnable, and framed by prose that says what the block shows and what to notice. Cut everything not load-bearing for the point, use realistic names, and verify the example before publishing.
+For a runnable example, include the input and the call that produces the result. Readers can then try the example and compare their output.
 
-**Good Examples:**
+**Good Example:**
 
-```ts
-function retry(connection_pool: Pool, order_id: string) {
-  return connection_pool.query("SELECT * FROM orders WHERE id = $1", [
-    order_id,
-  ]);
-}
-```
+> Run this code with Python 3 to read the port from a service URL:
+>
+> ```python
+> from urllib.parse import urlsplit
+>
+> endpoint = "https://api.example.com:8443/orders"
+> print(urlsplit(endpoint).port)
+> ```
+>
+> The script prints `8443`, the port specified in the URL.
 
-**Bad Examples:**
+**Bad Example:**
 
-```ts
-import { Pool } from "pg";
-import { logger } from "./logging";
-import { config } from "./config";
-
-const foo = new Pool(config.db);
-logger.info("starting");
-function bar(baz: string) {
-  // unrelated scaffolding that obscures the point
-  return foo.query("SELECT * FROM orders WHERE id = $1", [baz]);
-}
-```
+> This version adds logging and gives the function and its argument placeholder names:
+>
+> ```python
+> import logging
+> from urllib.parse import urlsplit
+>
+> def foo(bar):
+>     logging.info("Parsing URL")
+>     return urlsplit(bar).port
+>
+> print(foo("https://api.example.com:8443/orders"))
+> ```
+>
+> It prints the same port. The extra function hides the parsing call a reader needs.
 
 **Guidelines:**
 
@@ -145,9 +151,11 @@ Inline formatting maps meaning to typography: monospace for code and literal val
 
 ## Diagrams
 
-Author diagrams in [Mermaid](https://mermaid.ai/open-source/intro/) so they stay diffable, version-controllable, and editable in the same review as the prose; flowcharts, sequence, state, ER, Gantt, and class diagrams all have native syntax. Pick the diagram type that matches the relationship, keep each diagram focused on one idea, and reuse the prose's vocabulary in labels.
+Use a flowchart here because the request path branches when AuthService checks whether a request is valid.
 
 **Example:**
+
+_How AuthService routes valid and invalid requests_
 
 ```mermaid
 flowchart LR
@@ -156,10 +164,12 @@ flowchart LR
     AuthService -->|invalid| Reject
 ```
 
+AuthService forwards a valid request from the client to the API and rejects an invalid request.
+
 **Guidelines:**
 
-- MUST author diagrams in [Mermaid](https://mermaid.ai/open-source/intro/), embedded in fenced code blocks tagged ` ```mermaid ` so renderers display the rendered figure instead of the source; flowcharts, sequence diagrams, state diagrams, ER diagrams, Gantt charts, and class diagrams all have native Mermaid syntax.
-- SHOULD pick the Mermaid diagram type that matches the relationship being shown — `flowchart` for control / data flow, `sequenceDiagram` for cross-component message order, `stateDiagram-v2` for lifecycle, `erDiagram` for data modeling, `classDiagram` for type hierarchies.
+- MUST author diagrams in [Mermaid](https://mermaid.ai/open-source/intro/) using fenced code blocks that open with ` ```mermaid ` so renderers display the figure and reviewers can edit its source alongside the prose.
+- SHOULD match the diagram type to the task — use `flowchart` for control or data flow, `sequenceDiagram` for message order across components, `stateDiagram-v2` for lifecycle transitions, `erDiagram` for data modeling, `classDiagram` for type hierarchies, and `gantt` for project schedules.
 - SHOULD keep each diagram focused on one idea — a Mermaid diagram with >~15 nodes or crossed edges is unreadable; split into two diagrams or move detail into prose.
 - SHOULD use the same vocabulary in node and edge labels as the surrounding prose; a diagram that names a component `AuthSvc` while the text calls it `auth-service` forces the reader to translate.
 - MUST NOT rely on Mermaid styling (colors, themes) to carry meaning the text does not also state (see [voice-tone-and-maintenance.md](./voice-tone-and-maintenance.md)).

@@ -36,42 +36,75 @@ The suite needs a running system before the first test. Own that lifecycle in on
 **Guidelines:**
 
 - MUST start the system under test from one place (a global-setup module, or the runner's built-in server block) and expose its base URL to the test files.
-- MUST poll a readiness signal (a health request succeeding, the port accepting connections) with a bounded deadline instead of sleeping a guessed duration.
-- MUST tear the server down after the run when the suite started it.
+- MUST poll a readiness signal with a bounded deadline. When the suite launches a server on a shared address, verify that the ready response came from that launch.
+- MUST stop the server the suite started and wait for it to exit, both when setup fails and after the run.
 - SHOULD prefer the runner's built-in server manager when it has one (for example Playwright's `webServer`), and hand-roll a spawn-and-poll global setup only when the runner has no equivalent.
 
 **Example — spawn, poll until ready, tear down:**
 
+The example server exposes `GET /__test/ready` after initialization. It responds with HTTP 200 and the exact value of its own `TEST_SERVER_ID` environment variable as plain text. Each launch gets a new ID, and the probe sends no ID for another server to echo.
+
 ```ts
 import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { setTimeout as sleep } from "node:timers/promises";
 
 const PORT = 3100;
-// Exported so test files can import the base URL instead of booting a server.
 export const BASE_URL = `http://localhost:${PORT}`;
-let server: ReturnType<typeof spawn>;
+let stopServer: (() => Promise<void>) | undefined;
 
 export async function setup() {
-  server = spawn("node", ["./server", "--port", String(PORT)], {
-    stdio: "ignore",
+  const id = randomUUID();
+  const server = spawn("node", ["./server", "--port", String(PORT)], {
+    env: { ...process.env, TEST_SERVER_ID: id },
+    stdio: ["ignore", "inherit", "inherit"],
   });
-
-  const deadline = Date.now() + 60_000;
-  while (Date.now() < deadline) {
+  const startup = new AbortController();
+  server.once("error", (error) => startup.abort(error));
+  const closed = new Promise<void>((resolve) => {
+    server.once("close", (code, signal) => {
+      startup.abort(new Error(`Server exited (${signal ?? `code ${code}`}).`));
+      resolve();
+    });
+  });
+  stopServer = async () => {
+    server.kill();
+    const force = setTimeout(() => server.kill("SIGKILL"), 1_000);
     try {
-      if ((await fetch(BASE_URL, { signal: AbortSignal.timeout(1_000) })).ok) {
-        return;
-      }
-    } catch {
-      // not accepting connections yet
+      await closed;
+    } finally {
+      clearTimeout(force);
     }
-    await new Promise((resolve) => setTimeout(resolve, 500));
+  };
+
+  const deadline = setTimeout(() => {
+    startup.abort(new Error(`Server at ${BASE_URL} was not ready in time.`));
+  }, 60_000);
+  try {
+    while (true) {
+      try {
+        const response = await fetch(`${BASE_URL}/__test/ready`, {
+          signal: AbortSignal.any([startup.signal, AbortSignal.timeout(1_000)]),
+          redirect: "error",
+        });
+        if (response.status === 200 && (await response.text()) === id) return;
+      } catch {
+        // Retry connection failures and individual probe timeouts.
+      }
+      await sleep(500, undefined, { signal: startup.signal });
+    }
+  } catch (error) {
+    const cause = startup.signal.reason ?? error;
+    await teardown();
+    throw cause;
+  } finally {
+    clearTimeout(deadline);
   }
-  throw new Error("Server not ready in time.");
 }
 
-// Tear the server down after the run (see the guideline above).
 export async function teardown() {
-  server?.kill();
+  await stopServer?.();
+  stopServer = undefined;
 }
 ```
 
@@ -83,7 +116,7 @@ The suite runs on every merge, so a dependency on a live third-party site makes 
 
 - MUST NOT depend on a live external website or third-party service in the automated suite; a single outage elsewhere should never redden this build.
 - SHOULD exercise failure paths with deterministic inputs — reserved-TLD hostnames (`.invalid`, RFC 2606) for unresolvable-host journeys, guard-blocked addresses for refusal journeys — rather than real endpoints.
-- MUST cover a journey that truly requires the external network as a `manual` catalog entry (see [scenario-coverage.md](./scenario-coverage.md)) verified by hand, not as an automated test that flakes.
+- MUST verify journeys that require the external network by hand. When tracking [scenario coverage](./scenario-coverage.md), mark those catalog entries as `manual`.
 - MUST NOT weaken a security guard (an SSRF check, a test-only bypass) to make a fixture reachable when the guard's behavior is part of what the suite verifies.
 
 ## Reuse One Authenticated Session

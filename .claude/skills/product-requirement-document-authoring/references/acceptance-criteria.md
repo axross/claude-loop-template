@@ -4,7 +4,16 @@ Apply this reference when drafting or reviewing the **Acceptance criteria** sect
 
 ## Independent Verifiability
 
-A criterion earns its place only if a reviewer can judge it from the diff or the running product without reading implementation code to know whether it passed. INVEST's "Testable" dimension exists for exactly this reason — a story without explicit conditions of satisfaction cannot be confirmed done. Given/When/Then framing keeps each criterion phrased as observable behavior rather than implementation, and independent of other criteria so a single failure is easy to isolate.
+A reviewer can check a criterion by observing the result under a stated precondition. Given/When/Then is one way to express that check.
+
+**Worked example:**
+
+- **Background.** A reader who finishes an article has to scan a long list of related articles to choose what to read next.
+- **Scope.** Limit the requirement to how many related articles appear at the end of the article. Leave their selection and order unspecified.
+- **Functional requirement.** A reader who reaches the end of an article sees up to three related articles.
+- **Acceptance criterion.** Given an article with four related articles available, when a reader reaches its end, at most three related articles are shown.
+
+A reviewer can count the articles on the page. Three meet the upper bound and four exceed it, regardless of their order.
 
 **Guidelines:**
 
@@ -14,11 +23,11 @@ A criterion earns its place only if a reviewer can judge it from the diff or the
 
 ## Concrete Over Adjectival
 
-"Works correctly" and "looks good" are not verifiable; a stated copy string, attribute, threshold, or state transition is. This mirrors the same requirements-smell finding that governs problem-statement language (see [problem-and-scope.md](./problem-and-scope.md)) applied to the checklist itself.
+“The confirmation appears within three seconds” gives the reviewer a threshold to measure.
 
 **Guidelines:**
 
-- MUST make each criterion verifiable from the diff or running product — not adjectival ("works correctly", "looks good") — applying [problem-and-scope.md › Concrete, Checkable Language](./problem-and-scope.md#concrete-checkable-language) to the checklist rather than restating its rule here.
+- MUST apply [Concrete, Checkable Language](./problem-and-scope.md#concrete-checkable-language) to each criterion.
 - SHOULD prefer a concrete number or threshold over a relative claim ("under 3 seconds" rather than "fast").
 
 ## Coverage: Happy Path, Edge Cases, Non-Effects

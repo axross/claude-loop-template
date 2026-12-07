@@ -1,18 +1,5 @@
 // guidelines.mjs — the `**Guidelines:**` block boundary and the RFC-2119
-// obligation rule, shared by this skill's validator and by tooling that counts
-// obligations.
-//
-// what counts as a rule in a skill document is one definition with several
-// readers. check-skill-body.mjs asks two questions of it — "is this in-block bullet
-// missing a keyword?" (a failure) and "is this keyword bullet outside a block?"
-// (an advisory) — and those two used to walk the document separately, each with
-// its own copy of the boundary, under a comment reading "Change one and you must
-// change both". a third reader that counts obligations would have made three.
-//
-// one walk with one boundary is what keeps them from disagreeing about the same
-// bullet, each silently believing another covered it. this is the same move that
-// collapsed two drifted fence scanners into commonmark.mjs; see that module's
-// header for the drift it was written to end.
+// obligation rule, shared by the duplication and burden reports.
 //
 // the boundary's load-bearing edges, and why each is what it is:
 //
@@ -45,15 +32,6 @@ export const RFC2119_RE =
 
 /** the bold label that opens a guidelines block, alone on its line. */
 export const GUIDELINES_RE = /^\*\*Guidelines:\*\*\s*$/;
-
-/**
- * a `See […](./references/….md) for:` or `when` line that opens a routing list — the
- * boundary check-skill-references.mjs's `routingBullets` and
- * check-skill-body.mjs's routing-block rule both key on. one copy is what
- * keeps the two from disagreeing about where a routing list starts, the same
- * reason `GUIDELINES_RE` above is shared rather than duplicated.
- */
-export const ROUTING_LINE_RE = /^ {0,3}See \[[^\]]+\.md\]\(\.\/references\/[^)]+\) (?:for:|when\b)/;
 
 /**
  * walk a document's guideline structure once, yielding an event per heading and
@@ -112,11 +90,7 @@ export function* scanGuidelines(body) {
  * how many obligations a document states: top-level bullets inside a
  * `**Guidelines:**` block that open with an RFC-2119 keyword.
  *
- * this is the quantity a reader of the document is being asked to hold, so it
- * deliberately excludes a keyword bullet placed outside a block (which
- * check-skill-body.mjs reports as a `placement:` advisory rather than counting) and
- * an in-block bullet with no keyword (which it reports as a `guidelines:`
- * failure). the three views partition the same bullets.
+ * both repository reports use this boundary to count authored obligations.
  *
  * @param {string} body
  * @returns {number}

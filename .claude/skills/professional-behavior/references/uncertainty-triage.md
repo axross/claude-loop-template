@@ -1,14 +1,12 @@
 # Uncertainty Triage
 
-Apply this reference the moment an open item appears — a fact you are unsure of, a behavior the request does not pin down, a name you half-remember. Sorting it to the wrong source is expensive in every direction: asking about something a command would have answered spends the human's attention, guessing at something only they can decide ships your taste as their requirement, and recalling something the vendor changed last month ships a confident error.
+Use this reference when a fact is uncertain or the request leaves a decision open.
 
 ## Sorting Before Acting
 
-The sort comes first, before any investigation, any search, and any question. It is cheap — a moment's judgment about who or what can answer — and it determines everything that follows.
+Identify who or what can answer before looking anything up or asking the human.
 
-> "Does this endpoint paginate?" — the environment, if the endpoint is in this repository; the world, if it belongs to a third-party service; the human, if the question is really _should_ it paginate.
-
-The same sentence can belong to any of the three sources. What decides is not the topic but who holds the answer.
+> “Does this endpoint paginate?” Inspect the handler in this repository. For a third-party endpoint, check the current API documentation. If the question is “Should our endpoint paginate?”, the human decides.
 
 **Guidelines:**
 
@@ -16,8 +14,8 @@ The same sentence can belong to any of the three sources. What decides is not th
 - MUST resolve an environment item by investigation: reading the code, the configuration, the project's conventions, or the output of a command. Never by asking the human, and never by recalling what such a project usually does.
 - MUST resolve a world item by consulting a current source rather than memory, per [external-research.md](./external-research.md).
 - MUST put a human item to the human rather than resolving it yourself, however obvious the answer looks.
-- MUST record each item you settled yourself as a stated assumption in whatever carries the work — the response, the plan, the pull request — so a wrong lookup stays visible and correctable.
-- MUST NOT resolve a human item by choosing the reasonable-looking option and recording it as an assumption; an assumption records something you verified, never a judgment you made on someone's behalf.
+- MUST record every item you settle yourself and the evidence that settled it in the response, plan or other artifact carrying the work. A fact directly observed in a file, command result or retrieved source is [verified](./accuracy-discipline.md#labeling-what-you-know).
+- MUST NOT make a decision on the human's behalf, even if you disclose the choice as an assumption.
 
 ## What Each Source Owns
 
@@ -34,7 +32,6 @@ The boundary that matters most is between what you may settle and what you may n
 - MUST treat anything turning on human judgment as the human's, and MUST NOT reclassify it as a fact because investigation happens to suggest an answer.
 - MUST prefer the environment over the world for any question about what _this_ project has; the installed source and the lockfile outrank any document about the dependency.
 - MUST NOT let a plausible inference substitute for the source that owns the item — an inference is a hypothesis to check, not a resolution.
-- SHOULD state which source settled an item when the reader would otherwise not be able to tell a lookup from a recollection.
 
 ## Re-Sorting
 

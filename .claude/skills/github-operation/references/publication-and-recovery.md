@@ -34,10 +34,10 @@ A normalized snapshot can include the author while omitting `assignees`. An omit
 
 **Guidelines:**
 
-- MUST identify the intended postconditions from the request and applicable project policy, including required metadata after creation, and a permitted read-back path before a write; verify the affected fields on the resolved object after it.
+- MUST identify the intended postconditions from the request and applicable project policy, including required metadata after creation, and a permitted read-back path before a write. Then verify the affected fields through a separate read of the resolved object after the write.
 - MUST retain the resulting object ID or URL and evidence sufficient to correlate the write with its read-back.
 - MUST treat a required field omitted from a response as unverified until a permitted read establishes its actual value; do not infer an empty, unchanged, or successful result from its absence.
-- MUST compare body content under [body-integrity.md](./body-integrity.md); verify other affected fields such as assignees, labels, branch revision, or draft state directly.
+- MUST [compare the stored body field with the intended text](./body-integrity.md#obtain-and-compare-stored-bytes) when the write includes a body. Verify other affected fields such as assignees, labels, branch revision, or draft state directly.
 - MUST distinguish a stored trigger comment from a started workflow, and a started workflow from its completed result; report only the stage actually observed.
 - MUST report unverified fields or downstream results explicitly instead of turning a successful API response into whole-change completion.
 
@@ -81,8 +81,6 @@ For a REST reply, GitHub's [review-comment GET](https://docs.github.com/en/rest/
 
 A timeout can occur after GitHub accepted a write. Retrying a creation or trigger comment can duplicate objects or automation. A multi-operation delivery can also stop between successful publication and a failed state update.
 
-If creation is verified but assignment is pending, the created object remains the recovery target. Read its actual metadata on resume, including changes a human may have made, instead of recreating it or blindly repeating an assignment.
-
 Use these distinctions when reporting and deciding the next action:
 
 | Observation                                                          | Result                         | Next action                                                      |
@@ -100,10 +98,24 @@ Use these distinctions when reporting and deciding the next action:
 - MUST inspect actual target state after a lost response, connection failure, or partial result before retrying a potentially non-idempotent write.
 - MUST treat any non-zero exit after an `--attach` write as a partial or unknown outcome: `gh pr create` still creates the pull request when an upload fails and exits non-zero. Recover from the printed URL and the re-read body under [body-integrity.md](./body-integrity.md#attach-images-and-videos), never by a blind retry.
 - MUST preserve known object IDs, intended content, confirmed effects, and unknown effects in the result; let project delivery choose where recovery evidence persists.
-- MUST resume pending metadata work on the established object and skip writes to fields whose actual state already satisfies the required postcondition.
+- MUST read the established object's current metadata on resume, including intervening human changes. Resume pending work there and skip writes to fields that already satisfy the required postcondition.
 - MUST establish both that the intended effect is absent and that a still-valid grant authorizes another attempt before retrying; object discovery or failure evidence alone supplies neither authorization nor a fresh retry.
 - MUST NOT repeat creation, publication, or a trigger merely to obtain a cleaner response. If the effect is confirmed, continue from that object; if it remains unknown, report the unresolved outcome.
 - MUST respect the active host's recovery constraints and any applicable change-loop retry limits rather than creating a separate retry budget here.
+
+**Example — issue creation times out before returning a number**
+
+> Suppose the intended issue title is “Fix CSV import” and its body identifies a specific failing input. Inspect issues in the target repository, including closed issues. Compare candidates with the intended body, operator and time of the attempt. A title alone cannot identify this write.
+>
+> If the evidence identifies one issue as the result, retain its number or URL and [verify its stored body and metadata](#verify-the-written-result). If a read omits `assignees`, assignment is unverified. If a permitted read shows the required operator is missing, [add the operator to that issue](./identity-and-targets.md#verify-assignment-separately-from-creation) within the grant, preserving other assignees, then read back the list.
+>
+> Two plausible issues, or no match on an incomplete results page, leave the outcome unknown. Report the uncertainty and hold the retry. If a permitted read establishes that the issue was never created, retry only if the grant still covers the attempt and the applicable recovery limits allow it.
+
+**Example — a timed-out or erroneous issue closure**
+
+After a request to close an umbrella issue times out, read that repository and issue's current state through a separate, permitted call. If closed, record the observed state and skip the retry. If open, check whether closure is still required and authorized before another attempt. If the read is inconclusive, report the outcome as unknown and hold both retry and reversal. A read showing “closed” establishes the state. The decision to close still needs support from the human instruction, the consumer's closure policy and the grant for that issue.
+
+Suppose the issue history confirms the driver's premature closure, the final slice is still open and the human instructed that the umbrella remain open until all slices merge. Match the repository and issue, check that it is still closed and verify authority to **reopen** it. If the human explicitly granted reopening that issue, reopen the existing issue, preserve its timeline and separately re-read its state to verify it is open. If the grant covers only status-field edits, report the discrepancy and obtain reopening authority. A challenge about the closure alone supplies no corrective grant.
 
 ## Preserve Review and History Boundaries
 

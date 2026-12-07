@@ -44,8 +44,9 @@ already removed data. If it
 did, stop and hand the restore to the on-call operator. Deploying an older
 revision cannot bring the data back.
 
-For a code rollback, use the recorded previous revision that works with the
-current schema:
+For a code rollback, identify the previous revision recorded before release
+and check that it works with the current schema. If you cannot establish
+both, stop before deploying. With the verified revision, run:
 
 ```bash
 npm run deploy -- --revision <previous>
