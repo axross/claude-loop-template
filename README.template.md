@@ -124,8 +124,9 @@ tests cover versus e2e, and which checks gate a merge. -->
 | Review workflow check | `bash .github/scripts/tests/test-read-head.sh` (Linux only; its root-only cases need root or passwordless sudo) |
 
 This table is the authoritative list of the project's commands, for human
-contributors and agents alike. Run format and lint after every change, and the
-suites relevant to the changed surface before opening a pull request; the
+contributors and agents alike. Run format and lint after every change, repeat
+the format step after any lint fix, and run the suites relevant to the changed
+surface before opening a pull request; the
 `software-development` skill owns why, and [`AGENTS.md`](./AGENTS.md) requires
 reading this file before running any of them.
 
