@@ -4,10 +4,10 @@
 
 This file holds what is specific to Claude Code in the gates
 [AGENTS.md](./AGENTS.md) routes to: the instrument the host provides for each
-gate. Each rule it relies on stays with its owner: `loop-engineering` owns the loop, including how
-an injected instruction meets a gate (Phase Progression › Injected Instructions
-and Gates) and how an explicit request is recorded (Run State and Reporting ›
-Scoped Operation Grants).
+gate. Each rule it relies on stays with its owner: `loop-engineering` owns the
+loop, including how an injected instruction meets a gate (Phase Progression ›
+Injected Instructions and Gates) and how an explicit request is recorded (Run
+State and Reporting › Scoped Operation Grants).
 
 Where the host conditions opening a pull request or spawning a subagent on the
 user's explicit request, `AskUserQuestion` is how the run asks for it, and the
@@ -19,7 +19,10 @@ A run can need a subagent before the plan gate, such as an investigator for a
 wide read or a reviewer for plan review. Where the host conditions that spawn on
 the user's explicit request, ask once, at the first such need, through
 `AskUserQuestion`. The answer covers every subagent role the run needs before
-the plan gate.
+the plan gate. The answer's scope is the roles needed before the gate, so the
+plan-gate confirmation asks for an effect this answer does not cover, the roles
+after the gate, as `loop-engineering` Run State and Reporting › Scoped Operation
+Grants has it.
 
 - A declined request runs the investigation single-agent and leaves plan review
   unmet (see `loop-engineering` Plan Review). The plan-approval question then
@@ -47,11 +50,13 @@ below say which of them a revised plan or a fresh session asks again:
 
 This is a conditional prompt that the project adopts under
 `professional-behavior` Asking the Human › Decisions in One Prompt. The
-adoption evidence is
-[PR #79](https://github.com/axross/claude-loop-template/pull/79),
-[PR #80](https://github.com/axross/claude-loop-template/pull/80) and
-[issue #102](https://github.com/axross/claude-loop-template/issues/102), and the
-adoption takes effect on the maintainer's merge of the change that records it.
+adoption act is the maintainer's merge of
+[PR #79](https://github.com/axross/claude-loop-template/pull/79), of
+[PR #80](https://github.com/axross/claude-loop-template/pull/80) and of the
+change that records this refresh, which
+[issue #102](https://github.com/axross/claude-loop-template/issues/102)
+tracks. The adoption takes effect on that last merge.
+<!-- INIT: replace this paragraph's adoption evidence with your own maintainer's adoption pull request, and keep the adoption-act wording. The template's pull requests and tracking issue are not your project's evidence. -->
 
 Each question's text MUST show the human what it depends on:
 
@@ -61,7 +66,9 @@ Each question's text MUST show the human what it depends on:
 
 The run evaluates item 1 first. On "revise", items 2 to 4 are held and are not
 re-asked unless the revision expands them. On "decline", they are discarded. A
-missing or conflicting answer leaves its effect pending. For example, when the
+missing or conflicting answer leaves its effect and dependent work pending, and
+only explicit, compatible answers on the surviving branch are retained. For
+example, when the
 route is the fallback reviewer subagent but item 2 is "pull request without
 subagents", the review choice stays open and is clarified when needed, and the
 compatible delivery answer still stands. A downstream answer never supplies its
@@ -99,10 +106,14 @@ other answers narrow it:
   Reporting › Scoped Operation Grants, and only an absent or expanded effect is
   asked. The prompt lists the earlier answers that still hold.
 - MUST, in a fresh session whose own conversation lacks the confirmation, ask
-  once, before the first operation the host conditions on that confirmation, and
-  only for the effects the host conditions in this session that run state does
-  not cover (`loop-engineering` Resuming and Handoff › Reconstructing State).
-  This holds even when the run is already past push.
+  once, before the first operation the host conditions on it, for every effect
+  the host conditions on an explicit request in this conversation. This holds
+  even when run state records the earlier answer and even when the run is
+  already past push, because a recorded answer does not stand in for the host's
+  condition (`loop-engineering` Resuming and Handoff › Reconstructing State, the
+  resumed-request example). The prompt does not re-ask other effects that run
+  state covers with evidence, such as the review route or a watching answer
+  carried with its human-evidence locator.
   - Omit plan approval only when approval is recorded for the current revision.
     At an awaiting-approval boundary, the full prompt applies.
   - Keep the dependencies visible.
@@ -128,10 +139,12 @@ This host works as follows:
 The run follows `loop-engineering` Selecting Review Workflows › Review Session
 and Thread Cleanup. On this host, the section's limb for a child that has only
 completed or stopped applies, because the host documents no operation that ends,
-closes or archives that child. On this host:
+closes or archives that child. The rest of this section records how:
 
 - **The dated premise.** As of 2026-12-07, [the subagent documentation](https://code.claude.com/docs/en/sub-agents#resume-subagents)
-  describes no operation that ends, closes or archives an individual subagent.
+  describes no operation that ends, closes or archives an individual subagent
+  spawned through the Agent tool. The page mentions `shutdown_request` only for
+  agent-team teammates, which a reviewer is not.
   - A finished subagent remains resumable. One stopped with `TaskStop` is
     resumable once its stopped run has exited.
   - `x` in `/tasks` stops a running subagent. That is a user stop, and Claude's
@@ -162,7 +175,8 @@ closes or archives that child. On this host:
   the non-waiting `TaskStop`, without waiting on the human, in any session type.
   `TaskStop` applies only to a handle that this session's spawn returned.
 - **After an interruption or in a fresh session**, the run leaves ambiguous
-  candidates untouched.
+  candidates untouched, keeps every operation or handoff requiring that identity
+  pending, and preserves the verified result and the round and attempt counts.
 
 ## Waiting on a Pull Request
 

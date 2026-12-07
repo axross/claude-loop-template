@@ -125,7 +125,7 @@ tests cover versus e2e, and which checks gate a merge. -->
 
 This table is the authoritative list of the project's commands, for human
 contributors and agents alike. Run format and lint after every change, repeat
-the format step after any lint fix, and run the suites relevant to the changed
+format and lint after any lint fix, and run the suites relevant to the changed
 surface before opening a pull request; the
 `software-development` skill owns why, and [`AGENTS.md`](./AGENTS.md) requires
 reading this file before running any of them.

@@ -193,12 +193,15 @@ PY
       echo "  SKIPPED — npm not found. docs/ was NOT checked."
     else
       lpd_tmp="$(mktemp -d)"
-      cp -R .claude/skills/living-project-documentation/scripts "$lpd_tmp/scripts"
-      if npm ci --ignore-scripts --prefix "$lpd_tmp/scripts" >/dev/null 2>&1; then
+      if ! cp -R .claude/skills/living-project-documentation/scripts "$lpd_tmp/scripts" 2>/dev/null; then
+        echo "  SKIPPED — could not copy the installed checker scripts from .claude/skills/living-project-documentation/scripts. docs/ was NOT checked."
+      elif npm ci --ignore-scripts --prefix "$lpd_tmp/scripts" >"$lpd_tmp/npm.log" 2>&1; then
         node "$lpd_tmp/scripts/check-docs.mjs" \
           --validator "$validator" --source-root . docs || echo "  ^ resolve the documentation check diagnostics above."
       else
         echo "  SKIPPED — could not install the checker's npm dependencies (offline?). docs/ was NOT checked."
+        echo "  Last lines of npm's output:"
+        tail -n 5 "$lpd_tmp/npm.log" | sed 's/^/    /'
       fi
     fi
     ;;

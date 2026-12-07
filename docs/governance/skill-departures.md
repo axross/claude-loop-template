@@ -119,10 +119,13 @@ status changed, and leaves this index.
 - **Reassess when:** the installed section changes, or the host changes what it
   accepts as the user's explicit request.
 - **Status:** Resolved at `661af6a`. `loop-engineering` › Run State and
-  Reporting › Scoped Operation Grants and Phase Progression › Injected
-  Instructions and Gates carry a matching grant forward and ask only for an
-  absent or expanded effect, and `loop-engineering` › Resuming and Handoff ›
-  Reconstructing State applies that to a resumed request the host conditions.
+  Reporting › Scoped Operation Grants carries a matching grant forward and asks
+  only for an absent or expanded effect, and Phase Progression › Injected
+  Instructions and Gates has the plan gate ask only for the foreseeable need the
+  selected route still requires. `loop-engineering` › Resuming and Handoff ›
+  Reconstructing State obtains again, in the new session, a request the host
+  conditions on an explicit request there, and this project asks no more than
+  that.
 - **Resolution note:** [Confirming Delivery at the Plan Gate](../../CLAUDE.md#confirming-delivery-at-the-plan-gate)
   and [Subagents Before the Plan Gate](../../CLAUDE.md#subagents-before-the-plan-gate)
   in `CLAUDE.md` now carry the behavior, with a revised plan re-asking only an
