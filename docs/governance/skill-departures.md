@@ -167,19 +167,19 @@ exception. It now follows the [installed rule](../../CLAUDE.md#reviewer-instance
 
 - **Installed rule:** `loop-engineering` › Selecting Review Workflows › Review
   Session and Thread Cleanup, checked at b59906a.
-- **Counterexample:** the installed rule has the run retain each review child's
-  checkable identity and close the child after its result is verified, with a
-  concrete host-specific handoff when it cannot. Three cases leave the run no way
-  to do either. A finished reviewer in a local session only has its row cleared
-  from the task list, and the documentation does not say that makes it
-  non-resumable. For a reviewer in a cloud session the documentation describes no
-  step that ends it: archiving only removes the session from the list, and a
-  reopened expired environment can resume the subagents it reports as
-  resumable. A plan-review or pre-push reviewer posts nothing, so its identity is
-  a label. The agent id that could stand for it is marked as not for user-facing
-  text in the cloud host's Agent tool results, so in cloud sessions it cannot be
-  recorded; in other sessions not recording it is the project's choice, given
-  under Why.
+- **Counterexample:** at the commit checked above, the installed rule had the
+  run retain each review child's checkable identity and close the child after
+  its result was verified, with a concrete host-specific handoff when it could
+  not. Three cases left the run no way to do either. A finished reviewer in a
+  local session only has its row cleared from the task list, and the
+  documentation does not say that makes it non-resumable. For a reviewer in a
+  cloud session the documentation describes no step that ends it: archiving
+  only removes the session from the list, and a reopened expired environment can
+  resume the subagents it reports as resumable. A plan-review or pre-push
+  reviewer posts nothing, so its identity is a label. The agent id that could
+  stand for it is marked as not for user-facing text in the cloud host's Agent
+  tool results, so in cloud sessions it cannot be recorded; in other sessions
+  not recording it is the project's choice, given under Why.
 - **What this project did before `661af6a`:** the run never messaged or resumed
   a reviewer instance, and recorded each one by role, round, reviewed commit, end
   and closure status and, for a fallback post-push reviewer, the locator of its

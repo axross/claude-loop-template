@@ -25,9 +25,9 @@ the plan gate.
   unmet (see `loop-engineering` Plan Review). The plan-approval question then
   offers "approve with plan review unmet", "revise", or "decline".
 - The plan-gate confirmation asks its subagent item for the roles after the
-  gate only: the implementer and the pre-push and post-push reviewers. That is
-  the effect this answer does not cover, as `loop-engineering` Run State and
-  Reporting › Scoped Operation Grants has it.
+  gate only: the implementer and the pre-push and post-push reviewers. Those
+  roles are the effect the pre-gate answer does not cover, as `loop-engineering`
+  Run State and Reporting › Scoped Operation Grants has it.
 
 ## Confirming Delivery at the Plan Gate
 
@@ -91,10 +91,9 @@ other answers narrow it:
 
 **Guidelines:**
 
-- MUST re-ask plan approval with every revised plan. Earlier delivery, route and
-  watching answers carry forward under `loop-engineering` Run State and
-  Reporting › Scoped Operation Grants, and only an absent or expanded effect is
-  asked. The prompt lists the earlier answers that still hold.
+- MUST re-ask plan approval with every revised plan. The prompt lists the
+  earlier answers that still hold; `loop-engineering` Run State and Reporting ›
+  Scoped Operation Grants says what carries forward.
 - MUST, in a fresh session whose own conversation lacks the confirmation, ask
   once, before the first operation the host conditions on it, for every effect
   the host conditions on an explicit request in this conversation. This holds
@@ -103,13 +102,10 @@ other answers narrow it:
   condition (`loop-engineering` Resuming and Handoff › Reconstructing State, the
   resumed-request example). The prompt does not re-ask other effects that run
   state covers with evidence, such as the review route or a watching answer
-  carried with its human-evidence locator.
+  carried with its human-evidence locator; a watching answer without that
+  locator is asked.
   - Omit plan approval only when approval is recorded for the current revision.
     At an awaiting-approval boundary, the full prompt applies.
-  - Keep the dependencies visible.
-  - A watching answer stands only where run state carries it with its
-    human-evidence locator. Otherwise consent is pending.
-  - Independent work authorized otherwise may continue.
 - MUST NOT stop after push to ask about the pull request. Asking at resumption
   is recovery, not such a stop.
 
@@ -133,8 +129,9 @@ closes or archives that child. The rest of this section records how:
 
 - **The dated premise.** As of 2026-12-07, [the subagent documentation](https://code.claude.com/docs/en/sub-agents#resume-subagents)
   describes no operation that ends, closes or archives an individual subagent
-  spawned through the Agent tool. The page mentions `shutdown_request` only for
-  agent-team teammates, which a reviewer is not.
+  spawned through the Agent tool. The page mentions `shutdown_request` only as a
+  team-protocol message that requires agent teams, and a reviewer is not a
+  teammate.
   - A finished subagent remains resumable. One stopped with `TaskStop` is
     resumable once its stopped run has exited.
   - `x` in `/tasks` stops a running subagent. That is a user stop, and Claude's
@@ -148,8 +145,9 @@ closes or archives that child. The rest of this section records how:
   identifies the missing lifecycle evidence and keeps cleanup unresolved.
 - **Recording.** The spawn description names the role and round. Run state
   records each review attempt by role, round and reviewed commit, as a label
-  only, which does not identify the instance. For a fallback post-push reviewer
-  it also records the locator of its posted review.
+  only, which does not identify the instance, alongside what that section
+  requires recording. For a fallback post-push reviewer it also records the
+  locator of its posted review.
 - **No identifier recorded.** Run state is posted where anyone who can read the
   repository can read it, so no handle goes in it. In cloud sessions the host's
   Agent tool results also mark the agent id as not for user-facing text. In every
@@ -160,7 +158,7 @@ closes or archives that child. The rest of this section records how:
   the non-waiting `TaskStop`, without waiting on the human, in any session type.
   `TaskStop` applies only to a handle that this session's spawn returned.
 
-The limb's other requirements apply as installed in that section.
+The rest of that section applies as installed.
 
 ## Waiting on a Pull Request
 
