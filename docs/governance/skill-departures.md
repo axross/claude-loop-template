@@ -138,8 +138,8 @@ status changed, and leaves this index.
   Waiting Bound, checked at b59906a, which requires using a subscription route
   when one exists.
 - **Counterexample:** the human declines watching at the plan gate while the
-  host's pull request activity subscription exists. The installed rule requires
-  subscribing; this project does not.
+  host's pull request activity subscription exists. At the commit checked above,
+  the installed rule required subscribing; this project did not.
 - **What this project did before `661af6a`:** the run subscribed only when
   watching was confirmed. When it was declined, each CI or review result became
   a human wait and nothing was scheduled in its place. The [Claude Code waiting rule](../../CLAUDE.md#waiting-on-a-pull-request) carried the exception.

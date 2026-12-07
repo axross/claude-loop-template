@@ -44,8 +44,8 @@ The adopted grant authorizes these actions on its named targets:
 - requesting the post-push review once per round, up to the round cap
 - replying to and resolving that pull request's review threads
 - converting the pull request back to draft, and to ready after the ready gate
-- subscribing to and unsubscribing from the pull request's activity, once the
-  operator has confirmed watching for the run
+- subscribing to the pull request's activity, once the operator has confirmed
+  watching for the run, and unsubscribing from it
 
 For the operator's watching choice and the conditions for releasing an active
 subscription, follow the [host's waiting procedure](../../CLAUDE.md#waiting-on-a-pull-request).

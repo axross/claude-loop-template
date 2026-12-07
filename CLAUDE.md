@@ -19,16 +19,15 @@ A run can need a subagent before the plan gate, such as an investigator for a
 wide read or a reviewer for plan review. Where the host conditions that spawn on
 the user's explicit request, ask once, at the first such need, through
 `AskUserQuestion`. The answer covers every subagent role the run needs before
-the plan gate. The answer's scope is the roles needed before the gate, so the
-plan-gate confirmation asks for an effect this answer does not cover, the roles
-after the gate, as `loop-engineering` Run State and Reporting › Scoped Operation
-Grants has it.
+the plan gate.
 
 - A declined request runs the investigation single-agent and leaves plan review
   unmet (see `loop-engineering` Plan Review). The plan-approval question then
   offers "approve with plan review unmet", "revise", or "decline".
 - The plan-gate confirmation asks its subagent item for the roles after the
-  gate only: the implementer and the pre-push and post-push reviewers.
+  gate only: the implementer and the pre-push and post-push reviewers. That is
+  the effect this answer does not cover, as `loop-engineering` Run State and
+  Reporting › Scoped Operation Grants has it.
 
 ## Confirming Delivery at the Plan Gate
 
@@ -66,13 +65,11 @@ Each question's text MUST show the human what it depends on:
 
 The run evaluates item 1 first. On "revise", items 2 to 4 are held and are not
 re-asked unless the revision expands them. On "decline", they are discarded. A
-missing or conflicting answer leaves its effect and dependent work pending, and
-only explicit, compatible answers on the surviving branch are retained. For
-example, when the
-route is the fallback reviewer subagent but item 2 is "pull request without
-subagents", the review choice stays open and is clarified when needed, and the
-compatible delivery answer still stands. A downstream answer never supplies its
-prerequisite.
+missing or conflicting answer is handled as `professional-behavior` Asking the
+Human › Decisions in One Prompt has it. For example, when the route is the
+fallback reviewer subagent but item 2 is "pull request without subagents", the
+route conflicts with the delivery answer, and the compatible delivery answer
+still stands.
 
 A "pull request with subagents" answer is the user's explicit request for that
 run's pull request and for the subagents the run spawns after the gate. The
@@ -88,16 +85,9 @@ other answers narrow it:
   governs the branch, and the review route and watching are inapplicable.
 - **Route declined.** The pull request stays draft and the post-push review gate
   is reported unmet.
-- **Watching declined or pending.** This project's guidance requires the
-  human's consent for the run before subscribing, under `loop-engineering`
-  Post-Push Review and Readiness › Waiting Bound. While consent is declined or
-  pending, the subscription stays off and no substitute check-in is scheduled:
-  [Waiting on a Pull Request](#waiting-on-a-pull-request) governs scheduling.
-  The run still reads already published CI and review results at intake, on
-  resume and on a subagent's completion notification, which also resumes the
-  run. When no independent action remains, it ends the turn and reports the
-  awaited result as pending.
-- **Watching withdrawn.** Unsubscribe at once and schedule nothing in its place.
+- **Watching.** This project's guidance requires the human's consent for the
+  run before subscribing. `loop-engineering` Post-Push Review and Readiness ›
+  Waiting Bound governs declined, pending and withdrawn consent as installed.
 
 **Guidelines:**
 
@@ -158,13 +148,8 @@ closes or archives that child. The rest of this section records how:
   identifies the missing lifecycle evidence and keeps cleanup unresolved.
 - **Recording.** The spawn description names the role and round. Run state
   records each review attempt by role, round and reviewed commit, as a label
-  that does not identify the instance, with the observed completion or stop and
-  the documentation locator. For a fallback post-push reviewer it also records
-  the locator of its posted review.
-- **Use.** The run never messages or resumes the instance and leaves it unused
-  for the rest of the run, including after recovery.
-- **Reporting.** The run reports cleanup as complete for the round, without
-  claiming closure and without asking the human for cleanup.
+  only, which does not identify the instance. For a fallback post-push reviewer
+  it also records the locator of its posted review.
 - **No identifier recorded.** Run state is posted where anyone who can read the
   repository can read it, so no handle goes in it. In cloud sessions the host's
   Agent tool results also mark the agent id as not for user-facing text. In every
@@ -174,9 +159,8 @@ closes or archives that child. The rest of this section records how:
   request for a result it may already have posted, then stops the instance with
   the non-waiting `TaskStop`, without waiting on the human, in any session type.
   `TaskStop` applies only to a handle that this session's spawn returned.
-- **After an interruption or in a fresh session**, the run leaves ambiguous
-  candidates untouched, keeps every operation or handoff requiring that identity
-  pending, and preserves the verified result and the round and attempt counts.
+
+The limb's other requirements apply as installed in that section.
 
 ## Waiting on a Pull Request
 
@@ -186,7 +170,7 @@ activity subscription is the route:
 
 - After the pull request opens, and only when the human confirmed watching for
   this run, call `mcp__claude-code-remote__subscribe_pr_activity`. First
-  reconcile any existing subscription for the pull request, so that no second
+  reconcile any existing subscription recorded in run state, so that no second
   one is created.
 - When the human withdraws consent, call
   `mcp__claude-code-remote__unsubscribe_pr_activity` at once.

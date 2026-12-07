@@ -37,6 +37,11 @@ this template has never adopted. These commands pin the CLI version the lockfile
 was written with, currently 1.9.1; bump it in every command together, never to
 `latest`.
 
+Before the refresh, delete any in-place `scripts/node_modules` in the
+`living-project-documentation` skill, as
+[Prepare the Node checks](../verify-documentation.md#prepare-the-node-checks)
+says. The skills CLI hashes it and would report the skill as modified.
+
 After the refresh finishes:
 
 1. Check the installation summary for each skill you selected.
