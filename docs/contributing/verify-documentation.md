@@ -9,8 +9,31 @@ description: Check a documentation change in the repository and trace the same a
 Run these checks from the repository root after changing a page, a bookmark
 or a file the documentation cites. For Open Knowledge Format (OKF) v0.3,
 follow the installed skill's [validator setup](../../.claude/skills/living-project-documentation/references/validators.md#prepare-the-installed-skill)
-with `skill_dir=.claude/skills/living-project-documentation`. The examples
-below use its activated environment and pinned validator.
+for the Python environment and the pinned validator, and its
+[Node check setup](../../.claude/skills/living-project-documentation/references/validators.md#set-up-the-node-checks)
+for the parsers, with `skill_dir=.claude/skills/living-project-documentation`.
+The examples below use the activated environment, the pinned validator and the
+temporary copy of the scripts that the next section prepares.
+
+## Prepare the Node checks
+
+The checker's npm parsers install beside a temporary copy of the skill's
+scripts, never inside the installed skill: an install in place changes the
+skill's recorded hash, so the skills CLI reports the skill as modified. Delete
+any in-place `scripts/node_modules` left by an earlier setup before refreshing
+or checking.
+
+```bash
+skill_dir=.claude/skills/living-project-documentation
+rm -rf "$skill_dir/scripts/node_modules"
+validator_tmp=$(mktemp -d /tmp/living-project-documentation.XXXXXXXX) &&
+  cp -R "$skill_dir/scripts" "$validator_tmp/" &&
+  scripts_dir="$validator_tmp/scripts" &&
+  npm ci --prefix "$scripts_dir" --ignore-scripts
+```
+
+Keep the temporary directory through the last checkout or export check, then
+remove it with `rm -rf "$validator_tmp"`.
 
 ## Check the checkout
 
@@ -20,7 +43,7 @@ can resolve links to neighboring files in this checkout.
 
 ```bash
 node .claude/skills/agent-skill-authoring/scripts/check-links.mjs
-node .claude/skills/living-project-documentation/scripts/check-docs.mjs \
+node "$scripts_dir/check-docs.mjs" \
   --validator "$VIRTUAL_ENV/validate-okf-v0.3.py" --source-root . docs
 ```
 
@@ -56,7 +79,7 @@ Set `export_dir` to that standalone directory. Run the same whole-root
 checker from the repository, with the export as its only document root:
 
 ```bash
-node .claude/skills/living-project-documentation/scripts/check-docs.mjs \
+node "$scripts_dir/check-docs.mjs" \
   --validator "$VIRTUAL_ENV/validate-okf-v0.3.py" "$export_dir"
 ```
 

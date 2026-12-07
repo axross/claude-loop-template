@@ -176,16 +176,30 @@ PY
     echo
     echo "== Documentation bundle =="
     validator="${OKF_VALIDATOR:-${VIRTUAL_ENV:+$VIRTUAL_ENV/validate-okf-v0.3.py}}"
+    # The checker's npm parsers install beside a temporary copy of the skill's
+    # scripts, never inside the installed skill, so its recorded hash stays
+    # the upstream one. Set the variable before the trap so an early SKIPPED
+    # path cannot trip `set -u`.
+    lpd_tmp=""
+    trap '[ -z "$lpd_tmp" ] || rm -rf "$lpd_tmp"' EXIT
     if [ ! -d docs ]; then
       echo "  No docs/ bundle to check."
     elif ! command -v node >/dev/null 2>&1; then
       echo "  SKIPPED — node not found. docs/ was NOT checked."
     elif [ ! -f "$validator" ]; then
       echo "  SKIPPED — set OKF_VALIDATOR to the pinned validate.py, or activate the prepared virtualenv."
-      echo "  See .claude/skills/living-project-documentation/references/validators.md. docs/ was NOT checked."
+      echo "  See .claude/skills/living-project-documentation/references/validators.md#prepare-the-installed-skill. docs/ was NOT checked."
+    elif ! command -v npm >/dev/null 2>&1; then
+      echo "  SKIPPED — npm not found. docs/ was NOT checked."
     else
-      node .claude/skills/living-project-documentation/scripts/check-docs.mjs \
-        --validator "$validator" --source-root . docs || echo "  ^ resolve the documentation check diagnostics above."
+      lpd_tmp="$(mktemp -d)"
+      cp -R .claude/skills/living-project-documentation/scripts "$lpd_tmp/scripts"
+      if npm ci --ignore-scripts --prefix "$lpd_tmp/scripts" >/dev/null 2>&1; then
+        node "$lpd_tmp/scripts/check-docs.mjs" \
+          --validator "$validator" --source-root . docs || echo "  ^ resolve the documentation check diagnostics above."
+      else
+        echo "  SKIPPED — could not install the checker's npm dependencies (offline?). docs/ was NOT checked."
+      fi
     fi
     ;;
 
