@@ -34,12 +34,13 @@ installed skills no longer conflict with the behavior they record, and an
 adopter has no history of them to keep. Update any other reader of a deleted
 entry. Keep the CI reviewer's App-token entry for as long as the project keeps
 the CI reviewer workflow, which INIT never deletes, and replace its adoption
-locator. Replace each remaining entry's adoption locator with the pull request
-in which your maintainer adopted it. Keep the `application-security` gap while
-the project has authentication and the gap is still open at the installed
-commit. Keep the index of Active entries in step with the entries below it. Do
-not seed the section with anything else; a register holding only the entries
-that still apply is the correct state. -->
+locator and its PR #103 example link, which is template evidence. Replace each
+remaining entry's adoption locator with the pull request in which your
+maintainer adopted it. Keep the `application-security` gap while the project
+has authentication and the gap is still open at the installed commit. Keep the
+index of Active entries in step with the entries below it. Do not seed the
+section with anything else; a register holding only the entries that still apply
+is the correct state. -->
 
 Every departure entry names the installed rule by its heading path and the
 commit it was checked at, a concrete counterexample, what this project does
@@ -243,16 +244,34 @@ exception. It now follows the [installed rule](../../CLAUDE.md#reviewer-instance
   - the reviewer runs under a strict tool list, with no general shell and no
     Git;
   - it reads head files only through the fixed, root-owned head reader.
-- **Why:** the workflow token changes the posting identity, and its effect on
-  inline comments and on the `id-token` exchange is unverified
-  ([axross/skills#773](https://github.com/axross/skills/issues/773) tracks the
-  question). The maintainer chose to keep the App token and record the
-  remaining exposure.
+- **Why:** a different token changes the posting identity; the App token posts
+  as `claude[bot]`, as the template's own review summary on
+  [PR #103](https://github.com/axross/claude-loop-template/pull/103#issuecomment-7487624920)
+  shows. axross/skills moved its own review workflow to the Actions job token as
+  a least-privilege hardening trial
+  ([`a10c315`](https://github.com/axross/skills/commit/a10c315f8db70b6c051bef7d4ee5754e7065d759),
+  axross/skills#840). Its
+  [register entry for that trial](https://github.com/axross/skills/blob/661af6a305457302c44f40e363387d99d9c2b228/docs/operations/agent-skills.md#deviation--claude-app-token-and-the-actions-token-trial)
+  still records it as Active pending qualification, to be resolved only once
+  both the summary and inline-comment paths and their authors are confirmed (read
+  at `661af6a`, unchanged at `46d954f`). The maintainer chose to keep the App
+  token and to record the remaining difference from the installed rule.
 - **Scope:** the token of `.github/workflows/claude-review.yaml`.
-- **Adopted by:** the maintainer merged [PR #92](https://github.com/axross/claude-loop-template/pull/92).
+- **Adopted by:** the maintainer merged
+  [PR #92](https://github.com/axross/claude-loop-template/pull/92); the grounds
+  were revised by the change that
+  [#104](https://github.com/axross/claude-loop-template/issues/104) tracks.
 - **Reassess when:**
-  - axross/skills#773 concludes; adopting `github_token` brings back
-    `pull-requests: write` and `issues: write` for the job;
+  - axross/skills' entry "Deviation — Claude App token and the Actions token
+    trial" in `docs/operations/agent-skills.md` changes status, whether it is
+    resolved, records a blocker or an App-token fallback, or is removed or
+    renamed. At each skills refresh, read it at the refresh's target commit, not
+    at the pinned link above. Adopting `github_token` means following that
+    trial's job permissions (it grants `pull-requests: write` in place of
+    `id-token: write`) and updating the workflow, its guard
+    `.github/scripts/check-review-workflow.mjs` and tests, and the review
+    runbook;
+  - the installed `code-review` section changes;
   - the action changes its token exchange;
   - the App's grant changes;
   - the workflow's token inputs change.
