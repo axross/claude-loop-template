@@ -99,7 +99,7 @@ other answers narrow it:
   earlier answers that still hold; `loop-engineering` Run State and Reporting ›
   Scoped Operation Grants says what carries forward.
 - MUST, in a fresh session, ask once in that session's own conversation, before
-  the first operation each answer governs, for each of the following whose
+  the first operation each answer governs, for each of the next two items whose
   answer that conversation lacks. This holds even when run state records an
   earlier answer and even when the run is already past push.
   - Each effect the host conditions on an explicit request, such as opening the
@@ -111,17 +111,23 @@ other answers narrow it:
     reached a stop that Waiting Bound names; and the host provides the
     subscribe tool. Ask it in the delivery question's prompt when that question
     is asked, otherwise before the push that opens the pull request, or at
-    resumption when the pull request is already open. A decline recorded by an
-    earlier session is asked again like any other missing answer. The subscribe
-    tool's usage condition could not be read and is not known to accept an
-    earlier conversation's answer, and `loop-engineering` Run State and
-    Reporting › Scoped Operation Grants keeps a tool's own usage condition as a
-    boundary. While the answer is pending, `loop-engineering` Post-Push Review
-    and Readiness › Waiting Bound governs.
-  - The prompt does not re-ask other effects that run state covers with
-    evidence, such as the review route.
+    resumption when the pull request is already open. As of 2026-12-08 the
+    subscribe tool's usage condition could not be read and is not known to
+    accept an earlier conversation's answer, and `loop-engineering` Run State
+    and Reporting › Scoped Operation Grants keeps a tool's own usage condition
+    as a boundary; reassess when the host documents that condition, as
+    [the watching entry](./docs/governance/skill-departures.md#deviation--watching-conditioned-on-the-humans-confirmation)
+    records. A decline recorded by an earlier session is asked again too, so
+    that this conversation's answer governs the session, by the maintainer's
+    choice in [issue #106](https://github.com/axross/claude-loop-template/issues/106).
+    While the answer is pending, `loop-engineering` Post-Push Review and
+    Readiness › Waiting Bound governs.
+- MUST, in that fresh-session prompt, keep these limits:
+  - Do not re-ask other effects that run state covers with evidence, such as
+    the review route.
   - Omit plan approval only when approval is recorded for the current revision.
-    At an awaiting-approval boundary, the full prompt applies.
+    At an awaiting-approval boundary, the full prompt applies, with the watching
+    item still subject to its three conditions.
 - MUST NOT stop after push to ask about the pull request. Asking at resumption
   is recovery, not such a stop.
 
@@ -189,9 +195,10 @@ activity subscription is the route:
   state from an earlier session, or the settings allow-list for the two tools,
   is not that confirmation. First reconcile any existing subscription recorded
   in run state, so that no second one is created. A subscription an earlier
-  session armed stays only on an affirmative answer in this conversation: while
-  that answer is pending or after a decline, release it. Reconciling and
-  unsubscribing never wait for the answer.
+  session armed stays only on an affirmative answer in this conversation;
+  otherwise release it, including while that answer is pending, after a
+  decline, and when the question is never asked. Reconciling and unsubscribing
+  never wait for the answer.
 - When the human withdraws consent, call
   `mcp__claude-code-remote__unsubscribe_pr_activity` at once.
 - Call `mcp__claude-code-remote__unsubscribe_pr_activity` at each stop the

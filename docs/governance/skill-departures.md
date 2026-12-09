@@ -31,7 +31,9 @@ confirmation, the explicit request asked again, watching conditioned on the
 human's confirmation, and reviewer instances that cannot be closed or checked,
 together with their bookmark lines in `docs/operations/agent-skills.md`: the
 installed skills no longer conflict with the behavior they record, and an
-adopter has no history of them to keep. Update any other reader of a deleted
+adopter has no history of them to keep. Before deleting the watching entry,
+keep its reassess trigger, that the host documents the subscribe tool's usage
+condition, where `CLAUDE.md`'s fresh-session guideline already dates it. Update any other reader of a deleted
 entry. Keep the CI reviewer's App-token entry for as long as the project keeps
 the CI reviewer workflow, which INIT never deletes, and replace its adoption
 locator and its PR #103 example link, which is template evidence. Replace each
@@ -151,8 +153,9 @@ status changed, and leaves this index.
   confirmed, the installed waiting rule applied as installed, including its ban
   on a scheduled check-in beside a subscription.
 - **Adopted by:** the maintainer merged [PR #80](https://github.com/axross/claude-loop-template/pull/80).
-- **Reassess when:** the installed section changes, or `CLAUDE.md` changes the
-  watching question.
+- **Reassess when:** the installed section changes, `CLAUDE.md` changes the
+  watching question, or the host documents the subscribe tool's usage
+  condition.
 - **Status:** Resolved at `661af6a`. `loop-engineering` › Post-Push Review and
   Readiness › Waiting Bound now uses the subscription route when available and
   permitted, keeps it off when the human declines, and requires the human's
@@ -165,9 +168,15 @@ status changed, and leaves this index.
   subscribing session's own conversation where the answer could take effect,
   because the subscribe tool's usage condition could not be read and is not
   known to accept an earlier conversation's answer. As of 2026-12-08 no official
-  documentation of that condition was found; reassess when the host documents
-  it. Waiting Bound leaves requiring that consent to project guidance, so the
-  entry stays Resolved.
+  documentation of that condition was found. The re-ask rests on two installed
+  rules: `loop-engineering` › Run State and Reporting › Scoped Operation Grants
+  performs a carried grant only when the current host's conditions hold, and
+  Resuming and Handoff › Reconstructing State treats missing evidence as
+  unknown, so an unread condition is not a satisfied one. Asking again after a
+  recorded decline is the maintainer's choice in
+  [issue #106](https://github.com/axross/claude-loop-template/issues/106).
+  Waiting Bound leaves requiring that consent to project guidance, so the entry
+  stays Resolved.
 
 ### Deviation — reviewer instances that cannot be closed or checked
 
