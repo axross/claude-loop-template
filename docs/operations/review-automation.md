@@ -53,10 +53,11 @@ a fixed command. When you change the workflow, keep these in place:
   trailing comment, so that a moved tag cannot change what runs. Only the
   action's own code is pinned: the plugin it loads still comes from its
   marketplace at run time. The pin does not update itself, and the template
-  ships no automated updater, so the adopter keeps it current. A bump can
-  change the Claude Code version that the action runs, so run
-  [the check](#check-the-review-workflow) again after each bump, and read the
-  Claude Review log of the next review for a denied tool call.
+  ships no automated updater, so the adopter keeps it current. Run
+  [the check](#check-the-review-workflow) after each bump for the pin's form. A
+  bump can also change the Claude Code version that the action runs, which the
+  check cannot see, so read the Claude Review log of the next review for a
+  denied tool call.
 - **Permission mode.** `--permission-mode default` makes the list strict. The
   action's default is auto mode, where a call outside the list can still run
   after a safety review. Do not add a second mode flag.
@@ -114,7 +115,7 @@ guard fails when any of these change:
   them), because the workspace must stay the default branch. A step counts as a
   checkout when its `uses` names `actions/checkout@` in any letter case;
 - the `claude_args` flags, the allowed-tool list, a removal from the
-  disallowed-tool list (including the `.git` and `/proc` rules and the three
+  disallowed-tool list (including the `.git` and `/proc` rules and the four
   `gh pr comment` rules), the permission mode and the quoting rules above;
 - the review action reference: the Claude Review step and every step that uses
   `anthropics/claude-code-action` must name it with `@` and a 40-character

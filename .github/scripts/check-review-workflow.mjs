@@ -7,9 +7,9 @@
 // prohibitions and its instruction to post the summary inline. it also checks that
 // every step that runs the review action, the Claude Review step among them, names it
 // by a 40-character lowercase hexadecimal commit, not a tag or a branch; it does not
-// check which commit that is. it also checks that
-// claude_args sets the default permission mode exactly once, that it holds exactly one
-// --settings flag whose value is the runner-temp review settings path, that the
+// check which commit that is. it also checks that claude_args sets the default
+// permission mode exactly once, that it holds exactly one --settings flag whose value
+// is the runner-temp review settings path, that the
 // action gets exactly one credential input, that nothing but the next flag follows the
 // --allowedTools list (the action adds every value after that flag to the allow list),
 // and that claude_args holds no #, single quote, backslash, $ or backtick outside

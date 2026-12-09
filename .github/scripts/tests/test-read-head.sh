@@ -7,9 +7,9 @@
 # expects a review action reference that is not a 40-character lowercase hexadecimal
 # commit to fail, whether it is a tag, a branch, a short, long or uppercase value, another
 # owner, a missing value, or a second step that uses the action, and a different
-# 40-character commit to pass. the
-# extractor part, which also always runs, checks that the helper that reads the copy
-# step out of the workflow fails clearly when it cannot find what it is asked for.
+# 40-character commit to pass. the extractor part, which also always runs, checks that
+# the helper that reads the copy step out of the workflow fails clearly when it cannot
+# find what it is asked for.
 #
 # the guard cases include the permission-mode rule (exactly one use, set to default), the
 # settings rule (exactly one --settings, set to the runner-temp review settings path: inline JSON,
@@ -261,7 +261,7 @@ if [[ -n $action_line ]]; then
   anchored alter "a second step with a mixed-case action reference fails the guard" \
     "      - name: Claude Review
 " "      - name: Second Review
-        uses: Anthropics/Claude-Code-Action@${action_commit}0
+        uses: Anthropics/Claude-Code-Action@${action_commit}
       - name: Claude Review
 " "the step \"Second Review\" ${pin_want}"
   anchored alter "a second step with a path inside the action fails the guard" \
