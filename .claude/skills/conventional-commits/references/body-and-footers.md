@@ -2,7 +2,13 @@
 
 ## Breaking Changes
 
-A breaking footer can mark an incompatible change even when the header has no `!`. This refactor signals a MAJOR release. The body explains the change and the footer tells callers how to migrate.
+This feature marks the incompatibility in the header. Callers can see which flag to replace and what to use in its place.
+
+```text
+feat(cli)!: replace --json with --format=json
+```
+
+This refactor marks the incompatibility in the footer. The body explains why configuration loading changed.
 
 ```text
 refactor(config): read settings from a single file
@@ -13,12 +19,15 @@ BREAKING CHANGE: config.local.json is no longer read. Move its settings
 to config.json.
 ```
 
+From `0.4.2`, either commit yields `1.0.0` under the standard Conventional Commits mapping. A project that explicitly maps breaking changes to MINOR before 1.0 releases `0.5.0` instead. A `0.x` version alone does not establish that policy.
+
 **Guidelines:**
 
 - MUST mark a breaking change with at least one of a header `!` or a breaking footer. Both MAY appear in the same message.
-- MAY omit the footer when using `!`. In that case the header description itself MUST describe the incompatibility, as in `feat(api)!: remove the legacy login endpoint`.
+- MAY omit the footer when using `!`. In that case the header description itself MUST describe the incompatibility.
 - MUST use the uppercase token `BREAKING CHANGE` or its synonym `BREAKING-CHANGE` for a breaking footer, followed by `: ` and a description of what breaks.
-- MUST treat either marker as MAJOR for every type, overriding the ordinary type's release effect.
+- MUST treat either marker as an incompatibility for every commit type. Apply the standard MAJOR bump unless the project has explicitly adopted a different pre-1.0 mapping.
+- MUST explain the impact and caller migration in the commit and carry both into the release notes under either mapping.
 
 ## Body and Trailer Layout
 

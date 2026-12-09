@@ -33,7 +33,7 @@ See [header-checks.md](./references/header-checks.md) for:
 
 See [body-and-footers.md](./references/body-and-footers.md) for:
 
-- applying the shared header checks to an incompatible change, then adding `!`, a breaking footer or both and determining its SemVer effect
+- marking an incompatible change with `!`, a breaking footer or both, and choosing the release bump under the standard or an explicit pre-1.0 mapping
 - adding rationale, migration notes or trailers, including issue references and the commits named by a revert
 
 ## Pull Request Titles

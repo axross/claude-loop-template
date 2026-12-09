@@ -231,7 +231,7 @@ exception. It now follows the [installed rule](../../CLAUDE.md#reviewer-instance
 ### Deviation — the CI reviewer runs with the Claude App token
 
 - **Installed rule:** `code-review` › Posted and CI Reviews › Running a Reviewer
-  Safely in CI, checked at 661af6a. It asks for least-privilege credentials:
+  Safely in CI, checked at 3eac48d. It asks for least-privilege credentials:
   read code, write review comments, never write contents.
 - **Counterexample:** the reviewer's `gh` calls run under the Claude App token
   that claude-code-action mints and exports as `GITHUB_TOKEN` and `GH_TOKEN`.
@@ -251,11 +251,14 @@ exception. It now follows the [installed rule](../../CLAUDE.md#reviewer-instance
   a least-privilege hardening trial
   ([`a10c315`](https://github.com/axross/skills/commit/a10c315f8db70b6c051bef7d4ee5754e7065d759),
   axross/skills#840). Its
-  [register entry for that trial](https://github.com/axross/skills/blob/661af6a305457302c44f40e363387d99d9c2b228/docs/operations/agent-skills.md#deviation--claude-app-token-and-the-actions-token-trial)
+  [register entry for that trial](https://github.com/axross/skills/blob/3eac48d9839fdc462571fe762a2ba331bc61a1a8/docs/operations/agent-skills.md#deviation--claude-app-token-and-the-actions-token-trial)
   still records it as Active pending qualification, to be resolved only once
   both the summary and inline-comment paths and their authors are confirmed (read
-  at `661af6a`, unchanged at `46d954f`). The maintainer chose to keep the App
-  token and to record the remaining difference from the installed rule.
+  at `3eac48d`). At that commit upstream moved the trial's evidence from
+  axross/skills#773, now closed, to axross/skills#1033: the summary path is
+  confirmed as `github-actions[bot]` and the inline path is still pending. The
+  maintainer chose to keep the App token and to record the remaining difference
+  from the installed rule.
 - **Scope:** the token of `.github/workflows/claude-review.yaml`.
 - **Adopted by:** the maintainer merged
   [PR #92](https://github.com/axross/claude-loop-template/pull/92); the grounds
@@ -281,7 +284,7 @@ exception. It now follows the [installed rule](../../CLAUDE.md#reviewer-instance
 
 - **Uncovered concern:** `application-security` presents itself as an OWASP Top
   10:2025 lens, and that list's A07 is Authentication Failures, to which the
-  installed coverage table routes no reference. At 661af6a its references cover
+  installed coverage table routes no reference. At 3eac48d its references cover
   secrets, input validation, injection, SSRF, privacy and exposure, and supply
   chain, but not authentication itself. Two rule
   classes any project with a login needs have no home in the installed set:

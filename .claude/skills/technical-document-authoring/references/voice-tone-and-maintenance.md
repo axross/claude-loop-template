@@ -39,56 +39,47 @@ Inclusive phrasing avoids gendered and ableist language, and global-friendly phr
 
 ## Vocabulary Level — CEFR C1 Ceiling
 
-The [Common European Framework of Reference for Languages (CEFR)](https://www.coe.int/en/web/common-european-framework-reference-languages/level-descriptions) classifies language proficiency from A1 (beginner) through C2 (mastery). Most working software engineers who use English as a second language sit between B2 and C1; vocabulary above C1 — rare, literary, or Latinate words that native speakers absorb passively — forces non-native readers to stop and look words up, and often defeats machine translation. Keep working vocabulary at **CEFR C1**.
+The [Common European Framework of Reference for Languages (CEFR)](https://www.coe.int/en/web/common-european-framework-reference-languages/level-descriptions) describes language proficiency from A1 through C2. For general English, this guide sets **C1 as the usual ceiling**. Prefer familiar words that the [primary reader](./audience-and-document-types.md) can understand on the first reading.
 
-Word-level CEFR grading here follows the [Oxford 5000 by CEFR level](https://www.oxfordlearnersdictionaries.com/about/wordlists/cefr), which grades words A1 through C2; words rarer than C2 are simply not on the list. Graded lists occasionally disagree by one level on the same word — where a second list you consult disagrees, write to the lower (more conservative) ceiling.
+When checking a word, start with the [Oxford 3000 and 5000 word lists](https://www.oxfordlearnersdictionaries.com/about/wordlists/cefr). If the entry is absent, record it as **unlisted** and name the list you checked. If you report a CEFR level, cite an entry that explicitly rates the word in the same sense and part of speech as your sentence. A headword with no rating for that sense leaves the sense ungraded.
 
-**The ceiling governs general English only, never terms of art.** Graded lists are built from general-English corpora, so they measure how rare a word is across all writing — not how rare it is in the writing your reader actually does. A word an engineer meets constantly in specifications, code, and review comments is not rare _for that reader_, however a general corpus grades it. `terminate` is what `SIGTERM` means; `paradigm` is the word in "programming paradigm"; `utilization` is what a CPU graph is labelled; `obfuscate` is what a minifier does; `ubiquitous` is the U in Domain-Driven Design's Ubiquitous Language. Replacing any of them with a plainer synonym loses precision instead of gaining clarity, and the substitute reads as though the writer did not know the field.
-
-So apply the ceiling to the words a document could have chosen freely, and exempt the vocabulary the named primary reader is assumed to know (see [audience-and-document-types.md](./audience-and-document-types.md)) — `idempotent`, `eventual consistency`, `mutex`, `epoch`, and the domain words below.
-
-The ceiling is a strong default rather than an absolute: a doc set whose entire readership reads English natively pays less for an above-C1 word than a globally distributed one does. Weigh the deviation deliberately, and hold the ceiling wherever the readership is unknown — which, for anything published beyond one team, it usually is.
+For example, suppose you check the Oxford 3000 and find no entry for `ascertain` in “ascertain whether the migration has started.” Record `ascertain — unlisted in the Oxford 3000`. “Find out whether the migration has started” gives the reader the same task in familiar words. In a dashboard guide, keep `CPU utilization` if that is the metric the reader needs to find. The label lets the reader match the instruction to the dashboard even when the list has no entry for it.
 
 **Guidelines:**
 
-- SHOULD keep word choice at CEFR C1 or below — if a plain everyday alternative carries the same meaning, use it. The test is not "could a native speaker understand this" but "would a B2/C1 reader read it without a dictionary".
-- SHOULD NOT use words above C1 — both explicitly C2-graded words _and_ words rarer than C2 (off-list in the Oxford 5000) count. Off-list words are often _more_ obscure than C2 words, not less; rarity is the harm, not the label.
-- SHOULD prefer Germanic-rooted everyday words over Latinate or literary synonyms even when both sit at C1 — `stop` over `cease`, `try` over `endeavor`, `despite` over `notwithstanding`, each of which the table below grades C1 and therefore allows. C1 is the ceiling, not the target; aim lower when a B1/B2 word fits.
-- MUST NOT treat a domain term of art as a ceiling violation, whatever its CEFR grade — the graded lists measure rarity in general English, not in the reader's field, and a plainer synonym for a precise technical word costs meaning. Check the exempt list below before flagging a word.
+- SHOULD prefer a familiar general-English word when it conveys the intended meaning, even if the original falls within the C1 ceiling.
+- MUST preserve terms of art when a substitution would lose precision. Examples include `idempotent`, `eventual consistency`, `mutex`, `epoch`, and the technical senses in the table below.
 - SHOULD avoid uncommon phrasal verbs and metaphorical idioms (`drill down into`, `roll out`, `iron out`, `shake out`, `walk back`); plain verbs (`investigate`, `release`, `resolve`, `surface`, `revise`) translate cleanly.
 - MAY use the common Latin abbreviations `i.e.`, `e.g.`, and `etc.` freely — they are conventional in technical writing and reliably understood by B2/C1 readers. Rarer Latinisms (`ergo`, `ipso facto`, `inter alia`, `qua`) SHOULD be avoided.
-- SHOULD run unfamiliar word choices through the [Oxford 5000 by CEFR level](https://www.oxfordlearnersdictionaries.com/about/wordlists/cefr) when in doubt; the cost of looking up a word once is far smaller than the cost of every reader looking it up forever.
 
 **Reference:**
 
-The following table pairs general-English offenders with plainer alternatives. Every entry is a word a technical document could have chosen freely — none carries a technical sense a synonym would lose, which is what separates this list from the exempt one after it. The **Level** column gives the CEFR grading where it exists; `above C2` means the word is rarer than the C2 list in the [Oxford 5000](https://www.oxfordlearnersdictionaries.com/about/wordlists/cefr). Rows are grouped from worst (rarest) to best (allowed but plainer alternative exists):
+These alternatives are editorial suggestions for general prose. Choose the one that preserves the meaning of the sentence.
 
-| Avoid                           | Level    | Prefer (plainer)                           |
-| ------------------------------- | -------- | ------------------------------------------ |
-| `ascertain`                     | above C2 | `find out`, `confirm`                      |
-| `myriad`                        | above C2 | `many`, `several`                          |
-| `exacerbate`                    | above C2 | `make worse`                               |
-| `henceforth`, `heretofore`      | above C2 | `from now on`, `until now`                 |
-| `tantamount to`                 | above C2 | `the same as`, `equal to`                  |
-| `ostensibly`                    | above C2 | `apparently`, `seemingly`                  |
-| `aforementioned`                | above C2 | `earlier`, `the previous` (or repeat noun) |
-| `egregious`                     | above C2 | `very bad`, `serious`                      |
-| `panacea`                       | above C2 | `complete fix`, `cure-all`                 |
-| `quintessential`                | above C2 | `typical`, `classic`                       |
-| `esoteric`                      | above C2 | `obscure`, `specialized`                   |
-| `vis-à-vis`                     | above C2 | `compared to`, `in relation to`            |
-| `leverage` (verb)               | above C2 | `use`, `take advantage of`                 |
-| `plethora`                      | C2       | `many`                                     |
-| `endeavor` / `endeavour` (noun) | C2       | `effort`, `attempt`                        |
-| `commence`                      | C1       | `start`, `begin`                           |
-| `albeit`                        | C1       | `although`, `even though`                  |
-| `cease`                         | C1       | `stop`, `end`                              |
-| `endeavor` / `endeavour` (verb) | C1       | `try`                                      |
-| `notwithstanding`               | C1       | `despite`, `even so`                       |
+| Avoid                           | Prefer (plainer)                           |
+| ------------------------------- | ------------------------------------------ |
+| `ascertain`                     | `find out`, `confirm`                      |
+| `myriad`                        | `many`, `several`                          |
+| `exacerbate`                    | `make worse`                               |
+| `henceforth`, `heretofore`      | `from now on`, `until now`                 |
+| `tantamount to`                 | `the same as`, `equal to`                  |
+| `ostensibly`                    | `apparently`, `seemingly`                  |
+| `aforementioned`                | `earlier`, `the previous` (or repeat noun) |
+| `egregious`                     | `very bad`, `serious`                      |
+| `panacea`                       | `complete fix`, `cure-all`                 |
+| `quintessential`                | `typical`, `classic`                       |
+| `esoteric`                      | `obscure`, `specialized`                   |
+| `vis-à-vis`                     | `compared to`, `in relation to`            |
+| `leverage` (verb)               | `use`, `take advantage of`                 |
+| `plethora`                      | `many`                                     |
+| `endeavor` / `endeavour` (noun) | `effort`, `attempt`                        |
+| `commence`                      | `start`, `begin`                           |
+| `albeit`                        | `although`, `even though`                  |
+| `cease`                         | `stop`, `end`                              |
+| `endeavor` / `endeavour` (verb) | `try`                                      |
+| `notwithstanding`               | `despite`, `even so`                       |
 
-The C1 entries are still allowed by the rule, but plainer alternatives exist and SHOULD be preferred.
-
-**Exempt — do not flag these.** Each grades above C1 in general English and is nonetheless standard software-engineering vocabulary, so the ceiling does not reach it. The plainer synonym in the right-hand column of the table above would be wrong here, not merely plainer:
+**Terms of art.** Keep these terms when the document uses the technical sense shown.
 
 | Term of art                | The technical sense that a synonym loses                                                  |
 | -------------------------- | ----------------------------------------------------------------------------------------- |

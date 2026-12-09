@@ -16,9 +16,9 @@ To run the [header checks](./header-checks.md#run-the-validator) on a proposed t
 Suppose a repository uses only the pull request title for its default squash commit message. For a refactor that drops support for a configuration file, use this title.
 
 ```text
-refactor(config)!: stop loading config.local.json
+refactor(config)!: drop config.local.json, move settings to config.json
 ```
 
-In the pull request description, tell users to move their settings from `config.local.json` to `config.json`. If the merger accepts the default message, the title becomes the commit subject and the body is empty. The `!` signals the breaking change in the commit. The migration instructions stay in the pull request description.
+If the merger accepts the default message, the title becomes the entire commit message. The `!` flags the incompatibility, and the subject preserves the migration for the release notes. Use the pull request description for additional context.
 
 The [complete commit in Breaking Changes](./body-and-footers.md#breaking-changes) shows the same change with an unmarked subject, `refactor(config): read settings from a single file`. Its `BREAKING CHANGE:` footer signals the incompatibility and records the migration instructions in the commit.

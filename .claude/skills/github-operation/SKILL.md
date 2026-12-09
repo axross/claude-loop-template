@@ -52,8 +52,8 @@ See [identity-and-targets.md](./references/identity-and-targets.md) for:
 See [body-integrity.md](./references/body-integrity.md) for:
 
 - composing a new issue body or replacing an existing body without losing stored content
-- comparing structured response fields, including the stored body after a write, without changing trailing newlines
-- checking body identity or diagnosing damaged text when a read may be sanitized
+- verifying the exact text of a written issue, pull request or comment and reporting differences when a read may transform the text
+- checking whether a stored canonical plan still matches its approved revision
 - decoding a sanitized read for legibility rather than round-trip fidelity
 - attaching an image or video to an issue, pull request, or comment, and the re-read that follows
 
@@ -66,6 +66,7 @@ See [publication-and-recovery.md](./references/publication-and-recovery.md) for:
 - keeping a secret, token, credential, or internal hostname out of a composed body, comment, title, review, or commit message
 - authorization for the particular write, separate from drafting or plan approval
 - recovering when issue creation returns no number, or when creation is confirmed but required metadata is missing
+- deciding whether a verified body difference warrants a correction on the original target
 - checking partial results or lost responses for other writes before retry, including a non-zero exit after `--attach`
 - deciding whether a timed-out issue closure needs a retry or a verified premature closure warrants reopening
 - verifying new review/comment content and snapshot/diff associations
