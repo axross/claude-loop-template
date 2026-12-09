@@ -542,10 +542,14 @@ Then configure the two fixed pieces:
   post-push review route.
 
   After adapting the workflow, run `bash .github/scripts/tests/test-read-head.sh`.
-  The check accepts the documented adaptations, either credential input and any
-  `--max-turns`, and fails on a change to the head-reading boundary. It also
-  fails on a change to the workflow or job permissions, a checkout input, a
-  second job, or the `--settings` flag or its path. The settings file that the
+  The check accepts the documented adaptations, either credential input, any
+  `--max-turns` and any 40-character commit as the action pin, and fails on a
+  change to the head-reading boundary. It also fails on a change to the workflow
+  or job permissions, a checkout input, a second job, an action reference that
+  is not a 40-character commit, a dropped deny rule, or the `--settings` flag or
+  its path. The adopter keeps the pin current: the template ships no automated
+  updater, and the check does not tell whether the commit belongs to the
+  action's own repository. The settings file that the
   Write Review Settings step writes holds `effortLevel` only, and is where an
   adopter changes the CI reviewer's effort; any other key could widen what the
   reviewer may run. The check is Linux only, and its root-only cases need root
