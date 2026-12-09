@@ -45,7 +45,8 @@ The adopted grant authorizes these actions on its named targets:
 - replying to and resolving that pull request's review threads
 - converting the pull request back to draft, and to ready after the ready gate
 - subscribing to the pull request's activity, once the operator has confirmed
-  watching for the run, and unsubscribing from it
+  watching for the run in the subscribing session's own conversation, and
+  unsubscribing from it
 
 For the operator's watching choice and the conditions for releasing an active
 subscription, follow the [host's waiting procedure](../../CLAUDE.md#waiting-on-a-pull-request).
@@ -67,7 +68,9 @@ The grant excludes these actions:
 
 The adopted grant applies across sessions until the maintainer changes or
 withdraws it. The covered subscribe effect applies only once the operator has
-confirmed watching for the run; the grant never supplies that confirmation.
+confirmed watching for the run in the subscribing session's own conversation, as
+the [Claude Code waiting rule](../../CLAUDE.md#waiting-on-a-pull-request)
+requires; the grant never supplies that confirmation.
 At the review round cap, stop and obtain specific authority
 before requesting another round. Plan approval releases implementation only.
 Meet any additional host requirement for an explicit request at the

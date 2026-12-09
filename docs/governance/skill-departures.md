@@ -126,7 +126,8 @@ status changed, and leaves this index.
   selected route still requires. `loop-engineering` › Resuming and Handoff ›
   Reconstructing State obtains again, in the new session, a request the host
   conditions on an explicit request there, and this project asks no more than
-  that.
+  that for the host-conditioned effects; [the watching entry](#deviation--watching-conditioned-on-the-humans-confirmation)
+  covers watching.
 - **Resolution note:** [Confirming Delivery at the Plan Gate](../../CLAUDE.md#confirming-delivery-at-the-plan-gate)
   and [Subagents Before the Plan Gate](../../CLAUDE.md#subagents-before-the-plan-gate)
   in `CLAUDE.md` now carry the behavior, with a revised plan re-asking only an
@@ -159,7 +160,14 @@ status changed, and leaves this index.
 - **Resolution note:** [Confirming Delivery at the Plan Gate](../../CLAUDE.md#confirming-delivery-at-the-plan-gate)
   and [Waiting on a Pull Request](../../CLAUDE.md#waiting-on-a-pull-request) in
   `CLAUDE.md` now carry the behavior. This entry's body records the behavior
-  superseded at `661af6a`.
+  superseded at `661af6a`. Reassessed at `3eac48d` when `CLAUDE.md` changed the
+  watching question: a fresh session asks watching again in the
+  subscribing session's own conversation where the answer could take effect,
+  because the subscribe tool's usage condition could not be read and is not
+  known to accept an earlier conversation's answer. As of 2026-12-08 no official
+  documentation of that condition was found; reassess when the host documents
+  it. Waiting Bound leaves requiring that consent to project guidance, so the
+  entry stays Resolved.
 
 ### Deviation — reviewer instances that cannot be closed or checked
 
