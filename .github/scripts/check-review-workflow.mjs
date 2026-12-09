@@ -9,9 +9,9 @@
 // by a 40-character lowercase hexadecimal commit, not a tag or a branch; it does not
 // check which commit that is. it also checks that claude_args sets the default
 // permission mode exactly once, that it holds exactly one --settings flag whose value
-// is the runner-temp review settings path, that the
-// action gets exactly one credential input, that nothing but the next flag follows the
-// --allowedTools list (the action adds every value after that flag to the allow list),
+// is the runner-temp review settings path, that the action gets exactly one credential
+// input, that nothing but the next flag follows the --allowedTools list (the action
+// adds every value after that flag to the allow list),
 // and that claude_args holds no #, single quote, backslash, $ or backtick outside
 // double quotes and no quoted span glued to the text beside it, which the action's
 // shell-style split reads in ways the guard does not model. a span ends at the first

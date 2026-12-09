@@ -551,8 +551,8 @@ Then configure the two fixed pieces:
   updater, and the check does not tell whether the commit belongs to the
   action's own repository. The settings file that the Write Review Settings
   step writes holds `effortLevel` only, and is where an adopter changes the CI
-  reviewer's effort; any other key could widen what the reviewer may run. The check is Linux only, and its root-only cases need root
-  or passwordless sudo. Where it cannot run locally, rely on
+  reviewer's effort; any other key could widen what the reviewer may run. The
+  check is Linux only, and its root-only cases need root or passwordless sudo. Where it cannot run locally, rely on
   `review-workflow-check.yaml` in the adapting pull
   request. If the project's default branch is not `main`, change `main` in the
   `push` trigger of `.github/workflows/review-workflow-check.yaml` to match.

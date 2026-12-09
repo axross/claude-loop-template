@@ -54,10 +54,10 @@ a fixed command. When you change the workflow, keep these in place:
   action's own code is pinned: the plugin it loads still comes from its
   marketplace at run time. The pin does not update itself, and the template
   ships no automated updater, so the adopter keeps it current. Run
-  [the check](#check-the-review-workflow) after each bump for the pin's form. A
-  bump can also change the Claude Code version that the action runs, which the
-  check cannot see, so read the Claude Review log of the next review for a
-  denied tool call.
+  [the check](#check-the-review-workflow) after each bump to confirm the pin is
+  still a full commit. A bump can also change the Claude Code version that the
+  action runs, which the check cannot see, so read the Claude Review log of the
+  next review for a denied tool call.
 - **Permission mode.** `--permission-mode default` makes the list strict. The
   action's default is auto mode, where a call outside the list can still run
   after a safety review. Do not add a second mode flag.

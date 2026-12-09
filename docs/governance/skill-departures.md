@@ -246,8 +246,8 @@ exception. It now follows the [installed rule](../../CLAUDE.md#reviewer-instance
   - it reads head files only through the fixed, root-owned head reader;
   - its tools are denied the repository metadata that the action configures,
     process information, and the file-input and attachment forms of its comment
-    command. These rules
-    are one layer, and the entry's counterexample is unchanged.
+    command. These rules are one layer, and the entry's counterexample is
+    unchanged.
 - **Why:** a different token changes the posting identity; the App token posts
   as `claude[bot]`, as the template's own review summary on
   [PR #103](https://github.com/axross/claude-loop-template/pull/103#issuecomment-7487624920)
