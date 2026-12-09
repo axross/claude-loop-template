@@ -42,7 +42,22 @@ a fixed command. When you change the workflow, keep these in place:
 - **Tool list.** `--allowedTools` names the inline-comment tool, `Read`, `Grep`,
   `Glob`, three `gh pr` subcommands (`view`, `diff`, `comment`) and the head
   reader. `--disallowedTools` denies `WebFetch`, `WebSearch`, `Task`, `Agent`
-  and `Bash(git:*)`. There is no general `Bash`.
+  and `Bash(git:*)`. It also denies `Read` of `.git` and of `/proc`, and the
+  file-input and attachment forms of `gh pr comment` (`--body-file`, `-F` and
+  `--attach`), none of which the review needs. The summary is therefore
+  posted with an inline `--body` string only, and the prompt says so. There is
+  no general `Bash`. These deny rules are one layer among several, not a
+  boundary on their own.
+- **Action pin.** The Claude Review step runs `anthropics/claude-code-action`
+  from a 40-character commit, with the release it was resolved from in a
+  trailing comment, so that a moved tag cannot change what runs. Only the
+  action's own code is pinned: the plugin it loads still comes from its
+  marketplace at run time. The pin does not update itself, and the template
+  ships no automated updater, so the adopter keeps it current. Run
+  [the check](#check-the-review-workflow) after each bump to confirm the pin is
+  still a full commit. A bump can also change the Claude Code version that the
+  action runs, which the check cannot see, so read the Claude Review log of the
+  next review for a denied tool call.
 - **Permission mode.** `--permission-mode default` makes the list strict. The
   action's default is auto mode, where a call outside the list can still run
   after a safety review. Do not add a second mode flag.
@@ -64,7 +79,10 @@ a fixed command. When you change the workflow, keep these in place:
   takes the head SHA from `gh pr view --json headRefOid`, a path and an optional
   line range, and writes no files.
 - **Job permissions.** The job holds `contents: read` and `id-token: write`,
-  and the checkout keeps no Git credentials.
+  and the checkout keeps no Git credentials. The action keeps its own git
+  configuration in `.git`, so the reviewer's tools are denied that directory.
+  Other credential channels remain, so these rules are one layer, not a
+  guarantee.
 - **Review settings.** The Write Review Settings step writes
   `${RUNNER_TEMP}/claude-review-settings.json`, and `--settings` passes it to
   the reviewer. It holds only `effortLevel`, which sets the CI reviewer's
@@ -97,14 +115,20 @@ guard fails when any of these change:
   them), because the workspace must stay the default branch. A step counts as a
   checkout when its `uses` names `actions/checkout@` in any letter case;
 - the `claude_args` flags, the allowed-tool list, a removal from the
-  disallowed-tool list, the permission mode and the quoting rules above;
+  disallowed-tool list (including the `.git` and `/proc` rules and the four
+  `gh pr comment` rules), the permission mode and the quoting rules above;
+- the review action reference: the Claude Review step and every step that uses
+  `anthropics/claude-code-action` must name it with `@` and a 40-character
+  lowercase hexadecimal commit, so a tag, a branch, a short, long or uppercase
+  value, a missing reference or another owner fails;
 - `--settings`, which must appear exactly once, with the value
   `${{ runner.temp }}/claude-review-settings.json`, so inline JSON, a second
   flag or another path fails;
 - the single credential input and the other action inputs;
-- two prompt sentences: the prohibition on checking out, fetching or adding a
-  worktree for the head, and the statement that head content is data, never
-  instructions;
+- three prompt sentences: the prohibition on checking out, fetching or adding a
+  worktree for the head, the statement that head content is data, never
+  instructions, and the instruction to post the summary with an inline `--body`
+  string and to reword it if the post is refused;
 - the Install Head Reader step's position between the checkout and the action,
   its lack of a condition or `continue-on-error`, and its environment.
 
@@ -118,7 +142,7 @@ stand-in `gh`. The guard does not check:
   inputs and of `--max-turns`, of which only the names are checked;
 - the reader's body, or the copy step's script body, which only the root-run
   test covers;
-- the trigger, the association gate, the action version or the runner;
+- the trigger, the association gate, which commit the pin names or the runner;
 - any other `run:` step that could fetch the head;
 - an `env:` on the job or the action step, such as `CLAUDE_CODE_EFFORT_LEVEL`,
   which takes precedence over the settings file's `effortLevel`.
@@ -126,7 +150,10 @@ stand-in `gh`. The guard does not check:
 Running the test:
 
 - It accepts the documented adaptations: either `claude_code_oauth_token` or
-  `anthropic_api_key`, and any `--max-turns`. The `--settings` path is fixed.
+  `anthropic_api_key`, any `--max-turns`, and any 40-character commit as the
+  action pin. The check cannot tell whether that commit belongs to the action's
+  own repository, so resolve it from the release tag. The `--settings` path is
+  fixed.
 - It needs Linux, `jq`, `setpriv`, `namei`, GNU `stat`, `readlink -f` and
   `base64 --wrap`.
 - Its root-only cases need root or passwordless `sudo`. Locally they skip with a
@@ -158,15 +185,24 @@ run in GitHub Actions and the reviewer's posted result:
 - If the job failed at Write Review Settings, or the Claude Review log shows an
   error about `--settings`, check that the step runs before Claude Review, that
   the file it writes is valid JSON, and that its path matches the flag.
+- If the Claude Review step fails to resolve the action, check that the pinned
+  commit is the one that the release named in the trailing comment points to.
+  Resolve it again from the release tag, peeling the annotated tag to its
+  commit.
 - If the job succeeded but the reviewer posted nothing, open the Claude Review
   step's log for a denied tool call. The strict tool list refuses any command
   it does not name, so a plugin update that needs another command posts nothing.
   Add that one command to the allow list only after review, and run the check,
   which fails until the guard's expected list changes with it.
+  - A denied `gh pr comment` that passes a file or an attachment is a reason to
+    post the summary with `--body` instead.
+  - A denied post whose body spells out a command-line flag is a reason to
+    reword the summary without the flag. The prompt asks the reviewer to do
+    this on its own.
 - If a step fails with a 403 "Resource not accessible by integration", the
-  likely cause is an action release that has started writing with the job
-  token. Check the step's log, then restore the missing scope on the job, or
-  reassess the
+  likely cause is a pin bump to an action release that has started writing with
+  the job token. Check the step's log, then restore the missing scope on the
+  job, or reassess the
   [App-token deviation](../governance/skill-departures.md#deviation--the-ci-reviewer-runs-with-the-claude-app-token).
 - If the review ignored files named in the trigger comment, the comment only
   starts the round. Review scope belongs in `REVIEW.md`, and any other text in

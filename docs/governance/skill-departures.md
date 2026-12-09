@@ -264,7 +264,11 @@ exception. It now follows the [installed rule](../../CLAUDE.md#reviewer-instance
     persists no credentials;
   - the reviewer runs under a strict tool list, with no general shell and no
     Git;
-  - it reads head files only through the fixed, root-owned head reader.
+  - it reads head files only through the fixed, root-owned head reader;
+  - its tools are denied the repository metadata that the action configures,
+    process information, and the file-input and attachment forms of its comment
+    command. These rules are one layer, and the entry's counterexample is
+    unchanged.
 - **Why:** a different token changes the posting identity; the App token posts
   as `claude[bot]`, as the template's own review summary on
   [PR #103](https://github.com/axross/claude-loop-template/pull/103#issuecomment-7487624920)
@@ -284,7 +288,9 @@ exception. It now follows the [installed rule](../../CLAUDE.md#reviewer-instance
 - **Adopted by:** the maintainer merged
   [PR #92](https://github.com/axross/claude-loop-template/pull/92); the grounds
   were revised by the change that
-  [#104](https://github.com/axross/claude-loop-template/issues/104) tracks.
+  [#104](https://github.com/axross/claude-loop-template/issues/104) tracks and
+  by the change that
+  [#107](https://github.com/axross/claude-loop-template/issues/107) tracks.
 - **Reassess when:**
   - axross/skills' entry "Deviation — Claude App token and the Actions token
     trial" in `docs/operations/agent-skills.md` changes status, whether it is
