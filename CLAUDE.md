@@ -118,10 +118,9 @@ other answers narrow it:
     as a boundary; reassess when the host documents that condition, as
     [the watching entry](./docs/governance/skill-departures.md#deviation--watching-conditioned-on-the-humans-confirmation)
     records. A decline recorded by an earlier session is asked again too, so
-    that this conversation's answer governs the session, by the maintainer's
-    choice in [issue #106](https://github.com/axross/claude-loop-template/issues/106).
-    While the answer is pending, `loop-engineering` Post-Push Review and
-    Readiness › Waiting Bound governs.
+    that this conversation's answer governs the session. While the answer is
+    pending, `loop-engineering` Post-Push Review and Readiness › Waiting Bound
+    governs.
 - MUST, in that fresh-session prompt, keep these limits:
   - Do not re-ask other effects that run state covers with evidence, such as
     the review route.
@@ -195,10 +194,10 @@ activity subscription is the route:
   state from an earlier session, or the settings allow-list for the two tools,
   is not that confirmation. First reconcile any existing subscription recorded
   in run state, so that no second one is created. A subscription an earlier
-  session armed stays only on an affirmative answer in this conversation;
-  otherwise release it, including while that answer is pending, after a
-  decline, and when the question is never asked. Reconciling and unsubscribing
-  never wait for the answer.
+  session armed is released while that answer is pending, after a decline, and
+  when the question is never asked; subscribe again only on an affirmative
+  answer in this conversation. Reconciling and unsubscribing never wait for the
+  answer.
 - When the human withdraws consent, call
   `mcp__claude-code-remote__unsubscribe_pr_activity` at once.
 - Call `mcp__claude-code-remote__unsubscribe_pr_activity` at each stop the

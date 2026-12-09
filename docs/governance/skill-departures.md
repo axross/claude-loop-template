@@ -31,11 +31,12 @@ confirmation, the explicit request asked again, watching conditioned on the
 human's confirmation, and reviewer instances that cannot be closed or checked,
 together with their bookmark lines in `docs/operations/agent-skills.md`: the
 installed skills no longer conflict with the behavior they record, and an
-adopter has no history of them to keep. Before deleting the watching entry,
-keep its reassess trigger, that the host documents the subscribe tool's usage
-condition, where `CLAUDE.md`'s fresh-session guideline already dates it. Update any other reader of a deleted
-entry. Keep the CI reviewer's App-token entry for as long as the project keeps
-the CI reviewer workflow, which INIT never deletes, and replace its adoption
+adopter has no history of them to keep. The `CLAUDE.md` fresh-session
+guideline keeps the watching entry's reassess trigger, the host documenting the
+subscribe tool's usage condition; when deleting the entry, drop only that
+guideline's link to it. Update any other reader of a deleted entry. Keep the
+CI reviewer's App-token entry for as long as the project keeps the CI reviewer
+workflow, which INIT never deletes, and replace its adoption
 locator and its PR #103 example link, which is template evidence. Replace each
 remaining entry's adoption locator with the pull request in which your
 maintainer adopted it. Keep the `application-security` gap while the project
@@ -168,12 +169,15 @@ status changed, and leaves this index.
   subscribing session's own conversation where the answer could take effect,
   because the subscribe tool's usage condition could not be read and is not
   known to accept an earlier conversation's answer. As of 2026-12-08 no official
-  documentation of that condition was found. The re-ask rests on two installed
+  documentation of that condition was found. The re-ask rests on installed
   rules: `loop-engineering` › Run State and Reporting › Scoped Operation Grants
-  performs a carried grant only when the current host's conditions hold, and
-  Resuming and Handoff › Reconstructing State treats missing evidence as
-  unknown, so an unread condition is not a satisfied one. Asking again after a
-  recorded decline is the maintainer's choice in
+  keeps a tool's own usage conditions as boundaries that no grant overrides, and
+  Resuming and Handoff › Reconstructing State, read as covering an unread
+  condition, treats missing evidence as unknown. Post-Push Review and Readiness
+  › Waiting Bound makes the consent that project guidance requires a condition
+  separate from any grant, applying even with a verified standing grant, so
+  asking for it is not re-asking an effect a valid grant covers. Asking again
+  after a recorded decline is the maintainer's choice in
   [issue #106](https://github.com/axross/claude-loop-template/issues/106).
   Waiting Bound leaves requiring that consent to project guidance, so the entry
   stays Resolved.
