@@ -117,6 +117,17 @@ After a request to close an umbrella issue times out, read that repository and i
 
 Suppose the issue history confirms the driver's premature closure, the final slice is still open and the human instructed that the umbrella remain open until all slices merge. Match the repository and issue, check that it is still closed and verify authority to **reopen** it. If the human explicitly granted reopening that issue, reopen the existing issue, preserve its timeline and separately re-read its state to verify it is open. If the grant covers only status-field edits, report the discrepancy and obtain reopening authority. A challenge about the closure alone supplies no corrective grant.
 
+### Correct a Verified Body Difference
+
+If the original write is uncertain, use the lookup procedure above. Once a faithful read confirms a difference on the original object, its current state determines whether a correction is still needed.
+
+**Guidelines:**
+
+- MUST check that the grant covers the corrective operation on the original target. Preserve append-only history where required, using a follow-up on that target only when its publication is authorized.
+- MUST re-read the current field faithfully and inspect relevant follow-ups before editing or posting a correction. Reconcile intervening changes, preserve unrelated content and skip publication if an edit or follow-up has already resolved the discrepancy.
+- MUST fit any correction within the remaining host and applicable change-loop recovery limits. Do not repeat the identical write that produced the difference. Verify the correction through a [separate read](./body-integrity.md#obtain-and-compare-stored-bytes).
+- MUST stop recovery and report the remaining difference or missing evidence when the budget is exhausted, the corrected text shows further unexplained drift, or the outcome remains uncertain.
+
 ## Preserve Review and History Boundaries
 
 An in-session review lands as the operator's own review. It cannot manufacture the human's approval or become an independent bot review. GitHub also rejects APPROVE and REQUEST_CHANGES on a pull request authored by the same identity.

@@ -31,9 +31,12 @@ confirmation, the explicit request asked again, watching conditioned on the
 human's confirmation, and reviewer instances that cannot be closed or checked,
 together with their bookmark lines in `docs/operations/agent-skills.md`: the
 installed skills no longer conflict with the behavior they record, and an
-adopter has no history of them to keep. Update any other reader of a deleted
-entry. Keep the CI reviewer's App-token entry for as long as the project keeps
-the CI reviewer workflow, which INIT never deletes, and replace its adoption
+adopter has no history of them to keep. The `CLAUDE.md` fresh-session
+guideline keeps the watching entry's reassess trigger, the host documenting the
+subscribe tool's usage condition; when deleting the entry, drop only that
+guideline's link to it. Update any other reader of a deleted entry. Keep the
+CI reviewer's App-token entry for as long as the project keeps the CI reviewer
+workflow, which INIT never deletes, and replace its adoption
 locator and its PR #103 example link, which is template evidence. Replace each
 remaining entry's adoption locator with the pull request in which your
 maintainer adopted it. Keep the `application-security` gap while the project
@@ -126,7 +129,8 @@ status changed, and leaves this index.
   selected route still requires. `loop-engineering` › Resuming and Handoff ›
   Reconstructing State obtains again, in the new session, a request the host
   conditions on an explicit request there, and this project asks no more than
-  that.
+  that for the host-conditioned effects; [the watching entry](#deviation--watching-conditioned-on-the-humans-confirmation)
+  covers watching.
 - **Resolution note:** [Confirming Delivery at the Plan Gate](../../CLAUDE.md#confirming-delivery-at-the-plan-gate)
   and [Subagents Before the Plan Gate](../../CLAUDE.md#subagents-before-the-plan-gate)
   in `CLAUDE.md` now carry the behavior, with a revised plan re-asking only an
@@ -150,8 +154,9 @@ status changed, and leaves this index.
   confirmed, the installed waiting rule applied as installed, including its ban
   on a scheduled check-in beside a subscription.
 - **Adopted by:** the maintainer merged [PR #80](https://github.com/axross/claude-loop-template/pull/80).
-- **Reassess when:** the installed section changes, or `CLAUDE.md` changes the
-  watching question.
+- **Reassess when:** the installed section changes, `CLAUDE.md` changes the
+  watching question, or the host documents the subscribe tool's usage
+  condition.
 - **Status:** Resolved at `661af6a`. `loop-engineering` › Post-Push Review and
   Readiness › Waiting Bound now uses the subscription route when available and
   permitted, keeps it off when the human declines, and requires the human's
@@ -159,7 +164,23 @@ status changed, and leaves this index.
 - **Resolution note:** [Confirming Delivery at the Plan Gate](../../CLAUDE.md#confirming-delivery-at-the-plan-gate)
   and [Waiting on a Pull Request](../../CLAUDE.md#waiting-on-a-pull-request) in
   `CLAUDE.md` now carry the behavior. This entry's body records the behavior
-  superseded at `661af6a`.
+  superseded at `661af6a`. Reassessed at `3eac48d` when `CLAUDE.md` changed the
+  watching question: a fresh session asks watching again in the
+  subscribing session's own conversation where the answer could take effect,
+  because the subscribe tool's usage condition could not be read and is not
+  known to accept an earlier conversation's answer. As of 2026-12-08 no official
+  documentation of that condition was found. The re-ask rests on installed
+  rules: `loop-engineering` › Run State and Reporting › Scoped Operation Grants
+  keeps a tool's own usage conditions as boundaries that no grant overrides, and
+  Resuming and Handoff › Reconstructing State, read as covering an unread
+  condition, treats missing evidence as unknown. Post-Push Review and Readiness
+  › Waiting Bound makes the consent that project guidance requires a condition
+  separate from any grant, applying even with a verified standing grant, so
+  asking for it is not re-asking an effect a valid grant covers. Asking again
+  after a recorded decline is the maintainer's choice in
+  [issue #106](https://github.com/axross/claude-loop-template/issues/106).
+  Waiting Bound leaves requiring that consent to project guidance, so the entry
+  stays Resolved.
 
 ### Deviation — reviewer instances that cannot be closed or checked
 
@@ -231,7 +252,7 @@ exception. It now follows the [installed rule](../../CLAUDE.md#reviewer-instance
 ### Deviation — the CI reviewer runs with the Claude App token
 
 - **Installed rule:** `code-review` › Posted and CI Reviews › Running a Reviewer
-  Safely in CI, checked at 661af6a. It asks for least-privilege credentials:
+  Safely in CI, checked at 3eac48d. It asks for least-privilege credentials:
   read code, write review comments, never write contents.
 - **Counterexample:** the reviewer's `gh` calls run under the Claude App token
   that claude-code-action mints and exports as `GITHUB_TOKEN` and `GH_TOKEN`.
@@ -251,11 +272,14 @@ exception. It now follows the [installed rule](../../CLAUDE.md#reviewer-instance
   a least-privilege hardening trial
   ([`a10c315`](https://github.com/axross/skills/commit/a10c315f8db70b6c051bef7d4ee5754e7065d759),
   axross/skills#840). Its
-  [register entry for that trial](https://github.com/axross/skills/blob/661af6a305457302c44f40e363387d99d9c2b228/docs/operations/agent-skills.md#deviation--claude-app-token-and-the-actions-token-trial)
+  [register entry for that trial](https://github.com/axross/skills/blob/3eac48d9839fdc462571fe762a2ba331bc61a1a8/docs/operations/agent-skills.md#deviation--claude-app-token-and-the-actions-token-trial)
   still records it as Active pending qualification, to be resolved only once
   both the summary and inline-comment paths and their authors are confirmed (read
-  at `661af6a`, unchanged at `46d954f`). The maintainer chose to keep the App
-  token and to record the remaining difference from the installed rule.
+  at `3eac48d`). At that commit upstream moved the trial's evidence from
+  axross/skills#773, now closed, to axross/skills#1033: the summary path is
+  confirmed as `github-actions[bot]` and the inline path is still pending. The
+  maintainer chose to keep the App token and to record the remaining difference
+  from the installed rule.
 - **Scope:** the token of `.github/workflows/claude-review.yaml`.
 - **Adopted by:** the maintainer merged
   [PR #92](https://github.com/axross/claude-loop-template/pull/92); the grounds
@@ -281,7 +305,7 @@ exception. It now follows the [installed rule](../../CLAUDE.md#reviewer-instance
 
 - **Uncovered concern:** `application-security` presents itself as an OWASP Top
   10:2025 lens, and that list's A07 is Authentication Failures, to which the
-  installed coverage table routes no reference. At 661af6a its references cover
+  installed coverage table routes no reference. At 3eac48d its references cover
   secrets, input validation, injection, SSRF, privacy and exposure, and supply
   chain, but not authentication itself. Two rule
   classes any project with a login needs have no home in the installed set:

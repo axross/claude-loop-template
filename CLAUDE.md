@@ -51,10 +51,13 @@ This is a conditional prompt that the project adopts under
 `professional-behavior` Asking the Human › Decisions in One Prompt. The
 adoption act is the maintainer's merge of
 [PR #79](https://github.com/axross/claude-loop-template/pull/79), of
-[PR #80](https://github.com/axross/claude-loop-template/pull/80) and of the
-change that records this refresh, which
-[issue #102](https://github.com/axross/claude-loop-template/issues/102)
-tracks. The adoption takes effect on that last merge.
+[PR #80](https://github.com/axross/claude-loop-template/pull/80), of the
+change that
+[issue #102](https://github.com/axross/claude-loop-template/issues/102) tracks,
+and of the change that
+[issue #106](https://github.com/axross/claude-loop-template/issues/106) tracks,
+which amends the prompt's fresh-session behavior. The adoption takes effect on
+that last merge.
 <!-- INIT: replace this paragraph's adoption evidence with your own maintainer's adoption pull request, and keep the adoption-act wording. The template's pull requests and tracking issue are not your project's evidence. -->
 
 Each question's text MUST show the human what it depends on:
@@ -86,26 +89,44 @@ other answers narrow it:
 - **Route declined.** The pull request stays draft and the post-push review gate
   is reported unmet.
 - **Watching.** This project's guidance requires the human's consent for the
-  run before subscribing. `loop-engineering` Post-Push Review and Readiness ›
-  Waiting Bound governs declined, pending and withdrawn consent as installed.
+  run, given in the subscribing session's own conversation, before subscribing.
+  `loop-engineering` Post-Push Review and Readiness › Waiting Bound governs
+  declined, pending and withdrawn consent as installed.
 
 **Guidelines:**
 
 - MUST re-ask plan approval with every revised plan. The prompt lists the
   earlier answers that still hold; `loop-engineering` Run State and Reporting ›
   Scoped Operation Grants says what carries forward.
-- MUST, in a fresh session whose own conversation lacks the confirmation, ask
-  once, before the first operation the host conditions on it, for every effect
-  the host conditions on an explicit request in this conversation. This holds
-  even when run state records the earlier answer and even when the run is
-  already past push, because a recorded answer does not stand in for the host's
-  condition (`loop-engineering` Resuming and Handoff › Reconstructing State, the
-  resumed-request example). The prompt does not re-ask other effects that run
-  state covers with evidence, such as the review route or a watching answer
-  carried with its human-evidence locator; a watching answer without that
-  locator is asked.
+- MUST, in a fresh session, ask once in that session's own conversation, before
+  the first operation each answer governs, for each of the next two items whose
+  answer that conversation lacks. This holds even when run state records an
+  earlier answer and even when the run is already past push.
+  - Each effect the host conditions on an explicit request, such as opening the
+    pull request or spawning a subagent. A recorded answer does not stand in for
+    the host's condition (`loop-engineering` Resuming and Handoff ›
+    Reconstructing State, the resumed-request example).
+  - Watching, only when all of these hold: the pull request is open, or this
+    session will open it under a pull-request delivery answer; the run has not
+    reached a stop that Waiting Bound names; and the host provides the
+    subscribe tool. Ask it in the delivery question's prompt when that question
+    is asked, otherwise before the push that opens the pull request, or at
+    resumption when the pull request is already open. As of 2026-12-08 the
+    subscribe tool's usage condition could not be read and is not known to
+    accept an earlier conversation's answer, and `loop-engineering` Run State
+    and Reporting › Scoped Operation Grants keeps a tool's own usage condition
+    as a boundary; reassess when the host documents that condition, as
+    [the watching entry](./docs/governance/skill-departures.md#deviation--watching-conditioned-on-the-humans-confirmation)
+    records. A decline recorded by an earlier session is asked again too, so
+    that this conversation's answer governs the session. While the answer is
+    pending, `loop-engineering` Post-Push Review and Readiness › Waiting Bound
+    governs.
+- MUST, in that fresh-session prompt, keep these limits:
+  - Do not re-ask other effects that run state covers with evidence, such as
+    the review route.
   - Omit plan approval only when approval is recorded for the current revision.
-    At an awaiting-approval boundary, the full prompt applies.
+    At an awaiting-approval boundary, the full prompt applies, with the watching
+    item still subject to its three conditions.
 - MUST NOT stop after push to ask about the pull request. Asking at resumption
   is recovery, not such a stop.
 
@@ -166,10 +187,17 @@ The rest of that section applies as installed.
 Waiting Bound). Where the host provides the two tools below, the pull request
 activity subscription is the route:
 
-- After the pull request opens, and only when the human confirmed watching for
-  this run, call `mcp__claude-code-remote__subscribe_pr_activity`. First
-  reconcile any existing subscription recorded in run state, so that no second
-  one is created.
+- After the pull request opens, and only when the human confirmed watching in
+  the subscribing session's own conversation (at the plan gate, when the
+  fresh-session guideline asks, or unprompted), call
+  `mcp__claude-code-remote__subscribe_pr_activity`. An answer recorded in run
+  state from an earlier session, or the settings allow-list for the two tools,
+  is not that confirmation. First reconcile any existing subscription recorded
+  in run state, so that no second one is created. A subscription an earlier
+  session armed is released while that answer is pending, after a decline, and
+  when the question is never asked; subscribe again only on an affirmative
+  answer in this conversation. Reconciling and unsubscribing never wait for the
+  answer.
 - When the human withdraws consent, call
   `mcp__claude-code-remote__unsubscribe_pr_activity` at once.
 - Call `mcp__claude-code-remote__unsubscribe_pr_activity` at each stop the

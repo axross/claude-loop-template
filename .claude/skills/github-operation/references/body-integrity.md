@@ -1,6 +1,6 @@
 # Body Integrity
 
-Apply this reference before replacing a GitHub body, comparing its identity, or diagnosing damaged text. Readability does not establish stored-byte fidelity.
+Apply this reference when verifying a written issue, pull request or comment, replacing its body, or checking a stored plan's identity.
 
 ## Protect the Whole Body
 
@@ -35,14 +35,25 @@ If the sanctioned channel cannot supply the needed fidelity, qualify another rea
 
 The original evidence for these candidates was unauthenticated public-repository reads, not private access or writes. A route that worked then is only a candidate now. Git and content hosts can be addressed by a content revision; body endpoints need the comparison discipline below.
 
-An extractor often adds a newline and shell command substitution strips trailing newlines. Comparing either stdout with a stored field can report a false mismatch or hide one. HTML-entity decoding used by a change loop for plan identity is a separate, consumer-owned rule, not transport normalization.
+An extractor often adds a newline and shell command substitution strips trailing newlines. Comparing either stdout with a stored field can report a false mismatch or hide one. HTML-entity decoding for plan identity, where the governing plan rules require it, happens after the stored-field comparison.
 
 **Guidelines:**
 
 - MUST establish the route's current access and fidelity before relying on it; a past success or failure does not settle this session's case.
-- MUST compare exact structured response fields with the intended text, not an extractor's stdout or a shell capture, without whitespace or line-ending normalization.
+- MUST retain the exact submitted text. After the write, independently fetch the current body field for the resolved issue, pull request or individual comment. Identify the repository and object by ID or URL, including the comment's own ID or URL when applicable.
+- MUST compare the full structured field with the submitted text byte for byte, preserving trailing newlines, line endings, Unicode and Markdown delimiters.
 - MUST re-read the current body before replacement and reconcile any intervening change rather than overwriting another actor's work.
-- MUST apply [publication-and-recovery.md](./publication-and-recovery.md) to read back a body write; if fidelity cannot be established, report an unverified result rather than success.
+
+### Report What the Read Establishes
+
+A faithful read might show that a submitted URL of `https://example.org/guide` is stored as `` `https://example.org/guide` ``, including the backticks. In another body an attribution line may have been replaced by a footer. Even the apparent removal of U+200B (ZERO WIDTH SPACE) can depend on the reader. A connector that drops that character can display a match while hiding an extra stored character, or display a mismatch while the stored body is intact.
+
+**Guidelines:**
+
+- MUST identify the target and read route in the report. For a faithful read, record exact agreement or describe each difference between submitted and stored text, including changes alongside a recognizable pattern. Quote the affected spans where safe or name invisible code points. Attribute a change to a particular layer only with separate evidence.
+- MUST report what a transforming read displayed, whether agreement or disagreement, and identify the reader's limitation. Until a permitted faithful read settles the comparison, keep stored fidelity unknown and make no corrective write.
+- MUST assess a confirmed difference under [body correction](./publication-and-recovery.md#correct-a-verified-body-difference). Only a [qualified attachment write](#attach-images-and-videos) allows the intended attachment differences described below.
+- MUST derive a canonical plan's revision from faithful stored text using the governing plan rules for content boundaries and normalization. Hold approval-dependent work while identity is unknown. If the canonical revision differs from the approved revision, obtain approval for the new revision before dependent work.
 
 ## Attach Images and Videos
 
@@ -53,4 +64,4 @@ An `--attach` write, once [qualified](./channel-selection.md#qualify-attachment-
 - MUST build the body file for an `edit` from the byte-faithful stored body, not from a sanitized read.
 - SHOULD place a visual that belongs beside specific content as a relative reference in the body, and attach unreferenced visuals in a comment rather than appended to the body.
 - MUST NOT attach into a body that holds a canonical plan, whose identity a change loop derives from its stored bytes: a rewrite or append changes the plan. Attach in a comment instead.
-- MUST re-read the stored body after any `--attach` write under the comparison rules above, and accept as differences only the relative-reference to `user-attachments` URL rewrites and the appended attachments.
+- MUST re-read the stored body after any `--attach` write. Accept only the intended relative-reference rewrites to the uploaded `user-attachments` URLs or the intended appended attachments. Report every other difference under the comparison rules above.
