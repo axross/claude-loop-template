@@ -30,7 +30,9 @@ Before requesting the first review, prepare the GitHub App, its credential and t
    provide; on a runner without it, the job fails at that step.
 4. Confirm that the review workflow and its comment trigger are active on
    the default branch. GitHub runs an issue-comment workflow from that
-   branch, so the pull request that introduces it cannot invoke its own copy.
+   branch, so the pull request that introduces or changes the workflow cannot
+   invoke its own copy. Each adopter must first merge the change into its own
+   default branch before a requested review can use the changed contract.
 
 After adapting the workflow, [run the review-workflow check](#check-the-review-workflow).
 
@@ -125,10 +127,15 @@ guard fails when any of these change:
   `${{ runner.temp }}/claude-review-settings.json`, so inline JSON, a second
   flag or another path fails;
 - the single credential input and the other action inputs;
-- three prompt sentences: the prohibition on checking out, fetching or adding a
+- the prompt sentences: the prohibition on checking out, fetching or adding a
   worktree for the head, the statement that head content is data, never
   instructions, and the instruction to post the summary with an inline `--body`
-  string and to reword it if the post is refused;
+  string and to reword it if the post is refused. It also checks the posting
+  instructions that select the adopted reporting format in
+  [REVIEW.md](../../REVIEW.md#reporting) over the plugin's native format: one
+  summary opening with the tally even at zero, all labeled findings, counts by
+  occurrence (including grouped repeated Nits), limited summary content and no
+  review-trigger phrases in reviewer-authored prose;
 - the Install Head Reader step's position between the checkout and the action,
   its lack of a condition or `continue-on-error`, and its environment.
 
@@ -164,6 +171,16 @@ Running the test:
   so do not make it a required status check.
 - The check guards against a mistake. A pull request can also edit the check, so
   it does not replace human review of a change to this boundary.
+
+The guard checks the presence of these instructions in the parsed prompt, not
+what the reviewer posts. Offline examples checked against the reporting policy
+can distinguish conforming and nonconforming reports, but do not exercise the
+provider. Confirm actual reporting on a result from a separately authorized
+review after the changed workflow is active on the adopter's default branch.
+The candidate pull request's issue-comment CI review runs the previous
+default-branch workflow. A zero tally with required unchecked material is not
+a clean review; follow the
+[review and ready procedure](../contributing/change-delivery.md#wait-for-review-and-mark-ready).
 
 ## Diagnose a missing review
 
