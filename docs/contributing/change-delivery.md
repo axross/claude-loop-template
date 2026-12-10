@@ -17,7 +17,10 @@ Independent reviewers apply [the repository's review policy](../../REVIEW.md).
 ## Start a change
 
 Describe the change to Claude Code to start the loop. Record the plan on the
-tracking issue and obtain human approval before implementation. Follow the
+tracking issue. Obtain qualifying [plan review](../../.claude/skills/loop-engineering/references/plan-review.md)
+of the current plan before ordinary human approval, and both before
+implementation. If review remains unmet, hand back the output and gap without
+dependent work. Follow the
 [Claude Code plan gate](../../CLAUDE.md#confirming-delivery-at-the-plan-gate)
 for the operator's delivery and watching choices.
 
@@ -27,8 +30,9 @@ a pushed change that has no open pull request.
 
 ## When pre-push review cannot run
 
-Pre-push review is required. If the reviewer is unavailable or the operator
-selects “pull request without subagents”, use the
+Pre-push review is required before the first push. Without qualifying
+completion evidence, the gate remains unmet. If the reviewer is unavailable or
+the operator selects “pull request without subagents”, use the
 [authorized-draft exception](../../.claude/skills/loop-engineering/references/pre-push-review.md#checkpoint-qualification)
 only if the operator authorized publication at the plan gate. When the exception applies, follow these steps:
 
@@ -78,11 +82,18 @@ before interpreting its silence.
 Use [Claude Code's waiting procedure](../../CLAUDE.md#waiting-on-a-pull-request)
 while CI and review are outstanding. The [waiting bound](../../.claude/skills/loop-engineering/references/post-push-review.md#waiting-bound)
 sets the conditions for ending the wait. Apply the [ready gate](../../.claude/skills/loop-engineering/references/post-push-review.md#ready-gate)
-before marking the pull request ready. If pre-push review was unavailable,
-the [authorized-draft exception](#when-pre-push-review-cannot-run) still applies.
+before marking the pull request ready: a qualifying, completed posted post-push
+review must cover the current change, its findings must have converged, and
+the remaining ready conditions must hold. A review request is not completion.
+If pre-push review was unavailable, the
+[authorized-draft exception](#when-pre-push-review-cannot-run) still applies.
 A successful delivery run ends at ready. Only the maintainer merges.
 
 If the run ends without reaching ready, as under the
 [authorized-draft exception](#when-pre-push-review-cannot-run) or after the
 post-push route was declined, unsubscribe from the pull request's activity in
 the same turn as the report that ends the run, if the run subscribed.
+
+In each phase or completion report, including a stopped or refused path,
+the driver identifies the status and evidence of all three reviews using
+[Phase Reporting](../../.claude/skills/loop-engineering/references/phase-reporting.md).

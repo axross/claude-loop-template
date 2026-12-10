@@ -57,21 +57,28 @@ session and tell it to.
 
 1. **Plan** — reads the issue and its thread, asks you the product and scope
    questions the spec leaves open, and rewrites the issue body into a
-   reviewable plan with acceptance criteria. It then **always stops for your
-   approval**: nothing gets built until you review the plan and resume.
+   reviewable plan with acceptance criteria. It obtains qualifying independent
+   review of the current plan before asking for your ordinary approval:
+   nothing gets built until both gates are met. If plan review remains unmet,
+   the run hands back the plan and gap without implementing.
 2. **Code + verify** — implements the approved plan on an agent-namespaced
    branch (on a separate worktree when it shares your working copy, so it never
    blocks you), runs the checks the changed surface requires, and self-reviews
    the diff. Implementation runs in the `implementer` subagent where the
    harness allows one.
 3. **Pre-push and post-push review** — a fresh reviewer reads the finished
-   implementation before the first push. The run then opens a draft pull request
-   and requests the post-push review, from the CI reviewer, a separate session
-   under a separate identity, so the code's author never certifies its own work.
+   implementation before the first push. If that review is unavailable, publish
+   only under the separately [authorized-draft exception](./docs/contributing/change-delivery.md#when-pre-push-review-cannot-run),
+   disclosing the unmet gate in the draft's risks. The run then opens a draft
+   pull request and requests post-push review from the selected independent
+   reviewer; the code's author never certifies its own work.
 4. **Address** — fixes review findings and CI failures, tying each resolved
    thread to the resolving commit, for a capped number of rounds.
-5. **Ready** — flips the pull request to ready once CI is green and the
-   post-push review is clean. Merging always stays a human decision.
+5. **Ready** — flips the pull request to ready only after a qualifying,
+   completed posted post-push review covers the current change, its findings
+   have converged, and all other [ready conditions](./docs/contributing/change-delivery.md#wait-for-review-and-mark-ready)
+   are met. Under the authorized-draft exception, only you can mark it ready.
+   Merging always stays a human decision.
 
 Follow the [branch requirements](./docs/contributing/change-delivery.md#start-a-change)
 when starting a change and the [review request procedure](./docs/contributing/change-delivery.md#request-post-push-review)

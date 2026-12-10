@@ -1,6 +1,6 @@
 # Run State and Reporting
 
-Apply this reference when persisting recoverable state or reporting a phase result. Storage and publication mechanics belong to the host and project; the loop owns the meaning that must survive.
+Apply this reference when persisting recoverable state or writing the ready-to-merge handoff. Storage and publication mechanics belong to the host and project; the loop owns the meaning that must survive.
 
 ## Semantic Run State
 
@@ -54,13 +54,7 @@ A **standing grant** is an operation grant a human recorded ahead of the run in 
 
 ## Phase Reporting
 
-Report the result state—complete, partial, decision-waiting, authorization-waiting, unavailable, failed, or outcome-unknown—and the evidence supporting it. Exact commands and outcomes matter more than a generic success claim.
-
-**Guidelines:**
-
-- MUST report the approved revision, changed files or delivered content, verification evidence, review evidence, unresolved work, residual risk, remaining processes, and blockers where relevant.
-- MUST distinguish skipped, unavailable, denied, failed, and unknown work.
-- MUST NOT report child completion, self-review, or missing evidence as whole-change readiness.
+The driver reports each phase result under [Phase Reporting](./phase-reporting.md).
 
 ## Model and Effort Certainty
 
