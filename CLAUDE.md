@@ -21,9 +21,16 @@ the user's explicit request, ask once, at the first such need, through
 `AskUserQuestion`. The answer covers every subagent role the run needs before
 the plan gate.
 
-- A declined request runs the investigation single-agent and leaves plan review
-  unmet (see `loop-engineering` Plan Review). The plan-approval question then
-  offers "approve with plan review unmet", "revise", or "decline".
+- A declined request runs the investigation single-agent. Qualify plan review
+  separately at its checkpoint: a qualifying current review may still be
+  reusable, or another independently permitted route may qualify (see
+  `loop-engineering` Plan Review).
+- If plan review remains unmet, hand back the actual output and review gap
+  without relying on the output for dependent work. When a plan exists, the
+  question offers "approve with plan review unmet", "revise", or "decline".
+  Approval with review unmet is a non-complete disposition of the plan's
+  content, not ordinary plan approval or permission to implement. If no plan
+  exists, there is no plan to approve.
 - The plan-gate confirmation asks its subagent item for the roles after the
   gate only: the implementer and the pre-push and post-push reviewers. Those
   roles are the effect the pre-gate answer does not cover, as `loop-engineering`
@@ -31,7 +38,8 @@ the plan gate.
 
 ## Confirming Delivery at the Plan Gate
 
-A plan-approval exchange collects the explicit requests the rest of the run
+Ordinary plan approval follows qualifying current plan review. The
+plan-approval exchange collects the explicit requests the rest of the run
 needs, in one `AskUserQuestion` call of at most four questions. The Guidelines
 below say which of them a revised plan or a fresh session asks again:
 
@@ -62,14 +70,19 @@ that last merge.
 
 Each question's text MUST show the human what it depends on:
 
-- Items 2 to 4 take effect only if item 1 approves the plan.
+- Items 2 to 4 take effect only if item 1 gives ordinary approval of the
+  current plan after qualifying plan review.
 - Items 3 and 4 apply only to a pull-request answer in item 2. A "neither"
   answer discards them.
 
 The run evaluates item 1 first. On "revise", items 2 to 4 are held and are not
-re-asked unless the revision expands them. On "decline", they are discarded. A
-missing or conflicting answer is handled as `professional-behavior` Asking the
-Human › Decisions in One Prompt has it. For example, when the route is the
+re-asked unless the revision expands them. On "decline", they are discarded.
+Approval with plan review unmet does not activate items 2 to 4. Their answers
+cannot satisfy the review gate; retain only compatible scoped grants in their
+original scope, subject to the prompt's conditions. Obtain ordinary approval
+of the current plan after qualifying current review within its remaining
+round budget. A missing or conflicting answer is handled as
+`professional-behavior` Asking the Human › Decisions in One Prompt has it. For example, when the route is the
 fallback reviewer subagent but item 2 is "pull request without subagents", the
 route conflicts with the delivery answer, and the compatible delivery answer
 still stands.

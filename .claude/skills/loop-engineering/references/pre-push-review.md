@@ -1,6 +1,6 @@
 # Pre-Push Review
 
-Apply this reference when project policy selects review of the initial implementation before the first push. Its absence or unavailability never substitutes for or waives post-push review. [review-workflow.md](./review-workflow.md) defines the term.
+Apply this reference before the first push unless project policy explicitly excludes pre-push review. Its absence or unavailability never substitutes for or waives post-push review. [review-workflow.md](./review-workflow.md) defines the term.
 
 ## Checkpoint Qualification
 
@@ -23,11 +23,11 @@ The post-push review column describes a separately hosted arrangement. A child r
 | **Context independence** — no memory of its own decisions or its own plan    | yes              | **partly** — recovered only as far as the fresh-context and durable-park rules hold                                                                                                        |
 | **Input independence** — reviews the diff, not the author's account of it    | yes              | **partly** — recovered by fixing the input source and excluding the receipt                                                                                                                |
 | **Verdict independence** — the reviewed party cannot suppress a finding      | yes              | **partly** — recovered for Critical and Major by the dismissal split                                                                                                                       |
-| **Absence visibility** — a review that never ran is externally observable    | yes              | **no** — a stage never entered leaves no gap to notice                                                                                                                                     |
+| **Absence visibility** — a review that never ran is externally observable    | yes              | **no** — only the driver reports its absence                                                                                                                                               |
 | **Policy-source independence** — the policy is not the one this change edits | yes              | **partly** — recovered by [the targeted-diff inspection a changed review-policy surface triggers](./writer-ownership-and-recovery.md#append-only-recovery), and by post-push review itself |
 | **Environment independence**                                                 | yes              | **no** — shares the workspace, uncommitted state included                                                                                                                                  |
 
-Absence visibility is the one no arrangement here recovers at all, because the reviewed party holds the report. It is an accepted limit, and it is the reason post-push review stays exactly as it is rather than being relaxed once this stage runs.
+The driver discloses missing evidence in its [phase report](./phase-reporting.md). An outside observer still depends on that report because the reviewed party holds the private review result. Post-push review retains its own evidence requirement.
 
 **Guidelines:**
 

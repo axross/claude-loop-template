@@ -69,30 +69,18 @@ See [body-content-style.md](./references/body-content-style.md) for:
 
 ## Progressive Disclosure
 
-A `SKILL.md` carries exactly three things: what capability this is, the rules that apply unconditionally within it, and the routing that says which reference to read when. Every other normative statement — the detail behind a MUST or SHOULD, procedures, tables, examples — goes in a reference. The test for keeping a rule in the body is whether the reader needs it **before the routing decision**, not whether the rule is important: a change-loop capability's distinction between read-only work and a change must be available before the reader chooses an implementation reference. This contract is itself needed before the routing decision it governs, which is why it is stated here rather than left behind the pointer below — the same reason the load-bearing test just after it is stated directly rather than deferred.
+Progressive disclosure enables Agent Skill Tree-shaking by letting an actor skip passages and whole files outside the current task, role and phase. The entry identifies the capability, states rules that apply throughout its scope, and helps the reader choose what to open.
 
-A rule is **load-bearing** when an agent that loads `SKILL.md` and opens no reference would produce wrong output for want of it. Its statement stays in the owning reference; the parent routing names the situations in which that reference applies. Repeating those situations as a separate MUST-read bullet adds no selection information. Routing therefore consists only of a `See ... for:` or `See ... when` link and descriptive situation bullets, without a `**Guidelines:**` block.
+See [checkpoint-placement.md](./references/checkpoint-placement.md) for:
 
-**Guidelines:**
-
-- MUST treat a rule as load-bearing when an agent that loads `SKILL.md` alone would produce wrong output for want of it — a fixed order, a closed set, or a constraint whose violation is not self-evident from the output — and as elaboration otherwise.
-- MUST place a load-bearing rule's own statement, its RFC-2119 bullets, and everything that elaborates it in the reference file that governs it, not in `SKILL.md`.
-- MUST limit reference routing to a `See ... for:` or `See ... when` link followed by descriptive bullets naming situations, use cases, or conditions for consulting that reference.
-- MUST NOT attach a `**Guidelines:**` block to reference routing, even for an empty block or one containing only read obligations; express reference-selection conditions in the descriptive bullets instead.
-- MUST NOT restate a load-bearing rule's statement or its RFC-2119 bullets in `SKILL.md` once its reference states them, except under the carve-out below.
-- MUST keep a rule's own statement in `SKILL.md`, never moved to a reference, when the rule's triggering condition is unconditional within its own skill's scope — a pointer that would fire on every turn costs a read and shakes nothing.
+- placing the prerequisite for an action where the actor will see it in time, or keeping a checkpoint inside an already selected procedure
 
 See [progressive-disclosure.md](./references/progressive-disclosure.md) for:
 
-- deciding when a skill should stay single-file or split into `references/`
-- the three-part role contract and the "needed before the routing decision" test in full, and how the load-bearing test and the unconditional-scope carve-out relate to it
-- the load-bearing test's full sorting table and the selection conditions a reference's routing names
-- the size thresholds that signal a skill or reference file has grown too large
-- using the descriptive-only parent routing-section format when splitting a skill or restructuring its reference layout
-- naming the decision that needs a reference, including a missing required element, and a task that can skip it
-- stating the fact a routing bullet points at — the flag, limit, or rule by name — instead of announcing that one exists
-- keeping parent routing bullets free of RFC-2119-style requirement keywords so they remain routing cues, not duplicated rules
-- deciding where a body-resident rule belongs relative to a routing list
+- choosing a single file or independent references, including size thresholds
+- distinguishing load-bearing rules from elaboration and placing unconditional rules in the body
+- writing descriptive routes that name the decision and the fact it depends on, even when a required element is missing
+- keeping RFC-2119 bullets and Guidelines blocks separate from routing
 
 ## Cross-Referencing and Discovery
 

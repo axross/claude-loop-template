@@ -88,11 +88,8 @@ See [accuracy-discipline.md](./references/accuracy-discipline.md) for:
 
 See [reviewing-deliverables.md](./references/reviewing-deliverables.md) for:
 
-- before a human or downstream actor relies on a synthesized investigation conclusion, plan, design option set or requested draft, including a child’s intermediate handoff
-- author-independent fresh review of the exact current artifact and required evidence, including visual states, without author receipts or prior findings, using an eligible separate subagent by default or an equivalent host-selected separate context
-- the three-round no-extension limit, consumed assessment requests, recovery, and unreviewed third-round corrections versus a clean third review
-- non-complete handoffs when review or verified remaining budget is unavailable, and the responsible agent's synthesis rather than transferred decision authority
-- distinguishing substantive outputs from ordinary review findings, status updates, and administrative coordination to avoid review recursion
+- fresh independent review required before handing over an investigation conclusion, plan, design option set or comparable substantive deliverable (including a requested draft), or using it in dependent work
+- which handoffs can skip review, including routine updates, verbatim retrieval and ordinary review findings
 
 ## Evaluating Feedback
 
