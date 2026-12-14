@@ -18,47 +18,70 @@ Independent reviewers apply [the repository's review policy](../../REVIEW.md).
 
 Describe the change to Claude Code to start the loop. Record the plan on the
 tracking issue. Obtain qualifying [plan review](../../.claude/skills/loop-engineering/references/plan-review.md)
-of the current plan before ordinary human approval, and both before
-implementation. If review remains unmet, hand back the output and gap without
-dependent work. Follow the
+before seeking ordinary approval of the current plan. At an unresolved
+limit, use the [stage decision](#decide-at-a-review-limit).
+Missing required review evidence still blocks dependent work. Follow the
 [Claude Code plan gate](../../CLAUDE.md#confirming-delivery-at-the-plan-gate)
-for the operator's delivery and watching choices.
+for the operator's separate delivery, delegation and watching choices.
+Keeping the branch local leaves approved implementation and corrections due.
+Verify the work and obtain private pre-push review even when publication waits.
 
 Work on a `claude/`-prefixed branch. Never push to the default branch.
 The [hourly audit](../operations/branch-audit.md) uses the prefix to detect
 a pushed change that has no open pull request.
 
+## Decide at a review limit
+
+Use the [round count](../../.claude/skills/loop-engineering/references/review-workflow.md#counting-review-rounds)
+and [run state](../../.claude/skills/loop-engineering/references/run-state-and-reporting.md#semantic-run-state)
+to distinguish an unresolved limit from a pending result or missing evidence.
+At each verified limit without convergence, [release the watch](../../CLAUDE.md#waiting-on-a-pull-request)
+and present the [Review Limits decision](../../.claude/skills/loop-engineering/references/review-limits.md)
+through `AskUserQuestion`. Include the prescribed evidence and missing
+permissions in the applicable options. Keep a local-only decision or watch
+refusal in force.
+
+Pair the extension option with the action for this stage.
+
+| Stage | Action for this project |
+| --- | --- |
+| [Plan review](../../.claude/skills/loop-engineering/references/plan-review.md) | Approval of the exact issue plan settles the approval question at the Claude Code gate. Ask only for remaining decisions. |
+| [Pre-push review](../../.claude/skills/loop-engineering/references/pre-push-review.md#round-cap) | For draft delivery, identify the branch and obtain acceptance of unreviewed fixes and [named deferrals](#handle-a-pre-push-finding). |
+| [Post-push review](../../.claude/skills/loop-engineering/references/post-push-review.md#round-cap) | Apply the [ready gate](#wait-for-review-and-mark-ready) to the draft. The authorized-draft exception still reserves this transition for the maintainer. |
+
 ## When pre-push review cannot run
 
 Pre-push review is required before the first push. Without qualifying
 completion evidence, the gate remains unmet. If the reviewer is unavailable or
-the operator selects “pull request without subagents”, use the
+the operator declines the required subagent, use the
 [authorized-draft exception](../../.claude/skills/loop-engineering/references/pre-push-review.md#checkpoint-qualification)
 only if the operator authorized publication at the plan gate. When the exception applies, follow these steps:
 
 1. Record the unmet pre-push gate under risks in the draft pull request.
-2. Request the selected post-push review if its route is available. The CI
+2. Request the selected post-push review if available and authorized. The CI
    reviewer can run without a subagent. Address its findings in the main
    session. If the selected fallback reviewer needs an unavailable subagent,
    report the post-push gate unmet too.
-3. Leave the pull request in draft. Only the human can mark it ready under
+3. Leave the pull request in draft. Only the maintainer can mark it ready under
    this exception.
-
-If the operator selects “neither”, keep the branch local. This choice narrows
-the [covered effects](../governance/delivery-authorization.md#covered-effects)
-for this run. The human decides whether to push.
 
 ## Handle a pre-push finding
 
-At the round cap, take each open Critical or Major finding to the human. Tell
-them that deferring it records it on the tracking issue. If the human chooses
-deferral and authorizes the issue write, post a comment beginning with the
-project's agent-comment marker. Title it “Deferred pre-push findings” and
+Apply the [finding ledger](../../.claude/skills/loop-engineering/references/pre-push-review.md#finding-ledger).
+At the limit, if all findings are terminal and only verified, recorded Minor
+or Nit fixes lack fresh coverage, pass those fixes to post-push review without
+a limit prompt. Outstanding findings or unreviewed Critical or Major fixes
+require the [limit decision](#decide-at-a-review-limit). Show each finding's
+ID, severity and citation. Only the human can dismiss Critical or Major findings.
+
+Explain that deferring a finding records it on the tracking issue.
+If the human chooses deferral and authorizes the issue write, post a comment
+beginning with the project's agent-comment marker. Title it “Deferred pre-push findings” and
 include the fields in the [deferred handoff](../../.claude/skills/loop-engineering/references/pre-push-review.md#deferred-handoff).
 
 In the pull request body, state only that a record exists on the tracking
-issue. Omit the link and the contents. If the issue write fails, retain the
-ledger in run state and report delivery incomplete.
+issue. Omit the link and the contents. If the issue write lacks permission or fails, retain
+the ledger in the permitted internal handoff and report delivery incomplete.
 
 ## Request post-push review
 
@@ -66,7 +89,9 @@ After opening the authorized draft, check the route selected in
 [AGENTS.md](../../AGENTS.md). The template selects the continuous integration
 (CI) reviewer. If the override is removed, use Loop Engineering's fallback
 reviewer. If the standing grant is inert or excludes the request, obtain
-specific authorization before posting.
+specific authorization before posting. Check billed use separately.
+A declined or blocked route leaves the draft with post-push review unmet.
+Never switch routes to bypass that decision.
 
 For the CI route, post the configured review trigger phrase in one top-level
 pull request comment. Reserve the literal phrase for that request because the
@@ -82,9 +107,11 @@ before interpreting its silence.
 Use [Claude Code's waiting procedure](../../CLAUDE.md#waiting-on-a-pull-request)
 while CI and review are outstanding. The [waiting bound](../../.claude/skills/loop-engineering/references/post-push-review.md#waiting-bound)
 sets the conditions for ending the wait. Apply the [ready gate](../../.claude/skills/loop-engineering/references/post-push-review.md#ready-gate)
-before marking the pull request ready: a qualifying, completed posted post-push
-review must cover the current change, its findings must have converged, and
-the remaining ready conditions must hold. A review request is not completion.
+before marking the pull request ready. Require a completed posted review of
+the underlying change. Every finding must be fixed or explicitly dismissed
+by an authorized human. Later fixes need fresh review or explicit acceptance
+at the limit. All other ready conditions still apply, including required
+coverage and verification.
 If pre-push review was unavailable, the
 [authorized-draft exception](#when-pre-push-review-cannot-run) still applies.
 A successful delivery run ends at ready. Only the maintainer merges.

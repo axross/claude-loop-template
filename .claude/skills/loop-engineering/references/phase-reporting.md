@@ -1,6 +1,6 @@
 # Phase Reporting
 
-The loop driver reports the result state—complete, partial, decision-waiting, authorization-waiting, unavailable, failed, or outcome-unknown—and the evidence supporting it. Give the actual commands and outcomes.
+The loop driver reports the result state—complete, partial, decision-waiting, authorization-waiting, unavailable, failed, or outcome-unknown—and the evidence supporting it. Give the actual commands and outcomes. When Multiagent Orchestration is installed and work was delegated, use its Model and Effort Certainty guidance for the completion report.
 
 **Guidelines:**
 

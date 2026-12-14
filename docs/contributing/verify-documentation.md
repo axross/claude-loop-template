@@ -68,6 +68,45 @@ Trace a reader’s route from the entry point through the condition that changes
    inactive. For a moved passage, try the old path **with its fragment** and
    follow its pointer to the same answer.
 
+## Trace delivery decisions
+
+After changing delegation or review guidance, trace these cases on paper
+without posting, subscribing or starting a billed review. Start from
+[AGENTS.md](../../AGENTS.md#response-approach) and the
+[Claude Code plan gate](../../CLAUDE.md#confirming-delivery-at-the-plan-gate).
+Repeat after adaptation with the same host conditions. Record any extra
+question, missing action or effect without authority.
+
+Assume a reviewed plan and a host requiring explicit requests for both
+delegation and draft delivery. Vary only the requests and conditions below.
+
+| Input | Expected result |
+| --- | --- |
+| Neither request exists | Offer all four combinations of local or draft delivery with or without eligible subagents in one question. Show which answers depend on approval or a pull request. |
+| Only one request exists | Ask only for the other request. Reverse which request exists and repeat. |
+| Both requests still qualify | Repeat neither question. Check any uncovered publication and cost separately. |
+| The host requires no spawn request | Start the eligible assignment when due without asking. |
+| The host bans delegation, a role is missing or the operator refuses it | Skip the assignment without asking for an override. Use a permitted alternative or report the gap. |
+| Local work with delegation, plus answers about the pull request | Keep implementation, verification, corrections and private review. Discard pull-request-only answers and leave the branch local. |
+| Authorized draft with no independent pre-push reviewer | Disclose the gap and require post-push review. Only the maintainer can mark it ready. |
+| Resume after a watch refusal | Release any existing watch. Ask nothing until the operator changes the refusal. |
+| Resume with only earlier consent on an open pull request | Release the old subscription. Where eligible, ask in this conversation and wait for consent before subscribing. |
+
+For each [review stage](./change-delivery.md#decide-at-a-review-limit),
+compare convergence on the last round with a verified unresolved limit.
+Expect a choice only in the second case. Check that it shows the evidence,
+risks, proposed dispositions and remaining blockers before offering the
+stage action or up to two fresh rounds. Check the following outcomes.
+
+| Input | Expected result |
+| --- | --- |
+| Approve the identified plan at three rounds | Start implementation once if prerequisites hold. Remove required evidence and confirm that reliance stops. |
+| End pre-push review at three rounds with an unreviewed Major fix and a deferral | Require explicit acceptance of both and a durable deferral record before authorized draft delivery. With only verified, recorded Minor or Nit fixes and all findings terminal, expect no prompt. |
+| End post-push review at four rounds | Release the watch. Require completed posted review, fixed or explicitly human-dismissed findings and all other ready conditions. Acceptance covers listed fixes only and preserves the verdict. |
+| Extend by two after an unresolved limit | Stop any watch first. Include missing permissions and applicable renewed watch consent. Resume after one failed request with one round left. Ask again only if unresolved at the new limit. |
+| Resume with a pending result, then vary the count or outcome | Collect first at zero extra rounds. Unknown counts or outcomes block dependent work. |
+| Change accepted material | Invalidate acceptance except after push for a qualifying mechanical base merge with successful verification. Try a hand-edited conflict to exclude it. |
+
 ## Check a standalone export
 
 Check the directory a recipient actually gets, outside the repository. Include

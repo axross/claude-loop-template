@@ -28,7 +28,7 @@ routing, so it has none. Items 3 to 5 read as one passage.
 > 6. This file is the maintainer's standing request that every change run delegate as `<delegation link>` sets out; the matrix grants no authorization.
 
 The agent-comment marker is the fixed string that labels a comment an agent
-wrote, and the delegation matrix is the change-loop capability's allocation of
+wrote, and the delegation matrix is the actor-orchestration capability's allocation of
 work between the driver and its delegates. The `<conduct capability>` is the
 project's baseline for handling uncertainty, asking and reporting, and the
 `<development capability>` is its baseline for project work; a project without
@@ -38,5 +38,5 @@ one omits that clause.
 
 - MUST carry every item, except as the absent-owner bullet below provides: 1, routing to the project's capabilities by task; 2, the bootstrap order; 3, the agent-comment marker; 4, the default branch with the push rule as a deferring clause; 5, the merging human; 6, for change runs, the delegation standing request.
 - MAY add project detail to a canonical line, and MUST keep each of its elements.
-- MAY omit the conduct or development clause where that capability is not installed, as the prose above allows; MUST, where no change-loop capability is installed, state the default-branch rule plainly and omit the delegation standing request.
+- MAY omit the conduct or development clause where that capability is absent. MUST state the default-branch rule plainly when the change-loop capability is absent. MUST omit the delegation standing request when the actor-orchestration capability is absent.
 - MUST NOT otherwise restate in the entry file a rule that a loaded skill owns; route to the capability instead.

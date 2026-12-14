@@ -20,7 +20,7 @@ Code** project. It ships:
   not template content: a hand-edit is discarded by the next install. Step 4
   adds the stack-specific ones.
 - `.claude/agents/` — the `implementer`, `reviewer`, and `investigator`
-  subagent definitions `loop-engineering` delegates to.
+  subagent definitions for the `multiagent-orchestration` delegation matrix.
 - `.claude/**` — the rest of the **Claude Code** harness binding (hooks +
   settings).
 - [`docs/index.md`](./docs/index.md) — the entry to the template's Open Knowledge Format (OKF) v0.3
@@ -36,7 +36,7 @@ working setup for one concrete project.
 
 > **Fixed vs. configured — do not ask about these.** This template targets
 > **Claude Code specifically**: there is no "which agent?" choice. The change
-> loop (`loop-engineering`) and the **post-push review channel** it drives
+> loop (`loop-engineering`), delegation (`multiagent-orchestration`) and the **post-push review channel** it drives
 > (`REVIEW.md`, the `.github/workflows/`, the `.github/scripts/` that guard the
 > CI reviewer, and the `github-operation` skill) are
 > **fixed infrastructure** — INIT *configures and adapts* them but **never asks
@@ -271,7 +271,8 @@ and conventions). Ask each area that applies:
       surface (a library, a CLI).
 
     **Not on this list — fixed, do not ask:** GitHub operations
-    (`github-operation`), the change loop (`loop-engineering`), and the
+    (`github-operation`), the change loop (`loop-engineering`),
+    delegation (`multiagent-orchestration`), and the
     post-push review channel (`REVIEW.md`, the `.github/workflows/` and the
     `.github/scripts/`) are **fixed infrastructure** (see the "Fixed vs.
     configured" note at the top).
@@ -325,7 +326,7 @@ confirm the answers instead of relying solely on the user — confirmation
 supplements the interview; it never replaces asking. **Prefer adding a missing
 capability over silently dropping it** — deleting a whole testing or
 observability skill should be a deliberate choice the user made, not a default.
-(`loop-engineering`, `REVIEW.md`, the CI workflows, and `github-operation`
+(`loop-engineering`, `multiagent-orchestration`, `REVIEW.md`, the CI workflows, and `github-operation`
 are the exception — they are fixed and never dropped; see the
 "Fixed vs. configured" note.)
 
@@ -490,7 +491,7 @@ Three rules about the CLI, each of which fails quietly rather than loudly:
   describes the directory's entire contents; that correspondence is the only
   thing that makes drift detectable.
 
-Then confirm the host actually loaded them, which is not observable from inside
+Then check whether the host discovered them, which is not observable from inside
 the session that changed the tree: start a **fresh** session and run `/context`.
 
 Use the [skill installation procedure](./docs/contributing/agents/install-skills.md)
@@ -509,8 +510,8 @@ grep -rn 'INIT:OPTIONAL' .claude .github AGENTS.md REVIEW.md README.template.md
 ```
 
 **The loop machinery is fixed — never deleted here.** `REVIEW.md`, the
-`.github/workflows/`, `.github/scripts/`, and the `github-operation` +
-`loop-engineering` skills are permanent (see the "Fixed vs. configured" note at
+`.github/workflows/`, `.github/scripts/`, and the `github-operation`,
+`multiagent-orchestration` and `loop-engineering` skills are permanent (see the "Fixed vs. configured" note at
 the top of this file): resolve their markers as "keep + adapt", never as a
 deletion.
 
@@ -738,6 +739,15 @@ the `.claude/` binding. When changing the binding, update its
   gitignored) — keep those entries and merge the rest of the project's ignores
   into it. If the project keeps its own `.gitignore` elsewhere, move these
   entries there instead.
+
+Keep the standing delegation request in `AGENTS.md` and the separate
+[Claude Code decisions](./CLAUDE.md#confirming-delivery-at-the-plan-gate).
+Replace the conditional prompt's adoption evidence with the maintainer's
+own adopting pull request. Until adoption, ask dependent questions in order.
+Preserve local review when delivery waits. Carry refusals across sessions
+and require consent in the subscribing conversation before watching.
+Trace the [decision scenarios](./docs/contributing/verify-documentation.md#trace-delivery-decisions)
+after adapting the entry files.
 
 The Claude Code binding is the only one to set up — there is no per-agent choice
 to make. A project that later wants to drive the same `AGENTS.md`, skills, and

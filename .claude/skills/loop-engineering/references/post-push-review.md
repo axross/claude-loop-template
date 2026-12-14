@@ -14,12 +14,12 @@ The author cannot certify its own work. Independence comes from the selected rev
 
 ## Start and Rounds
 
-Post-push review starts when the pull request is opened, not at the first push. Its first round covers every commit on the branch, including those pushed before the pull request existed; pushes before the pull request do not repeat pre-push review. After that, every change to the delivered material is either a fix batch, which needs a fresh round, or recording or verification work, which does not. [Mergeability and Conflict Remediation](#mergeability-and-conflict-remediation) says when a base merge or conflict resolution counts as a round, and the [Ready Gate](#ready-gate) says when recording a disposition does.
+Post-push review starts when the pull request is opened, not at the first push. Its first round covers every commit on the branch, including those pushed before the pull request existed; pushes before the pull request do not repeat pre-push review. Later fix batches require fresh review unless the human ends review under [Round Cap](#round-cap). Recording and verification alone need no round. [Mergeability and Conflict Remediation](#mergeability-and-conflict-remediation) says when a base merge or conflict resolution counts as a round, and the [Ready Gate](#ready-gate) says when recording a disposition does.
 
 **Guidelines:**
 
 - MUST give the first round the whole change.
-- MUST request a fresh post-push round after every fix batch on an open pull request, using the project's post-push input policy; pre-push review's private ledger restrictions do not redefine that policy. Each such round counts toward the [round cap](#round-cap).
+- MUST request fresh review of each fix batch under the project’s post-push input policy and the [round cap](#round-cap). Pre-push ledger restrictions do not redefine that policy.
 
 ## Review Completion Evidence
 
@@ -61,7 +61,7 @@ Address every blocking finding and unmet acceptance criterion. Use [Choosing a R
 - MUST retain real fixing commits and affected verification for fixed findings; a partial implementation is not automatically fixed.
 - MUST record a human-dismissed finding as not fixed, retaining the actual authorized human decision, its scope, and rationale under project policy; never invent a fixing commit or import pre-push review's Minor/Nit self-dismissal authority into post-push review.
 - MUST keep deferred, undecided, or partially addressed findings outstanding. When project policy permits an authorized human to decline a residual recommendation, record that specific dismissal separately from implemented work and accepted residual risk; do not call the whole finding fixed or waive unmet approved criteria.
-- MUST rerun affected verification after fixes and obtain a fresh review of the resulting content.
+- MUST rerun affected verification after fixes and follow [Start and Rounds](#start-and-rounds).
 - MUST surface ambiguous product or architecture findings to the human rather than guessing.
 - MUST return to plan revision and approval when a disposition changes approved scope; dismissal does not amend the plan or waive another gate.
 - MUST complete disposition replies and corresponding conversation closure when project delivery requires them, through the access/publication owner. A granted, eligible pending closure is the agent's next action, not a default human handoff; an unavailable route remains a named delivery blocker.
@@ -77,18 +77,19 @@ the distinction between mechanical repair and a decision that changes intent.
 - MUST restore the delivery target to a mergeable state under project branch policy before treating the ready gate as satisfied.
 - MUST resolve mechanical conflicts within the approved scope, including independent or adjacent edits and reproducible generated artifacts, but return intentional competing changes to the human when reconciling them requires product or architecture judgment; a resulting plan change follows plan revision and reapproval.
 - MUST rerun the verification required by every surface touched while incorporating the base or resolving conflicts, and record the resulting evidence.
-- MUST treat a conflict resolution with any hand-edited hunk as a fix batch: request a fresh post-push round for it, count that round toward the round cap, record the material the reviewer actually covered, and never claim an earlier review covered those edits.
+- MUST treat a conflict resolution with any hand-edited hunk as a [fix batch](#start-and-rounds). Record actual coverage and never claim an earlier review covered those edits.
 - MUST treat a clean base merge, or one whose conflicts are resolved only by regenerating artifacts such as a lockfile, as needing only the re-run verification above, not a round.
 - MUST NOT turn that operational re-review rule into universal exact-head equality, automatic invalidation on every concurrent update, or a material-bound operation grant when the selected provider and project policy explicitly accept a completion race.
 
 ## Round Cap
 
-The post-push address/review loop allows **4** rounds. After non-convergence, record unresolved findings and checks and return a decision-waiting result.
+Post-push review starts with **4** rounds. A pending check alone does not call for another review.
 
 **Guidelines:**
 
-- MUST stop autonomous addressing after four rounds and report the unresolved state.
-- MUST NOT read the cap as authorization to publish or to trigger another review.
+- MUST apply [Review Limits](./review-limits.md) when review has not converged at the current limit. Preserve the one-retry rule for unchecked required scope.
+- MUST frame the proceed option as ending review to **mark the pull request Ready** once all other conditions hold. Include acceptance of the listed unreviewed fixes and each proposed human dismissal with its reason. Record only explicit, authorized dismissals under [Addressing Findings](#addressing-findings).
+- MUST require [completed posted review](#review-completion-evidence) of the underlying change. Acceptance can replace only the further round for disclosed fixes. It cannot supply missing scope, settle outstanding findings or waive unmet approved criteria.
 
 ## Waiting Bound
 
@@ -108,7 +109,7 @@ Waiting follows one rule: use an event the host delivers rather than a timer the
 
 ## Ready Gate
 
-A change is ready only when all required checks are green, post-push review has converged, the implemented plan revision is still approved, all required evidence is present, and the delivery target is mergeable under project policy. Convergence means a valid, completed post-push review whose findings are fixed or dismissed by an authorized human under project policy, with no remaining blocking findings or unmet approved criteria. It does not rewrite the original review as a zero-finding verdict.
+A change is ready only when all required checks are green, post-push review has converged, the implemented plan revision is still approved, all required evidence is present, and the delivery target is mergeable under project policy. Convergence means a valid, completed post-push review whose findings are fixed or dismissed by an authorized human under project policy, with no remaining blocking findings or unmet approved criteria. For fixes since that review, convergence requires fresh review or the human’s [explicit acceptance at the limit](#round-cap). Neither path rewrites the original verdict.
 
 Review completion follows the evidence boundary above. Reviewer silence cannot discharge contributor verification or the publication and delivery projection of designated out-of-tree evidence under [phase-progression.md](./phase-progression.md).
 
@@ -119,7 +120,7 @@ Recording an existing authorized disposition, its evidence locators, or verified
 - MUST read back the required assignees, as the project's publication practice defines them, before publishing ready; where no such practice applies, nothing extra is required.
 - MUST publish the ready transition as soon as every condition above is satisfied; the gate itself is sufficient warrant for that one effect and needs no separate operation grant. This authority does not extend to merge, which stays with the human under [Delivery Defaults](./phase-progression.md#delivery-defaults), or to release, deployment or any other unnamed effect.
 - MUST keep the change not ready while any condition above is unknown, unavailable, stale, or failed.
-- MUST retain original review findings and their dispositions; human dismissal does not waive review provenance, fresh-review requirements, unmet approved criteria, or plan reapproval.
+- MUST retain original review findings and their dispositions. Dismissal alone cannot waive review provenance, fresh review, unmet approved criteria or plan reapproval.
 - MUST require verified disposition replies and conversation closure when project delivery requires those effects; conversely, closure cannot validate an invalid, stale, missing, or uncompleted post-push review or force readiness from service mergeability alone.
-- MUST obtain affected verification and fresh post-push review after substantive changes to delivered review material, including issue or pull-request decision content even when the source commit is unchanged. When the selected review route cannot cover that changed material, record the unmet gate; unchanged source is not sufficient evidence. Re-enter review likewise when later human feedback changes delivered content.
+- MUST verify and apply [Start and Rounds](#start-and-rounds) after substantive changes to delivered review material, including issue or pull-request decision content even when the source commit is unchanged. When the selected review route cannot cover that changed material, record the unmet gate; unchanged source is not sufficient evidence. Re-enter review likewise when later human feedback changes delivered content.
 - MUST NOT require another post-push round solely for administrative recording of an existing authorized disposition or its verified delivery evidence. Canonical plan changes separately follow revision and approval rules.

@@ -34,7 +34,7 @@ Fresh context reduces author anchoring; faithful source material keeps that sepa
 
 > Review artifact revision [identity] against the original task [locator] and constraints [locator]. Use evidence [locators]; identify unsupported claims, omissions, contradictions, and defects relevant to its intended use. Return findings with location, consequence, severity, evidence, and correction, or state no findings. Name required material you could not inspect. Do not edit or delegate further.
 
-## Improvement and the Hard Limit
+## Improvement and the Round Limit
 
 A round begins with a request for a fresh assessment of the current revision, followed by the author's response and any corrections when a result is available. The initial draft is not a round. A later review checks the full current artifact independently, not only whether old comments disappeared.
 
@@ -42,11 +42,11 @@ A round begins with a request for a fresh assessment of the current revision, fo
 
 - MUST consult the applicable feedback-judgment practice when responding to findings. Review feedback does not authorize scope changes or settle human decisions.
 - MUST repeat fresh review after corrections only while rounds remain; stop early when the current revision has a complete review and no unresolved findings under the applicable disposition rules.
-- MUST run no more than three review/improvement rounds per deliverable. MUST NOT extend this limit, ask for an extra round, or reset it by renaming, delegating, resuming, or revising the same deliverable.
+- MUST follow the governing change loop’s explicit plan-review limits and human disposition procedure where present. Otherwise enforce a hard limit of three rounds per deliverable without offering or allowing extensions. Renaming, delegation, resumption and revision never reset the count.
 - MUST record a consumed round immediately before each invocation requesting a new assessment, including an invocation that fails or returns partial or unknown results. Retrieving the same pending result is not a new assessment; a retry requesting another assessment consumes another round, regardless of a host's separate execution-retry budget.
 - MUST retain the artifact identity, rounds consumed, findings and response evidence, latest reviewed revision, and limitations in the work's existing permitted record. If the remaining budget cannot be reconstructed from verified evidence, stop with a non-complete handoff rather than assume unused rounds. Do not create a mandatory new registry or storage service.
-- MUST distinguish a correction from fresh reviewer confirmation. Corrections made after the third review are not independently re-reviewed.
-- MUST return a bounded non-complete human-facing handoff when required review is unavailable, or no rounds remain and the current revision lacks a complete review or has unresolved findings: include the latest artifact, review coverage, remaining concerns, and corrections not re-reviewed. Do not label it clean or pass it into dependent execution; the human decides disposition, not a fourth round. A complete third review of the current revision with no unresolved findings may finish normally.
+- MUST distinguish a correction from fresh reviewer confirmation.
+- MUST disclose the latest artifact, coverage, concerns and unreviewed corrections when required review is unavailable or the limit arrives without convergence. Keep the handoff non-complete and hold dependent work unless the governing loop permits reliance after an explicit human decision. Never label that decision clean review.
 
 ## Relationship to Other Practices
 
