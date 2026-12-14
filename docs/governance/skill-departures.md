@@ -31,10 +31,10 @@ confirmation, the explicit request asked again, watching conditioned on the
 human's confirmation, and reviewer instances that cannot be closed or checked,
 together with their bookmark lines in `docs/operations/agent-skills.md`: the
 installed skills no longer conflict with the behavior they record, and an
-adopter has no history of them to keep. The `CLAUDE.md` fresh-session
-guideline keeps the watching entry's reassess trigger, the host documenting the
+adopter has no history of them to keep. The `CLAUDE.md` plan gate
+keeps the watching entry's reassess trigger, the host documenting the
 subscribe tool's usage condition; when deleting the entry, drop only that
-guideline's link to it. Update any other reader of a deleted entry. Keep the
+sentence pointing to it. Update any other reader of a deleted entry. Keep the
 CI reviewer's App-token entry for as long as the project keeps the CI reviewer
 workflow, which INIT never deletes, and replace its adoption
 locator and its PR #103 example link, which is template evidence. Replace each
@@ -176,9 +176,12 @@ status changed, and leaves this index.
   condition, treats missing evidence as unknown. Post-Push Review and Readiness
   › Waiting Bound makes the consent that project guidance requires a condition
   separate from any grant, applying even with a verified standing grant, so
-  asking for it is not re-asking an effect a valid grant covers. Asking again
-  after a recorded decline is the maintainer's choice in
-  [issue #106](https://github.com/axross/claude-loop-template/issues/106).
+  asking for it is not re-asking an effect a valid grant covers. [Issue #106](https://github.com/axross/claude-loop-template/issues/106)
+  originally required asking again after a decline. The change tracked in
+  [issue #114](https://github.com/axross/claude-loop-template/issues/114)
+  supersedes that choice on merge. Under this project’s revised prompt, a refusal persists across
+  sessions until the operator changes it. A new subscription still requires
+  affirmative consent in the subscribing conversation.
   Waiting Bound leaves requiring that consent to project guidance, so the entry
   stays Resolved.
 

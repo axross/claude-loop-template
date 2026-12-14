@@ -4,17 +4,12 @@ Apply this reference when an assignment writes, a run changes a runtime target o
 
 ## Writing Coordination
 
-The assignment, not this skill, states the workspace arrangement. Concurrent writers are safe only when the host or project provides explicit isolation and integration rules.
+With Multiagent Orchestration installed, use its Writing Coordination for both direct and delegated writes, including permission requests from an executor. With Loop alone, the driver implements directly under the fallback below unless the project requires a delegated writer. In that case, stop before editing and report the unmet requirement.
 
 **Guidelines:**
 
-- MUST name permitted writes, protected changes, conflict coordination, and commit delivery in every writing assignment.
-- MUST prevent competing writes to the same surface unless explicit isolation and integration make them safe.
-- MUST account for write-capable background processes before transferring responsibility or accepting completion.
-- MUST NOT require a shared checkout, worktree or branch prefix unless project policy or the assignment requires it. Commit delivery defaults to the [delegation matrix](./subagent-delegation.md#delegation-matrix) unless project policy or the assignment says otherwise.
-- MUST triage a permission request a delegated executor raises by what it asks for: apply the current host permission policy to an approved-scope operation the assignment already covers; deny an out-of-scope or destructive one and ask that executor for a safe alternative; and return a product, security, privacy, or platform decision to the human instead of answering it on their behalf.
-- MUST surface a required human authorization rather than manufacturing one, and leave writing responsibility with the executor while its request is pending.
-- MUST verify actual workspace identity before writing: shared workspaces require coordination; separated workspaces require explicit material transfer, retrieval, integration, and verification. A message is not a file transfer, and a behavioral ownership contract is not an enforced lock.
+- MUST, for Loop alone, establish actual workspace identity, permitted writes, protected surfaces and which actor or background process can still write. Under concurrent execution use the project's isolation and integration rules.
+- MUST, for Loop alone, preserve unrelated changes and check actual workspace and process state before takeover or completion.
 
 ### Shared Runtime Targets
 
@@ -42,7 +37,7 @@ A clarification explains the approved plan without changing scope, acceptance cr
 
 - MUST pause affected work, collect its actual partial state, revise the plan, obtain fresh approval, and issue a fresh assignment after a plan revision.
 - MUST NOT consume results produced for the superseded plan as current results; explicitly audit any reusable work against the new revision.
-- MUST use a fresh delegated execution context after plan revision, never resume a child carrying superseded requirements. Include still-valid and potentially obsolete changes, prior results, and the reason for the revision in its assignment; a loop driver implementing directly rereads and audits against the new approved revision.
+- MUST reread the new approved revision and audit existing changes before direct execution. For a delegated assignment, follow the installed orchestration practice for the replacement writer.
 - MUST checkpoint only work valid independently of an unresolved decision; leave decision-dependent changes uncommitted and identify them rather than manufacturing a clean workspace.
 
 ## Retry Budget
@@ -57,7 +52,7 @@ When the effect requests a new plan review, [plan-review.md](./plan-review.md) r
 - MUST inspect actual files, commits, processes, and external effects before retrying, especially when the prior result is `outcome-unknown`.
 - MUST NOT infer permission to poll or spawn from the retry budget; any waiting follows [Waiting Bound](./post-push-review.md#waiting-bound).
 - MUST also count transient API or recoverable tool failures. A newly approved plan, human-requested scope change, new review round, or separate addressing task starts its own budget rather than consuming an earlier phase's retries.
-- MUST reuse a still-valid executor only where permitted and supported; otherwise provide a new executor the complete assignment plus previous attempt, partial changes, failure, processes, and confirmed stopped state. On exhaustion the current loop driver continues from established state, not from a destructive reset.
+- MUST have the current loop driver recover from established state after retry exhaustion without another delegated attempt. For a permitted retry involving a delegated executor, use Multiagent Orchestration’s executor reuse and replacement handoff.
 
 ## Append-Only Recovery
 

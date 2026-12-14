@@ -41,7 +41,7 @@ The adopted grant authorizes these actions on its named targets:
 - opening the draft pull request, where the host's explicit-request condition is
   also met
 - maintaining the pull request description
-- requesting the post-push review once per round, up to the round cap
+- requesting the post-push review once per round, up to the initial four rounds
 - replying to and resolving that pull request's review threads
 - converting the pull request back to draft, and to ready after the ready gate
 - subscribing to the pull request's activity, once the operator has confirmed
@@ -71,7 +71,9 @@ withdraws it. The covered subscribe effect applies only once the operator has
 confirmed watching for the run in the subscribing session's own conversation, as
 the [Claude Code waiting rule](../../CLAUDE.md#waiting-on-a-pull-request)
 requires; the grant never supplies that confirmation.
-At the review round cap, stop and obtain specific authority
-before requesting another round. Plan approval releases implementation only.
+A watch refusal remains in force across sessions until the operator changes it.
+At each unresolved [review limit](../contributing/change-delivery.md#decide-at-a-review-limit),
+obtain specific authority before requesting additional rounds. An extension
+alone grants no publication or billed use. Plan approval releases implementation only.
 Meet any additional host requirement for an explicit request at the
 [Claude Code plan gate](../../CLAUDE.md#confirming-delivery-at-the-plan-gate).

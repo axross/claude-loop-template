@@ -1,6 +1,6 @@
 ---
 name: loop-engineering
-description: Driving a code or documentation change from plan review and approval through delivery, including implementing an approved plan and addressing pre-push or post-push review findings. Owns phase transitions, evidence, finding disposition and recovery. Project policy selects gates, branches and storage. Follow a more specific project change loop where present. Development practices diagnose failed checks, conduct practices review non-code deliverables, and the host supplies execution tools. Standalone read-only questions, investigations and reviews stay outside the loop. Covers review routes, injected instructions, subscription-first waiting for CI and review, claims on shared devices and ports, and release of recorded resources after merge or closure.
+description: Driving a code or documentation change from plan review and approval through delivery, including implementing an approved plan and addressing pre-push or post-push review findings. Owns phase transitions, evidence, finding disposition and recovery. Project policy selects gates, branches and storage. Follow a more specific project change loop where present. Multiagent Orchestration staffs checkpoints when installed. Development practices diagnose failed checks, conduct practices review non-code deliverables, and the host supplies execution tools. Standalone read-only questions, investigations and reviews stay outside the loop. Covers review routes, injected instructions, subscription-first waiting for CI and review, claims on shared devices and ports, and release of recorded resources after merge or closure.
 user-invocable: false
 ---
 
@@ -8,13 +8,13 @@ user-invocable: false
 
 Drive one change from intake to ready through **plan → plan review → approve → execute → verify → pre-push review → post-push review → address → ready**, and, in a later and separate entry once the change is merged or closed, release the local resources its run recorded. This skill defines what each phase means and what evidence crosses its boundaries. It does not authorize tools, publication or delegation, it waits only as the subscription-first rule in [post-push-review.md](./references/post-push-review.md#waiting-bound) states, and it does not prescribe where durable state is stored.
 
-Project policy owns which change-delivery gates apply, post-push reviewer independence, branch and delivery rules, and storage representations. Where policy is silent, use this skill's existing defaults: a human-approved plan before edits, required verification, mandatory post-push review, append-only recovery, and a ready state only after convergence. [review-workflow.md](./references/review-workflow.md#review-terms) defines the three review terms: plan review, pre-push review and post-push review.
+Project policy owns which change-delivery gates apply, post-push reviewer independence, branch and delivery rules, and storage representations. Where policy is silent, use this skill's existing defaults: a human-approved plan before edits, required verification, mandatory post-push review, append-only recovery, and the [Ready Gate](./references/post-push-review.md#ready-gate). [review-workflow.md](./references/review-workflow.md#review-terms) defines the three review terms: plan review, pre-push review and post-push review.
 
 Runtime- or harness-injected task instructions constrain mechanics only and never skip or relax a gate; [phase-progression.md](./references/phase-progression.md#injected-instructions-and-gates) states how they meet the gates and the stop condition for a request to keep a subscription.
 
 The loop driver is the actor currently responsible for advancing a change against its approved plan and required evidence. When that driver delegates a contribution, it is the parent for that assignment. Launching a separately owned change does not make its launcher that change's driver. Receiving a result does not by itself transfer the loop, human decision authority, or operation grants.
 
-Read-only work that changes nothing does not enter change gates. Implementation delegation, plan review, and pre-push review each need their own current qualification. An earlier available or unavailable route decides none of the others. Applicable host guidance owns actor and read routing; this skill keeps checkpoint evidence and progression. Driver execution never makes the driver its own reviewer.
+At change-loop checkpoints, use the installed Multiagent Orchestration practice to qualify and assign the work under the active host’s rules. Loop selects the plan, pre-push and post-push review routes. When a route creates a child, Multiagent Orchestration handles its brief, permissions and cleanup. Recover the pending request or valid result for that checkpoint before considering a new review. Without orchestration, the driver can investigate directly and handles writing under [Writing Coordination](./references/writer-ownership-and-recovery.md#writing-coordination). Each new review round requires a fresh non-author context. [Selecting Review Workflows](./references/review-workflow.md) covers route selection and the fallback when orchestration is absent.
 
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119.html).
 
@@ -26,8 +26,8 @@ The driver advances against current evidence.
 
 - MUST treat read-only work as outside the change gates unless it produces a project change.
 - MUST identify the loop driver and any contribution responsibilities from the assigned work and established handoff, not from execution ancestry.
-- MUST qualify implementation delegation, plan review, and pre-push review independently at their own checkpoints under current host conditions; direct implementation and prior role availability or unavailability neither skip nor qualify another checkpoint, and weaken no gate.
-- MUST distinguish plan approval, operation authorization, execution capability, and permitted tool use. Carry forward valid authorization within its original scope, including a verified standing grant a human adopted into project guidance, which is actual authorization; but never infer a grant, or a broader one, from tool availability, project policy that records none, plan approval, or a previous operation.
+- MUST qualify the implementation arrangement, plan review, and pre-push review independently at their own checkpoints under current host conditions; direct implementation and prior role availability or unavailability neither skip nor qualify another checkpoint, and weaken no gate.
+- MUST proceed with eligible routine local work by default when due. Keep plan approval, operation grants, capability and tool permission distinct. Reuse [matching grants](./references/run-state-and-reporting.md#scoped-operation-grants), including verified standing grants. Never infer authority from policy alone, approval, available tools or prior actions.
 
 See [plan-document.md](./references/plan-document.md) for:
 
@@ -50,19 +50,13 @@ See [plan-review.md](./references/plan-review.md) for:
 - fresh independent review required before using an investigation conclusion for planning, presenting a plan for approval or a visual-option round for selection, or passing the selected output to dependent work
 - reusing a review that still covers the deliverable or recovering an incomplete review, including when the conduct review practice is unavailable
 
-## Execution Handoffs
+## Change Evidence Contracts
 
 See [implementation-package.md](./references/implementation-package.md) for:
 
+- qualifying the implementation arrangement or a selected review checkpoint against current purpose, permissions and material
 - defining the approved target, material identity and operation grants for a contribution
 - returning or accepting an execution or review result, including unchecked material, unresolved decisions and recovery state
-
-See [subagent-delegation.md](./references/subagent-delegation.md) for:
-
-- qualifying an implementation assignment or a selected review checkpoint, including direct execution and a previously unavailable route
-- which work the driver keeps and which a reader, writer or reviewer takes, once delegation qualifies (the delegation matrix)
-- assignment-specific grounds, relevant requalification changes, and conditional host-guidance defaults
-- material-access preflight and integration of returned evidence without transferring whole-change responsibility
 
 See [writer-ownership-and-recovery.md](./references/writer-ownership-and-recovery.md) for:
 
@@ -74,9 +68,14 @@ See [writer-ownership-and-recovery.md](./references/writer-ownership-and-recover
 
 See [review-workflow.md](./references/review-workflow.md) for:
 
-- the definitions of plan review, pre-push review and post-push review, and the note retiring the earlier terms
+- the definitions of plan review, pre-push review and post-push review
+- counting review requests and collecting pending results
 - selecting each checkpoint's route from applicable instructions or skills, including ordinary trigger directives
 - [selecting the project's post-push override or the fallback](./references/review-workflow.md#post-push-review-route) and verifying the reviewer's posted result against the request and reviewed material
+
+See [review-limits.md](./references/review-limits.md) for:
+
+- asking at a non-converged limit for up to two more rounds or a decision to proceed on the disclosed revision
 
 See [finding-response.md](./references/finding-response.md) for:
 
@@ -88,12 +87,12 @@ See [pre-push-review.md](./references/pre-push-review.md) for:
 
 - pre-push review required before the first push unless project policy explicitly excludes it, including how the driver handles a missing assessment
 - pre-push findings, terminal states, deferred human handoffs, dismissal authority, and durable parks
-- the initial implementation plus three review/fix rounds, and the disposition of findings still open after round three
+- the initial three rounds and the human decision on deferrals and push
 
 See [post-push-review.md](./references/post-push-review.md) for:
 
 - requesting review of the opened pull request, addressing findings and verifying the completed, posted review required before readiness
-- where post-push review starts, fresh rounds after each fix batch, and the four-round address cap
+- the initial four rounds, re-review after fixes and the human decision on Ready
 - identifiable posted completion under the project's adopted presentation and reporting scope, without affirmative per-check assertions, distinct from explicit limitations and contributor evidence
 - classifying a reviewer-reported unchecked item as outside required scope, reachable (one re-request, then a blocker) or unreachable, and the route exclusion that alone removes unreachable material from required scope
 - post-push fixed, human-dismissed, and outstanding dispositions without rewriting reviewer history
@@ -111,8 +110,8 @@ See [resuming-and-handoff.md](./references/resuming-and-handoff.md) for:
 See [run-state-and-reporting.md](./references/run-state-and-reporting.md) for:
 
 - persisting recoverable semantic run state independent of storage format, including separate checkpoint qualifications, actual review coverage, the class of each reported unchecked item, and their grounds
-- evaluating a recovered or standing operation grant against a proposed effect across phases and sessions
-- writing the evidence-backed ready-to-merge brief, which lists agent-performed checks with their evidence links and leaves only the remainder as human steps, and reporting a spawned role's model and effort as `verified`, `declared`, or `unknown`
+- proceeding with routine local work by default and checking which effects still need permission across phases and sessions
+- writing the evidence-backed ready-to-merge brief, which lists agent-performed checks with their evidence links and leaves only the remainder as human steps
 - recording the branches, working copies, processes, port forwards and installs a run creates, by identity a later release can check, and why releasing them needs no separate grant
 
 See [phase-reporting.md](./references/phase-reporting.md) for:

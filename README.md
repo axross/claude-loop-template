@@ -50,7 +50,7 @@ refreshes and the [departures register](./docs/governance/skill-departures.md#th
 for a rule that conflicts with the project or leaves a concern uncovered.
 
 The template installs the core set that applies to any project whatever its
-stack — conduct, the change loop, baseline development, commits, GitHub operation,
+stack — conduct, delegation, the change loop, baseline development, commits, GitHub operation,
 review, QA, maintainability, security, instrumentation, unit and e2e testing,
 requirements, technical writing, the docs tree, and skill authoring and
 management. The stack-specific rest of the library — framework, UI, vendor, and
@@ -79,6 +79,12 @@ reviews along the way: **plan review** of every deliverable before approval,
 **pre-push review** of the implementation before the first push, and
 **post-push review** of the opened pull request. It is model-invoked: there is
 no slash command, and describing the work is what enters it.
+
+[Multiagent Orchestration](./.claude/skills/multiagent-orchestration/SKILL.md)
+assigns eligible roles. You can [keep the work local](./CLAUDE.md#confirming-delivery-at-the-plan-gate)
+and still get private pre-push review. If a review reaches its limit without
+converging, [choose whether to extend review or accept specific risks](./docs/contributing/change-delivery.md#decide-at-a-review-limit).
+Required evidence still applies.
 
 Three things keep it from collapsing into self-approval:
 

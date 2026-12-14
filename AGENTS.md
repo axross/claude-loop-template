@@ -78,7 +78,13 @@ work:
 - MUST read [README.md](./README.md) and any setup guide it links before running project commands. Software Development owns the procedure when a command is undocumented.
 - MUST read [docs/index.md](./docs/index.md) when a task depends on project terminology, behavior, conventions, or past decisions, then follow only the relevant routes.
 
-This agreement is the maintainer's standing request that agents delegate investigation, implementation, and the plan, pre-push, and post-push reviews to the subagents in `.claude/agents/` as the [Delegation Matrix](./.claude/skills/loop-engineering/references/subagent-delegation.md#delegation-matrix) sets out, wherever the host permits; the matrix grants no authorization, and a host that requires the request explicitly obtains it as that host's entry file states.
+This file is the maintainer's standing request that every change run delegate
+as the [Delegation Matrix](./.claude/skills/multiagent-orchestration/references/subagent-delegation.md#delegation-matrix)
+sets out. The matrix grants no authorization. Load
+[Multiagent Orchestration](./.claude/skills/multiagent-orchestration/SKILL.md)
+at Loop Engineering's assignment checkpoints. Use the
+[project roles](./docs/contributing/agents/subagents.md) where eligible.
+Follow the host's request conditions and its routing for standalone reads.
 
 ## Host and delivery routing
 

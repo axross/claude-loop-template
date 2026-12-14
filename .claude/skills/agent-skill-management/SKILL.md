@@ -143,7 +143,7 @@ See [installed-rule-changes.md](./references/installed-rule-changes.md) for:
 See [entry-file-contract.md](./references/entry-file-contract.md) for:
 
 - writing or auditing an entry file's routing, bootstrap order, comment marker, default branch, merging human and delegation request
-- selecting the canonical wording for items 2–6 and handling an absent change-loop capability
+- selecting the canonical wording for items 2–6 when change-loop or actor-orchestration guidance is present or absent
 
 ## Lockfile Changes and Installed-Copy Drift
 
