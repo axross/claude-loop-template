@@ -61,8 +61,9 @@ explicit approval at the limit, without a second vote.
 
 Evaluate delivery and delegation independently. A local choice excludes
 push and pull request creation. Discard answers about the fallback post-push
-role, review route and watch for a deferred pull request. Continue approved
-implementation, verification, corrections and private pre-push review.
+role, review route and watch for a deferred pull request. Follow
+[Scoped Operation Grants](./.claude/skills/loop-engineering/references/run-state-and-reporting.md#scoped-operation-grants)
+for the work that continues locally.
 If publication becomes applicable later, check the outstanding conditions
 before pushing. Never push first and then ask to open the pull request.
 
