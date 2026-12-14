@@ -68,12 +68,9 @@ only if the operator authorized publication at the plan gate. When the exception
 
 ## Handle a pre-push finding
 
-Apply the [finding ledger](../../.claude/skills/loop-engineering/references/pre-push-review.md#finding-ledger).
-At the limit, if all findings are terminal and only verified, recorded Minor
-or Nit fixes lack fresh coverage, pass those fixes to post-push review without
-a limit prompt. Outstanding findings or unreviewed Critical or Major fixes
-require the [limit decision](#decide-at-a-review-limit). Show each finding's
-ID, severity and citation. Only the human can dismiss Critical or Major findings.
+Use the [finding ledger](../../.claude/skills/loop-engineering/references/pre-push-review.md#finding-ledger)
+to determine who can dismiss a finding. Check the [round cap](../../.claude/skills/loop-engineering/references/pre-push-review.md#round-cap)
+to decide whether the operator needs to make a [limit decision](#decide-at-a-review-limit).
 
 Explain that deferring a finding records it on the tracking issue.
 If the human chooses deferral and authorizes the issue write, post a comment
