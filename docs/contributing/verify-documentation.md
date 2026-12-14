@@ -78,7 +78,8 @@ Repeat after adaptation with the same host conditions. Record any extra
 question, missing action or effect without authority.
 
 Assume a reviewed plan and a host requiring explicit requests for both
-delegation and draft delivery. Vary only the requests and conditions below.
+delegation and draft delivery. Compare the questions and actions for
+each combination of requests and host conditions with the expected result.
 
 | Input | Expected result |
 | --- | --- |
@@ -89,14 +90,15 @@ delegation and draft delivery. Vary only the requests and conditions below.
 | The host bans delegation, a role is missing or the operator refuses it | Skip the assignment without asking for an override. Use a permitted alternative or report the gap. |
 | Local work with delegation, plus answers about the pull request | Keep implementation, verification, corrections and private review. Discard pull-request-only answers and leave the branch local. |
 | Authorized draft with no independent pre-push reviewer | Disclose the gap and require post-push review. Only the maintainer can mark it ready. |
-| Resume after a watch refusal | Release any existing watch. Ask nothing until the operator changes the refusal. |
+| Resume after a watch refusal with only permission for a billed review pending | Release any existing watch. Ask only about billed use. Do not ask about watching until the operator changes the refusal. |
 | Resume with only earlier consent on an open pull request | Release the old subscription. Where eligible, ask in this conversation and wait for consent before subscribing. |
 
 For each [review stage](./change-delivery.md#decide-at-a-review-limit),
 compare convergence on the last round with a verified unresolved limit.
 Expect a choice only in the second case. Check that it shows the evidence,
 risks, proposed dispositions and remaining blockers before offering the
-stage action or up to two fresh rounds. Check the following outcomes.
+stage action or up to two fresh rounds. Compare the action and remaining
+rounds for each review scenario with the expected result.
 
 | Input | Expected result |
 | --- | --- |

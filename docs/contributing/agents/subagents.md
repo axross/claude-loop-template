@@ -18,7 +18,8 @@ only, so an installer refresh does not update these definitions.
 
 Use the [delegation matrix](../../../.claude/skills/multiagent-orchestration/references/subagent-delegation.md#delegation-matrix)
 and [Claude Code request conditions](../../../CLAUDE.md#subagents-before-the-plan-gate).
-Use a fallback only when permitted for the same purpose.
+Match each assignment to its Claude Code definition and check which
+fallback the host permits for the same purpose.
 
 | Assignment | Definition | If unavailable |
 | --- | --- | --- |

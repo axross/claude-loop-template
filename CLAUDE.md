@@ -10,9 +10,6 @@ Injected Instructions and Gates) and how an explicit request is recorded (Run
 State and Reporting › Scoped Operation Grants).
 
 At intake and on resume, check [scoped grants](./.claude/skills/loop-engineering/references/run-state-and-reporting.md#scoped-operation-grants).
-Reuse an explicit request that still satisfies the host for this effect.
-Ask only for a missing decision the operator can supply. Name the unmet
-condition. Never ask to override a ban, refusal or unavailable tool.
 
 ## Subagents Before the Plan Gate
 
@@ -22,10 +19,9 @@ unless a required decision is missing. In that case use `AskUserQuestion`
 before spawning and name the roles and scope requested. Keep independent
 work moving. If delegation is blocked, read directly where permitted.
 
-Check plan review separately. Reuse a qualifying current result or use a
-permitted fresh independent reviewer. When required review evidence is
-missing, return the output and gap without dependent work. For an existing
-plan, the operator can acknowledge the content with review unmet, revise or
+If [plan review](./.claude/skills/loop-engineering/references/plan-review.md)
+lacks required evidence and a plan exists, offer three choices through
+`AskUserQuestion` — acknowledge the content with review unmet, revise or
 decline. Acknowledgement cannot release implementation.
 
 ## Confirming Delivery at the Plan Gate
@@ -41,6 +37,7 @@ Show the dependencies in each question. List decisions that still hold.
 Omit settled and inapplicable questions on every run, including after a restart.
 Ask up to four questions in one `AskUserQuestion` call. Until the maintainer
 adopts the conditional prompt, ask dependent questions in order.
+Match each open decision to its question and conditions below.
 
 | Decision | What to ask when still needed |
 | --- | --- |
@@ -60,8 +57,7 @@ Specify an append-only push and identify any billed effects separately.
 Evaluate approval first. Revisit approval for every changed plan. On revision
 hold only compatible answers inactive pending approval. On decline
 discard downstream answers. Reuse approval for the same plan, including
-explicit approval at the limit, without a second vote. A missing or conflicting
-answer leaves only its effect and dependent work pending.
+explicit approval at the limit, without a second vote.
 
 Evaluate delivery and delegation independently. A local choice excludes
 push and pull request creation. Discard answers about the fallback post-push
@@ -151,10 +147,9 @@ activity subscription is the route:
   in run state, so that no second one is created. A subscription an earlier
   session armed is released while that answer is pending, after a decline, and
   when the question is never asked. Subscribe again only on an affirmative
-  answer in this conversation. At a non-converged limit release the watch
-  before asking. Include renewed consent in the extension option if watching
-  can resume and the operator has not refused. Reconciling and unsubscribing never wait for the
-  answer.
+  answer in this conversation. Reconciliation and release never wait for consent.
+  For a [review extension](./.claude/skills/loop-engineering/references/review-limits.md#ask-the-human),
+  renewed watch consent must come from the subscribing conversation.
 - When the human withdraws consent, call
   `mcp__claude-code-remote__unsubscribe_pr_activity` at once.
 - Call `mcp__claude-code-remote__unsubscribe_pr_activity` at each stop the

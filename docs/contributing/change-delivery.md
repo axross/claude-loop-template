@@ -41,7 +41,8 @@ through `AskUserQuestion`. Include the prescribed evidence and missing
 permissions in the applicable options. Keep a local-only decision or watch
 refusal in force.
 
-Pair the extension option with the action for this stage.
+For each review stage, pair the extension option with the corresponding
+action in the table.
 
 | Stage | Action for this project |
 | --- | --- |

@@ -101,9 +101,8 @@ merge rather than clobber:
   repository facts to `AGENTS.md` or `docs/`, where every host reads them, and
   keep only what is specific to Claude Code and to this project, appended to the
   template's file under a project heading of its own. In its Confirming
-  Delivery at the Plan Gate section, replace the adoption evidence (the pull
-  requests and issue that adopted the conditional prompt for the template) with
-  the pull request in which your maintainer adopts it for the project.
+  Delivery at the Plan Gate section, replace the template’s adoption evidence
+  with the pull request in which your maintainer adopts the conditional prompt.
 - **Existing `.gitignore`** — keep the project's entries. Add the local
   settings and environment files from Step 6 (`/.claude/settings.json`,
   `/.claude/settings.local.json` and `.env.local`), plus the directory
