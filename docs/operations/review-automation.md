@@ -26,8 +26,14 @@ Before requesting the first review, prepare the GitHub App, its credential and t
    identity for a separate Claude App token with broader rights, including
    contents write. Keep `github_token` unset. Tool rules and instructions
    cannot enforce the App's effective privileges or confine it to one PR.
-4. [Test the workflow](#check-the-review-workflow) and enable it on the
-   repository default branch. GitHub runs that branch's issue-comment
+4. Require both approvals before enabling review. If either is missing or
+   declined, select **Disable workflow** for **Claude Code Review** in GitHub
+   Actions and remove the `AGENTS.md` post-push override. Follow the
+   [fallback procedure](../contributing/change-delivery.md#request-post-push-review).
+   Keep CI review disabled until the workflow and policy meet local
+   requirements and the maintainer approves the arrangement.
+5. With both approvals, [test the workflow](#check-the-review-workflow)
+   and enable it on the default branch. GitHub runs that branch's issue-comment
    workflow. The introducing PR cannot exercise its own changes. After
    integration, verify execution and posting on a separately authorized PR.
 
@@ -78,7 +84,10 @@ prove hosted authentication, plugin behavior or what Claude actually read.
 
 ## Verify a posted review
 
-Match the request, revisions and posted result before counting a round.
+[Count each new review request](../../.claude/skills/loop-engineering/references/review-workflow.md#counting-review-rounds)
+before sending it, including failed attempts and replacements. Collect a
+pending result first without counting it again. Match the request, revisions
+and posted result before marking the review complete.
 
 1. Before requesting review, record the PR URL, body criteria and revisions
    with `gh pr view URL --json baseRefName,baseRefOid,headRefOid,body`. Save
