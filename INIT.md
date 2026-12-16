@@ -536,27 +536,21 @@ Then configure the two fixed pieces:
   literal phrase belongs only in the places the header comment of
   `claude-review.yaml` lists.
   Use "the review trigger phrase" everywhere else, including the change
-  delivery guide and review automation runbook. A project that disables this workflow's
-  triggers also deletes the `AGENTS.md` override block (key
+  delivery guide and review automation runbook. To disable triggers without changing the tested workflow, select
+  Disable workflow for Claude Code Review in GitHub Actions. Also delete the `AGENTS.md` override block (key
   `POST_PUSH_OVERRIDE`), after which the fallback reviewer subagent is the
   post-push review route.
 
-  After adapting the workflow, run `bash .github/scripts/tests/test-read-head.sh`.
-  The check accepts the documented adaptations, either credential input, any
-  `--max-turns` and any 40-character commit as the action pin, and fails on a
-  change to the head-reading boundary. It also fails on a change to the workflow
-  or job permissions, a checkout input, a second job, an action reference that
-  is not a 40-character commit, a dropped deny rule, or the `--settings` flag or
-  its path. The adopter keeps the pin current: the template ships no automated
-  updater, and the check does not tell whether the commit belongs to the
-  action's own repository. The settings file that the Write Review Settings
-  step writes holds `effortLevel` only, and is where an adopter changes the CI
-  reviewer's effort; any other key could widen what the reviewer may run. The
-  check is Linux only, and its root-only cases need root or passwordless sudo. Where it cannot run locally, rely on
-  `review-workflow-check.yaml` in the adapting pull
-  request. If the project's default branch is not `main`, change `main` in the
-  `push` trigger of `.github/workflows/review-workflow-check.yaml` to match.
-  [Review automation](./docs/operations/review-automation.md) covers the check.
+  [Configure the reviewer](./docs/operations/review-automation.md#configure-the-reviewer)
+  with the App and either subscription or API billing. Obtain local maintainer
+  decisions for the CI reading scope and App token exposure. Replace both
+  [register entries' adoption evidence](./docs/governance/skill-departures.md#index-of-active-entries).
+  If either is declined, keep triggers disabled until the workflow and policy
+  meet local requirements. Review mutable Action and plugin dependencies.
+  Only the default branch supplies trusted policy. If it differs from `main`,
+  adapt the push branch in `.github/workflows/review-workflow-check.yaml`.
+  Run `node --test .github/scripts/tests/review-workflow.test.mjs` following
+  [the check procedure](./docs/operations/review-automation.md#check-the-review-workflow).
 - **`branch-governance-audit.yaml`** — set `AGENT_PREFIX` to the push-allowed
   branch prefix `AGENTS.md` names, if the project uses something other than
   `claude/`.
@@ -701,9 +695,7 @@ the `.claude/` binding. When changing the binding, update its
 
 - `.claude/settings.example.json` is the one committed settings file. It wires
   the `SessionStart` hook, sets the default reasoning effort (`effortLevel`;
-  ships as `xhigh` for the agent's own sessions, local and cloud; the CI
-  reviewer's effort is set in the review workflow's Write Review Settings
-  step), and stamps `{{PROJECT_NAME}}` onto the
+  ships as `xhigh` for the agent's own sessions, local and cloud), and stamps `{{PROJECT_NAME}}` onto the
   OpenTelemetry resource attributes. It configures no endpoint and no
   credential, so telemetry
   stays off until the project sets it up; delete the `env` block if the project

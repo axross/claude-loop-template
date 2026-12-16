@@ -89,15 +89,14 @@ after opening the pull request. If the branch audit flags your branch,
 [follow the audit response procedure](./docs/operations/branch-audit.md#respond-to-a-flagged-branch).
 If the reviewer stays silent, [diagnose the missing review](./docs/operations/review-automation.md#diagnose-a-missing-review).
 
-### `@claude review` — get findings on any PR
+### `@claude review` — review an open PR targeting the default branch
 <!-- INIT: replace the trigger phrase above and below with this project's own, matching claude-review.yaml. -->
 
-Comment **`@claude review`** on a pull request to run this repository's review
-policy ([`REVIEW.md`](./REVIEW.md)) — severity-tagged findings with `file:line`
-evidence and concrete fixes, posted as inline comments by the CI reviewer
-([`claude-review.yaml`](./.github/workflows/claude-review.yaml)). Use it for a
-pre-merge check on a hand-written change or a second opinion before merging; it
-is the same reviewer the change loop requests for itself.
+An owner, member or collaborator can comment **`@claude review`** on a PR,
+including a draft. The CI reviewer follows [REVIEW.md](./REVIEW.md).
+Look for inline findings or a no-findings comment and check for notices of
+coverage gaps or delivery failures. [Verify the posted review](./docs/operations/review-automation.md#verify-a-posted-review)
+before counting it as complete.
 
 <!-- INIT:OPTIONAL key=PREVIEW_ENVIRONMENTS — keep & adapt this subsection when the project has per-PR preview environments (INIT Step 1d) OR delete it. -->
 ### Preview environments — review every PR live
@@ -131,7 +130,7 @@ tests cover versus e2e, and which checks gate a merge. -->
 | Type-check | `{{TYPECHECK_CMD}}` <!-- INIT:OPTIONAL key=TYPED_LANGUAGE — delete this row for an untyped language. --> |
 | Unit tests | `{{UNIT_TEST_CMD}}` <!-- INIT:OPTIONAL key=UNIT_TESTS — delete this row if the project has no unit suite. --> |
 | E2E tests | `{{E2E_TEST_CMD}}` <!-- INIT:OPTIONAL key=E2E_TESTS — delete this row if the project has no e2e suite. --> |
-| Review workflow check | `bash .github/scripts/tests/test-read-head.sh` (Linux only; its root-only cases need root or passwordless sudo) |
+| Review workflow check | `node --test .github/scripts/tests/review-workflow.test.mjs` (Node 22, Bash, Git and jq) |
 
 This table is the authoritative list of the project's commands, for human
 contributors and agents alike. Run format and lint after every change, repeat

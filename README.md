@@ -23,7 +23,7 @@ service.
 ├── skills-lock.json         # what is installed under .claude/skills/, and from where
 ├── docs/                    # engineering guidance in Open Knowledge Format (OKF) v0.3
 ├── .github/
-│   ├── scripts/             # fixed: the CI reviewer's head reader, its workflow check and their tests
+│   ├── scripts/             # fixed: the CI reviewer's workflow check and tests
 │   └── workflows/           # fixed: CI reviewer, review-workflow check, merge checks, branch-governance audit;
 │                            # plus template-checks.yaml, this repo's own CI (deleted during INIT)
 └── .claude/
