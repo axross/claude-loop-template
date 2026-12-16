@@ -93,7 +93,9 @@ If the reviewer stays silent, [diagnose the missing review](./docs/operations/re
 <!-- INIT: replace the trigger phrase above and below with this project's own, matching claude-review.yaml. -->
 
 An owner, member or collaborator can comment **`@claude review`** on a PR,
-including a draft. The CI reviewer follows [REVIEW.md](./REVIEW.md).
+including a draft, to start the job. The Action also requires a human
+requester with repository write access and skips PRs from forks.
+The CI reviewer follows [REVIEW.md](./REVIEW.md).
 Look for inline findings or a no-findings comment and check for notices of
 coverage gaps or delivery failures. [Verify the posted review](./docs/operations/review-automation.md#verify-a-posted-review)
 before counting it as complete.

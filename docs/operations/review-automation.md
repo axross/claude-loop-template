@@ -42,7 +42,12 @@ use and posts again after activation.
 
 ## Verify the trusted checkout
 
-Only open PRs targeting the default branch qualify. Verify review target
+The workflow admits comments by association. For review to run, the PR must
+be open, originate in this repository and target the default branch.
+The [Action](https://github.com/anthropics/claude-code-action/blob/v1.0.298/src/entrypoints/run.ts#L283-L337)
+checks the human requester's repository write access and skips fork PRs.
+
+The Verify review target step
 uses the job token for the GitHub PR lookup and object fetch, including in
 private repositories. It compares the PR, repository, branch and base SHA to
 the request and credential-free checkout. A missing policy, failed lookup,
@@ -73,6 +78,8 @@ prove hosted authentication, plugin behavior or what Claude actually read.
 
 ## Verify a posted review
 
+Match the request, revisions and posted result before counting a round.
+
 1. Before requesting review, record the PR URL, body criteria and revisions
    with `gh pr view URL --json baseRefName,baseRefOid,headRefOid,body`. Save
    the trigger comment link and time. Match the request to a single successful
@@ -95,10 +102,15 @@ prove hosted authentication, plugin behavior or what Claude actually read.
 
 ## Diagnose a missing review
 
+Identify where the request stopped before considering a retry.
+
 - Check that the workflow is enabled on the default branch and a new
   top-level PR comment contains the configured trigger phrase. Only an
-  owner, member or collaborator qualifies. A later eligible request cancels
-  an earlier job on that PR.
+  owner, member or collaborator can start the job. A later matching request
+  from one of them can cancel an earlier job before the Action checks access.
+- Check the actor, write permission and fork status in the Action log. A
+  fork skip can leave a green job with no review. Do not retry an ineligible
+  request.
 - For startup failures inspect the checkout and verification logs, repository
   access, branch, instructions and commit IDs. For Action failures check App
   installation, OIDC, the selected billing secret and input, tag resolution
