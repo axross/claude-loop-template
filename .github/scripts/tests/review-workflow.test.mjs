@@ -136,6 +136,8 @@ describe("Review target verification", () => {
     for (const [condition, response] of [
       ["missing credentials", pull],
       ["missing policy", pull],
+      ["empty policy", pull],
+      ["directory in place of policy", pull],
       ["malformed response", null],
       ["wrong repository", { ...pull, base: { ...base, repo: { full_name: "other/project" } } }],
       ["different PR", { ...pull, number: 8 }],
@@ -151,6 +153,12 @@ describe("Review target verification", () => {
         git(cwd, "checkout", "-q", "--detach");
         const policy = join(cwd, "REVIEW.md");
         if (condition === "missing policy") rmSync(policy);
+        if (condition === "empty policy") writeFileSync(policy, "");
+        if (condition === "directory in place of policy") {
+          rmSync(policy);
+          mkdirSync(policy);
+          writeFileSync(join(policy, "nested.md"), "misplaced");
+        }
         const output = join(cwd, "output");
         const result = spawnSync("bash", ["-c", lookup + target.run], {
           cwd, encoding: "utf8",

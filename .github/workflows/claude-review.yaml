@@ -47,7 +47,10 @@ jobs:
         run: |
           set -euo pipefail
           for file in AGENTS.md CLAUDE.md REVIEW.md .claude/skills/{professional-behavior,software-development,github-operation,code-review}/SKILL.md; do
-            test -s "$file" || { echo "Missing trusted $file" >&2; exit 1; }
+            if [[ ! -f "$file" || ! -r "$file" || ! -s "$file" ]]; then
+              echo "Expected a readable, nonempty trusted file at $file" >&2
+              exit 1
+            fi
           done
           base=$(git rev-parse HEAD)
           : "${GH_TOKEN:?}"
