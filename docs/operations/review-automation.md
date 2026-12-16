@@ -6,10 +6,12 @@ description: Configure and test Claude CI, verify a posted review and diagnose m
 
 # Operate the CI reviewer
 
-The [workflow](../../.github/workflows/claude-review.yaml) requests the
-[official plugin](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-review)
-with `--comment`. [REVIEW.md](../../REVIEW.md#adopted-review-arrangements)
-sets review scope and reporting.
+Maintainers with workflow and secret management permissions can [configure the reviewer](#configure-the-reviewer).
+Operators with PR and Actions log access can [verify a posted review](#verify-a-posted-review)
+or [diagnose a missing review](#diagnose-a-missing-review) without disabling CI.
+
+The [workflow](../../.github/workflows/claude-review.yaml) invokes the [official plugin](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-review)
+with `--comment`. [REVIEW.md](../../REVIEW.md#adopted-review-arrangements) sets scope and reporting.
 
 ## Configure the reviewer
 
@@ -28,7 +30,7 @@ An existing workflow may already accept requests. Start with it disabled.
    configure the repository Actions secret `CLAUDE_CODE_OAUTH_TOKEN`. For API
    billing, set the secret `ANTHROPIC_API_KEY` and change the workflow input
    to `anthropic_api_key`.
-5. [Test](#check-the-review-workflow) before enabling on the default branch.
+5. [Run the local workflow check](#check-the-review-workflow) before enabling on the default branch.
    A PR cannot invoke its proposed issue-comment workflow. Verify execution and
    posting on a separately authorized PR after integration.
 
