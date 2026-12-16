@@ -34,10 +34,9 @@ installed skills no longer conflict with the behavior they record, and an
 adopter has no history of them to keep. The `CLAUDE.md` plan gate
 keeps the watching entry's reassess trigger, the host documenting the
 subscribe tool's usage condition; when deleting the entry, drop only that
-sentence pointing to it. Update any other reader of a deleted entry. Keep the
-CI reviewer's App-token entry for as long as the project keeps the CI reviewer
-workflow, which INIT never deletes, and replace its adoption
-locator and its PR #103 example link, which is template evidence. Replace each
+sentence pointing to it. Update any other reader of a deleted entry. For both Claude CI entries, obtain your
+maintainer's own decisions and replace the template evidence, including the
+PR #103 example. Remove inapplicable entries and align REVIEW.md and the workflow. Replace each
 remaining entry's adoption locator with the pull request in which your
 maintainer adopted it. Keep the `application-security` gap while the project
 has authentication and the gap is still open at the installed commit. Keep the
@@ -62,6 +61,7 @@ hold, and Resolved once the conflict is fixed, withdrawn or expired.
 These entries are in force. A Resolved entry stays in place below, with its
 status changed, and leaves this index.
 
+- [Deviation — Claude CI reads the full diff and necessary context](#deviation--claude-ci-reads-the-full-diff-and-necessary-context)
 - [Deviation — the CI reviewer runs with the Claude App token](#deviation--the-ci-reviewer-runs-with-the-claude-app-token)
 - [Gap — `application-security` is silent on authentication lockout and session-cookie ownership](#gap--application-security-is-silent-on-authentication-lockout-and-session-cookie-ownership)
 
@@ -252,6 +252,25 @@ exception. It now follows the [installed rule](../../CLAUDE.md#reviewer-instance
   in `CLAUDE.md` now carries that limb. This entry's body records the behavior
   superseded at `661af6a`.
 
+### Deviation — Claude CI reads the full diff and necessary context
+
+- **Installed rule:** `code-review` › Review Scoping › Reading Surrounding
+  Context, checked at 3eac48d.
+- **Counterexample:** a one-line change to one function in a large module
+  would also require reading every unrelated function in that file.
+- **Local rule:** follow [Claude CI scope](../../REVIEW.md#adopted-review-arrangements).
+  Read the entire diff and all required context. Unrelated unchanged lines
+  are optional even in a changed file.
+- **Why:** focus the bounded review on evidence needed to assess the change.
+- **Scope:** only the Claude CI workflow. All other routes retain full reads.
+- **Adopted by:** the maintainer approved this exception in the
+  [issue #116 plan](https://github.com/axross/claude-loop-template/issues/116)
+  (revision `dd15df6be61a`). It takes effect on the default branch when the
+  maintainer merges the implementing change.
+- **Reassess when:** the installed reading rule, CI reviewer or required
+  coverage changes.
+- **Status:** Active.
+
 ### Deviation — the CI reviewer runs with the Claude App token
 
 - **Installed rule:** `code-review` › Posted and CI Reviews › Running a Reviewer
@@ -265,13 +284,12 @@ exception. It now follows the [installed rule](../../CLAUDE.md#reviewer-instance
 - **What this project does instead:**
   - the job holds only `contents: read` and `id-token: write`, and the checkout
     persists no credentials;
-  - the reviewer runs under a strict tool list, with no general shell and no
-    Git;
-  - it reads head files only through the fixed, root-owned head reader;
-  - its tools are denied the repository metadata that the action configures,
-    process information, and the file-input and attachment forms of its comment
-    command. These rules are one layer, and the entry's counterexample is
-    unchanged.
+  - the job verifies the default target and fetches only the proposed
+    revision as objects. The reviewer gets tree listing and blob reads
+    without general Git or shell permission;
+  - tool rules restrict comment commands and deny edits, delegation and
+    direct reads of Git metadata and process files. Neither tool settings nor
+    instructions guarantee isolation or restrict the App grant to this PR.
 - **Why:** a different token changes the posting identity; the App token posts
   as `claude[bot]`, as the template's own review summary on
   [PR #103](https://github.com/axross/claude-loop-template/pull/103#issuecomment-7487624920)
@@ -294,6 +312,9 @@ exception. It now follows the [installed rule](../../CLAUDE.md#reviewer-instance
   [#104](https://github.com/axross/claude-loop-template/issues/104) tracks and
   by the change that
   [#107](https://github.com/axross/claude-loop-template/issues/107) tracks.
+  The maintainer reaffirmed the risk with the revised safeguards in the
+  [issue #116 plan](https://github.com/axross/claude-loop-template/issues/116)
+  (revision `dd15df6be61a`).
 - **Reassess when:**
   - axross/skills' entry "Deviation — Claude App token and the Actions token
     trial" in `docs/operations/agent-skills.md` changes status, whether it is
@@ -301,13 +322,11 @@ exception. It now follows the [installed rule](../../CLAUDE.md#reviewer-instance
     renamed. At each skills refresh, read it at the refresh's target commit, not
     at the pinned link above. Adopting `github_token` means following that
     trial's job permissions (it grants `pull-requests: write` in place of
-    `id-token: write`) and updating the workflow, its guard
-    `.github/scripts/check-review-workflow.mjs` and tests, and the review
-    runbook;
+    `id-token: write`) and updating the workflow, its tests and the review runbook;
   - the installed `code-review` section changes;
   - the action changes its token exchange;
   - the App's grant changes;
-  - the workflow's token inputs change.
+  - the workflow's token inputs, tool grants or head access change.
 - **Status:** Active.
 
 ### Gap — `application-security` is silent on authentication lockout and session-cookie ownership

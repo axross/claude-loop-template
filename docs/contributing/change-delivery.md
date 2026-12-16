@@ -91,7 +91,9 @@ specific authorization before posting. Check billed use separately.
 A declined or blocked route leaves the draft with post-push review unmet.
 Never switch routes to bypass that decision.
 
-For the CI route, post the configured review trigger phrase in one top-level
+For the CI route, [record the target and criteria](../operations/review-automation.md#verify-a-posted-review)
+before requesting review of an open PR targeting the default branch.
+Post the configured review trigger phrase in one top-level
 pull request comment. Reserve the literal phrase for that request because the
 workflow matches it anywhere in a comment body. The trigger comment only starts
 the round: review scope belongs in `REVIEW.md`, and any other text in the
@@ -101,6 +103,10 @@ MUST [check the CI reviewer setup](../operations/review-automation.md#diagnose-a
 before interpreting its silence.
 
 ## Wait for review and mark ready
+
+For CI, [verify the posted review](../operations/review-automation.md#verify-a-posted-review)
+before counting it as complete. Keep every finding for disposition even if
+the review remains incomplete.
 
 Use [Claude Code's waiting procedure](../../CLAUDE.md#waiting-on-a-pull-request)
 while CI and review are outstanding. The [waiting bound](../../.claude/skills/loop-engineering/references/post-push-review.md#waiting-bound)
