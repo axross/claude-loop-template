@@ -90,7 +90,10 @@ after opening the pull request. If the branch audit flags your branch,
 If the reviewer stays silent, [diagnose the missing review](./docs/operations/review-automation.md#diagnose-a-missing-review).
 
 ### `@claude review` — review an open PR targeting the default branch
-<!-- INIT: replace the trigger phrase above and below with this project's own, matching claude-review.yaml. -->
+<!-- INIT: If CI review is disabled, replace this subsection and the preceding
+silence guidance with [Request fallback review](./docs/contributing/change-delivery.md#request-post-push-review).
+Otherwise match both trigger phrases to claude-review.yaml. Verify the final
+README.md directs requests to the route selected in AGENTS.md. -->
 
 An owner, member or collaborator can comment **`@claude review`** on a PR,
 including a draft, to start the job. The Action also requires a human

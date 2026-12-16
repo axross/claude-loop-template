@@ -135,7 +135,7 @@ it rather than cloning it.
    stack-specific skills your stack needs, and writes `docs/`.
 3. When adaptation is complete, INIT finalizes `README.template.md` into your
    project's `README.md`, replacing this one, and deletes the INIT tooling.
-4. **Enable the CI reviewer.** Follow the [reviewer setup](./docs/operations/review-automation.md#configure-the-reviewer)
+4. **If you chose CI review, enable it.** Follow the [reviewer setup](./docs/operations/review-automation.md#configure-the-reviewer)
    to install the GitHub App, configure authentication for your billing
    method and activate the workflow on the default branch. Confirm the
    reviewer posts a result on the pull request.

@@ -13,36 +13,32 @@ sets review scope and reporting.
 
 ## Configure the reviewer
 
-Before requesting the first review, prepare the GitHub App, its credential and the workflow:
+An existing workflow may already accept requests. Start with it disabled.
 
-1. Install the [Claude GitHub App](https://github.com/apps/claude) on the
-   repository.
-2. For a subscription, generate the token with `claude setup-token` and
+1. In Actions, select **Disable workflow** for **Claude Code Review** if active.
+2. Obtain maintainer approval for [both CI departures](../governance/skill-departures.md#index-of-active-entries).
+   Keep `github_token` unset. The job has read-only contents access. The Action
+   exchanges its OIDC token for an App token with contents write access.
+   Tool rules cannot confine that grant to one PR.
+3. If either approval is missing or declined, stay disabled. Remove the
+   `AGENTS.md` override for [fallback review](../contributing/change-delivery.md#request-post-push-review)
+   and stop CI setup.
+4. With both approvals, install the [Claude GitHub App](https://github.com/apps/claude)
+   on the repository. For a subscription, generate the token with `claude setup-token` and
    configure the repository Actions secret `CLAUDE_CODE_OAUTH_TOKEN`. For API
    billing, set the secret `ANTHROPIC_API_KEY` and change the workflow input
    to `anthropic_api_key`.
-3. Obtain the maintainer's own decisions on [both CI departures](../governance/skill-departures.md#index-of-active-entries).
-   The job has read-only contents access and OIDC. The Action exchanges
-   identity for a separate Claude App token with broader rights, including
-   contents write. Keep `github_token` unset. Tool rules and instructions
-   cannot enforce the App's effective privileges or confine it to one PR.
-4. Require both approvals before enabling review. If either is missing or
-   declined, select **Disable workflow** for **Claude Code Review** in GitHub
-   Actions and remove the `AGENTS.md` post-push override. Follow the
-   [fallback procedure](../contributing/change-delivery.md#request-post-push-review).
-   Keep CI review disabled until the workflow and policy meet local
-   requirements and the maintainer approves the arrangement.
-5. With both approvals, [test the workflow](#check-the-review-workflow)
-   and enable it on the default branch. GitHub runs that branch's issue-comment
-   workflow. The introducing PR cannot exercise its own changes. After
-   integration, verify execution and posting on a separately authorized PR.
+5. [Test](#check-the-review-workflow) before enabling on the default branch.
+   A PR cannot invoke its proposed issue-comment workflow. Verify execution and
+   posting on a separately authorized PR after integration.
 
-The Action release tag and runtime marketplace plugin are mutable. On updates,
-recheck the resolved source, plugin grants, Action argument parsing and
-[configuration restoration](https://github.com/anthropics/claude-code-action/blob/v1.0.298/docs/security.md#which-files-come-from-the-base-branch-on-pull-requests).
-Keep default permission mode, narrow review commands, denials for unrelated
-plugin tools and synchronous execution without delegation. Verify actual tool
-use and posts again after activation.
+The Action tag and runtime plugin are mutable. On updates, check both.
+
+- Inspect the resolved source and [configuration restoration](https://github.com/anthropics/claude-code-action/blob/v1.0.298/docs/security.md#which-files-come-from-the-base-branch-on-pull-requests).
+- Verify Action argument parsing and default permission mode.
+- Check plugin grants for narrow commands and denials for unrelated tools.
+- Keep review synchronous without delegation.
+- Verify tool use and posts again after activation.
 
 <a id="read-head-files-through-the-fixed-reader"></a>
 
@@ -53,9 +49,8 @@ be open, originate in this repository and target the default branch.
 The [Action](https://github.com/anthropics/claude-code-action/blob/v1.0.298/src/entrypoints/run.ts#L283-L337)
 checks the human requester's repository write access and skips fork PRs.
 
-The Verify review target step
-uses the job token for the GitHub PR lookup and object fetch, including in
-private repositories. It compares the PR, repository, branch and base SHA to
+**Verify review target** uses the job token for PR lookup and object fetch in
+public and private repositories. It compares the PR, repository, branch and base SHA to
 the request and credential-free checkout. A missing policy, failed lookup,
 mismatch or unreadable revision stops startup.
 
@@ -84,10 +79,8 @@ prove hosted authentication, plugin behavior or what Claude actually read.
 
 ## Verify a posted review
 
-[Count each new review request](../../.claude/skills/loop-engineering/references/review-workflow.md#counting-review-rounds)
-before sending it, including failed attempts and replacements. Collect a
-pending result first without counting it again. Match the request, revisions
-and posted result before marking the review complete.
+Before sending a request, apply [Counting Review Rounds](../../.claude/skills/loop-engineering/references/review-workflow.md#counting-review-rounds).
+Match the request, revisions and posted result before marking review complete.
 
 1. Before requesting review, record the PR URL, body criteria and revisions
    with `gh pr view URL --json baseRefName,baseRefOid,headRefOid,body`. Save
@@ -103,11 +96,15 @@ and posted result before marking the review complete.
    progress messages and earlier rounds. Retain every finding for disposition,
    even from incomplete runs. Accept inline findings alone, a standalone
    no-findings post or findings with no anchor posted on the PR.
-4. Require evidence of completed review and delivery. Silence, ambiguous
-   attribution, missing scope, denied required reads, failed or partial
-   runs or posts and missing required notices leave review unmet. A notice
-   reports a gap without closing it. Follow the
-   [ready gate](../contributing/change-delivery.md#wait-for-review-and-mark-ready).
+4. Leave review unmet if any of these conditions applies.
+
+   - Attribution is ambiguous.
+   - Required scope is missing or a required read was denied.
+   - The run failed or only partially completed.
+   - The reviewer stayed silent or a post failed or arrived incomplete.
+   - A required notice is missing. Reporting a gap leaves it open.
+
+Follow the [ready gate](../contributing/change-delivery.md#wait-for-review-and-mark-ready).
 
 ## Diagnose a missing review
 
@@ -120,10 +117,11 @@ Identify where the request stopped before considering a retry.
 - Check the actor, write permission and fork status in the Action log. A
   fork skip can leave a green job with no review. Do not retry an ineligible
   request.
-- For startup failures inspect the checkout and verification logs, repository
-  access, branch, instructions and commit IDs. For Action failures check App
-  installation, OIDC, the selected billing secret and input, tag resolution
-  and plugin loading. Identify which credential failed before changing access.
+- Inspect the checkout and verification logs for repository access failures.
+- Compare the startup branch and commit IDs and confirm instructions are present.
+- Check the App installation and OIDC exchange for Action failures.
+- Match the billing secret to its input. Identify the failed credential before changing access.
+- Confirm Action tag resolution and plugin loading.
 - For missing posts inspect denied tools, timeouts and posting responses.
   Use inline body text for a PR comment. Recheck changed dependencies and
   the focused tests before widening permissions. Follow the

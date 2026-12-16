@@ -536,17 +536,15 @@ Then configure the two fixed pieces:
   literal phrase belongs only in the places the header comment of
   `claude-review.yaml` lists.
   Use "the review trigger phrase" everywhere else, including the change
-  delivery guide and review automation runbook. To disable triggers without changing the tested workflow, select
-  Disable workflow for Claude Code Review in GitHub Actions. Also delete the `AGENTS.md` override block (key
-  `POST_PUSH_OVERRIDE`), after which the fallback reviewer subagent is the
-  post-push review route.
+  delivery guide and review automation runbook.
 
   [Configure the reviewer](./docs/operations/review-automation.md#configure-the-reviewer)
-  with the App and either subscription or API billing. Obtain local maintainer
-  decisions for the CI reading scope and App token exposure. Replace both
-  [register entries' adoption evidence](./docs/governance/skill-departures.md#index-of-active-entries).
-  If either is declined, keep triggers disabled until the workflow and policy
-  meet local requirements. Review mutable Action and plugin dependencies.
+  only after disabling Claude Code Review in Actions. Obtain maintainer approval
+  for CI reading scope and App token exposure before installation or billing
+  setup. If either approval is missing or declined, keep triggers disabled,
+  remove `POST_PUSH_OVERRIDE` from `AGENTS.md` for fallback and stop CI setup.
+  Otherwise replace both [adoption records](./docs/governance/skill-departures.md#index-of-active-entries)
+  and review mutable dependencies.
   Only the default branch supplies trusted policy. If it differs from `main`,
   adapt the push branch in `.github/workflows/review-workflow-check.yaml`.
   Run `node --test .github/scripts/tests/review-workflow.test.mjs` following
