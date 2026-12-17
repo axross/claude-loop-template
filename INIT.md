@@ -549,6 +549,27 @@ Then configure the two fixed pieces:
   adapt the push branch in `.github/workflows/review-workflow-check.yaml`.
   Run `node --test .github/scripts/tests/review-workflow.test.mjs` following
   [the check procedure](./docs/operations/review-automation.md#check-the-review-workflow).
+- **`actions-lock-check.yaml` and `actions.lock`** — fixed infrastructure that
+  INIT keeps. Adapt the default branch in the workflow's push trigger, as for
+  `review-workflow-check.yaml`. The workflows name their actions by major tag and
+  the lockfile fixes the commit behind each one; Step 7 regenerates it after the
+  last workflow change. Tell the adopter, and put in the project's README:
+  - the maintainer sets the "Require lockfile" Actions policy; a repository
+    created from the template does not inherit it, it has no dry run outside
+    GitHub Enterprise, and an allowed-actions list is checked against commit
+    SHAs once workflows are locked;
+  - the new action majors need runner v2.327.1 or later, lockfile enforcement
+    needs v2.335.0, and the "Using locked action versions from the workflow's
+    lockfile" log line needs v2.336.0; only the runner enforces, so an older
+    self-hosted runner ignores the lockfile;
+  - the new `actions/setup-node` caches npm automatically when `package.json`
+    sets npm as its package manager;
+  - the lock tool supports github.com and GitHub Enterprise Cloud with data
+    residency only, and an action from another private repository needs a token
+    to verify.
+
+  The [operations page](./docs/operations/workflow-dependencies.md) holds the
+  detail; the README seed's "Workflow dependencies" section carries the summary.
 - **`branch-governance-audit.yaml`** — set `AGENT_PREFIX` to the push-allowed
   branch prefix `AGENTS.md` names, if the project uses something other than
   `claude/`.
@@ -797,7 +818,10 @@ human authorization, and an agent never grants it to itself.
   weight that only rots. The checkers `init.sh check` calls are **not** INIT
   tooling — they ship inside installed skills and stay. `.github/scripts/` and
   `.github/workflows/review-workflow-check.yaml` belong to the CI reviewer, so
-  they stay unconditionally, like the reviewer itself. Before deleting
+  they stay unconditionally, like the reviewer itself.
+  `.github/workflows/actions-lock-check.yaml` and
+  `.github/workflows/actions.lock` stay too: they are the workflow lockfile and
+  its check, not INIT tooling. Before deleting
   `template-checks.yaml`, copy whichever of its two jobs the project wants as
   an ongoing gate into `merge-checks.yaml`: the relative-link check, and the
   whole-root documentation check. Copy the setup steps with each job you
@@ -820,6 +844,21 @@ human authorization, and an agent never grants it to itself.
   — they explain the un-adapted template's guard steps, in a workflow the
   project keeps, so they read as leftover narration once those guard steps have
   armed for good.
+- Regenerate the workflow lockfile **last**, after the final edit to or deletion
+  of any workflow, including the deletion of `template-checks.yaml` and any
+  change to the toolchain setup in `merge-checks.yaml`. Initialization edits and
+  deletes workflows, so the copied lockfile is out of date until you do. Install
+  the lock tool as the [operations page](./docs/operations/workflow-dependencies.md#install-the-lock-tool)
+  says, then run it unscoped and with `--no-narrow`, so it prunes the deleted
+  workflow's entry and keeps every reference at its major tag:
+
+  ```bash
+  gh actions-lock --no-narrow
+  gh actions-lock --verify
+  ```
+
+  Commit the lockfile with the workflow changes. Check that `--verify` exits 0
+  with no warnings and that every `uses:` is still a major tag.
 
 ### Completion checklist
 
@@ -865,6 +904,11 @@ human authorization, and an agent never grants it to itself.
       required secrets and variables documented in the README, and a Routing a
       Change row pointing at the document; a skipped one leaves no marked site
       or prose straggler behind.
+- [ ] `.github/workflows/actions.lock` was regenerated unscoped with
+      `--no-narrow` after the last workflow edit or deletion, and
+      `gh actions-lock --verify` exits 0. Run this item after the deletion
+      step, since deleting `template-checks.yaml` is what changes the lockfile.
+      The default branch in `actions-lock-check.yaml` matches the project's.
 - [ ] `branch-governance-audit.yaml`'s `AGENT_PREFIX` matches the branch prefix
       `AGENTS.md` names. A mismatch makes the audit pass silently while
       checking nothing.

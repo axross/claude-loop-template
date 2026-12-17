@@ -136,6 +136,7 @@ tests cover versus e2e, and which checks gate a merge. -->
 | Unit tests | `{{UNIT_TEST_CMD}}` <!-- INIT:OPTIONAL key=UNIT_TESTS — delete this row if the project has no unit suite. --> |
 | E2E tests | `{{E2E_TEST_CMD}}` <!-- INIT:OPTIONAL key=E2E_TESTS — delete this row if the project has no e2e suite. --> |
 | Review workflow check | `node --test .github/scripts/tests/review-workflow.test.mjs` (Node 22, Bash, Git and jq) |
+| Workflow lockfile | `gh actions-lock --verify` (needs the pinned extension; [install and maintain it](./docs/operations/workflow-dependencies.md)) |
 
 This table is the authoritative list of the project's commands, for human
 contributors and agents alike. Run format and lint after every change, repeat
@@ -146,6 +147,37 @@ reading this file before running any of them.
 
 If a required command cannot be run, say so — naming the command, the reason,
 and the residual risk — rather than presenting the change as fully verified.
+
+## Workflow dependencies
+
+<!-- INIT: Fixed — keep this section; it describes infrastructure INIT keeps.
+Confirm the default branch in `.github/workflows/actions-lock-check.yaml` and
+that `.github/workflows/actions.lock` was regenerated unscoped with
+`--no-narrow` after the last workflow edit or deletion (INIT Step 7), then
+delete this comment. -->
+
+Every workflow names its actions by a major tag, and
+[`.github/workflows/actions.lock`](./.github/workflows/actions.lock) records
+the commit behind each one. Only `gh actions-lock` writes the file. The
+[Actions Lock Check](./.github/workflows/actions-lock-check.yaml) fails a
+change that leaves a reference unlocked. Relocking is manual: follow
+[Maintain workflow dependencies](./docs/operations/workflow-dependencies.md)
+to install the tool, add or bump an action, relock and read a lockfile diff.
+
+- GitHub enforces the lockfile only through the "Require lockfile" Actions
+  policy, which is a repository setting that this repository does not inherit
+  from the template. The maintainer sets it. The policy has no dry run outside
+  GitHub Enterprise, and an allowed-actions list is checked against commit SHAs
+  once workflows are locked.
+- The runner enforces the lockfile. The new action major versions need runner
+  v2.327.1 or later and enforcement needs v2.335.0, so a self-hosted runner older
+  than that ignores the lockfile. The log line "Using locked action versions
+  from the workflow's lockfile" appears from v2.336.0.
+- `actions/setup-node@v7` caches npm automatically when `package.json` sets npm
+  as its package manager.
+- The lock tool supports github.com and GitHub Enterprise Cloud with data
+  residency only. An action from another private repository needs a token to
+  verify.
 
 ## Tech stack
 
