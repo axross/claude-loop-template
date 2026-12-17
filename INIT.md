@@ -555,9 +555,10 @@ Then configure the two fixed pieces:
   the lockfile fixes the commit behind each one; Step 7 regenerates it after the
   last workflow change. Tell the adopter, and put in the project's README:
   - the maintainer sets the "Require lockfile" Actions policy; a repository
-    created from the template does not inherit it, it has no dry run outside
-    GitHub Enterprise Cloud, and an allowed-actions list is checked against commit
-    SHAs once workflows are locked;
+    created from the template does not inherit it, and it has no dry run
+    outside GitHub Enterprise Cloud;
+  - an allowed-actions list is checked against commit SHAs as soon as a
+    workflow is in the lockfile, so review it before committing the lockfile;
   - the new action majors need runner v2.327.1 or later, lockfile enforcement
     needs v2.335.0, and the "Using locked action versions from the workflow's
     lockfile" log line needs v2.336.0; only the runner enforces, so an older
@@ -808,10 +809,10 @@ human authorization, and an agent never grants it to itself.
   change loop, which is fixed infrastructure), the testing strategy and its
   commands, the tech stack, and related links (when applicable).
 - Run `./init.sh check` and resolve everything it reports.
-- Walk the completion checklist below **while the INIT tooling still exists**,
-  except the lockfile item, which runs after the deletion step —
+- Walk the completion checklist below **while the INIT tooling still exists** —
   several items run `./init.sh check`, and checking them after the deletion
-  step would leave those items with no runnable command.
+  step would leave those items with no runnable command. The lockfile item is
+  the exception: it runs after the deletion step.
 - Then delete the INIT tooling — all of it, unconditionally: `INIT.md`,
   `init.sh`, `tokens.json`, `init.values.json`, and
   `.github/workflows/template-checks.yaml` (the template repository's own CI).

@@ -151,10 +151,9 @@ and the residual risk — rather than presenting the change as fully verified.
 ## Workflow dependencies
 
 <!-- INIT: Fixed — keep this section; it describes infrastructure INIT keeps.
-Confirm the default branch in `.github/workflows/actions-lock-check.yaml` and
-that `.github/workflows/actions.lock` was regenerated unscoped with
-`--no-narrow` after the last workflow edit or deletion (INIT Step 7), then
-delete this comment. -->
+Confirm the default branch in `.github/workflows/actions-lock-check.yaml`.
+INIT Step 7 regenerates `.github/workflows/actions.lock` later; delete this
+comment with the others. -->
 
 Every workflow names its actions by a major tag, and
 [`.github/workflows/actions.lock`](./.github/workflows/actions.lock) records
@@ -164,12 +163,14 @@ change that leaves a reference unlocked. Relocking is manual: follow
 [Maintain workflow dependencies](./docs/operations/workflow-dependencies.md)
 to install the tool, add or bump an action, relock and read a lockfile diff.
 
-- A workflow listed in the lockfile already runs its locked commits. The
-  "Require lockfile" Actions policy also blocks any workflow the lockfile does
-  not list. It is a repository setting that this repository does not inherit
-  from the template, so the maintainer sets it. The policy has no dry run
-  outside GitHub Enterprise Cloud, and an allowed-actions list is checked against commit SHAs
-  once workflows are locked.
+- On runner v2.335.0 or later, a workflow listed in the lockfile runs its
+  locked commits. The "Require lockfile" Actions policy also blocks any
+  workflow the lockfile does not list. The template's policy is not inherited,
+  so the maintainer sets one. The policy has no dry run outside GitHub
+  Enterprise Cloud.
+- An allowed-actions list is checked against commit SHAs as soon as a workflow
+  is in the lockfile, so tag-pinned entries stop matching. Review it before
+  committing the lockfile.
 - The runner enforces the lockfile. The new action major versions need runner
   v2.327.1 or later and enforcement needs v2.335.0, so a self-hosted runner older
   than that ignores the lockfile. The log line "Using locked action versions

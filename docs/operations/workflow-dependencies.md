@@ -16,8 +16,8 @@ admin access.
 
 - Every workflow names each action by its **major tag**, such as
   `actions/checkout@v7`. The one exception is the lock tool's own verify
-  action, whose documented tag is `verify/v0.5.1`. No reference uses a commit
-  SHA or a `./` path.
+  action, whose documented tag is `verify/v0.5.1`. No action reference uses a
+  commit SHA or a `./` path.
 - One lockfile, `.github/workflows/actions.lock`, records the commit behind each
   reference, including the actions that a composite action uses. A workflow run
   uses the recorded commit even after the tag moves upstream.
@@ -37,8 +37,16 @@ gh extension install github/gh-actions-lock --pin v0.5.1
 gh actions-lock --version
 ```
 
-If an earlier version is already installed, add `--force` to replace it. The
-tool calls the GitHub API, so `gh` must be authenticated.
+An install over an existing copy changes nothing, and `--force` drops the pin
+and takes the latest release. If any version is already installed, including
+an unpinned copy of the right version, remove it first:
+
+```bash
+gh extension remove gh-actions-lock
+gh extension install github/gh-actions-lock --pin v0.5.1
+```
+
+The tool calls the GitHub API, so `gh` must be authenticated.
 
 Run every command below from the repository root.
 
@@ -138,8 +146,8 @@ The tool's version appears in several places. Change them together:
 2. The `verify/v0.5.1` tag named in [the rule](#the-rule) and the `--pin v0.5.1`
    in [the install command](#install-the-lock-tool) on this page.
 3. The install command in the [README](../../README.md).
-4. Each contributor's installed copy:
-   `gh extension install github/gh-actions-lock --pin <new tag> --force`.
+4. Each contributor's installed copy: `gh extension remove gh-actions-lock`,
+   then `gh extension install github/gh-actions-lock --pin <new tag>`.
 
 Then run `gh actions-lock --no-narrow` unscoped, so the new verify tag is
 locked, and `gh actions-lock --verify`. Read the resulting lockfile diff.
@@ -167,17 +175,20 @@ GitHub can refuse to run any workflow that the lockfile does not cover. This is
 the "Require lockfile" protection of an Actions policy, described in
 [Control workflow execution](https://docs.github.com/en/actions/how-tos/administer/control-workflow-execution#require-lockfile).
 
-- It is a **repository setting**. A project created from this template does not
-  inherit it, so its maintainer sets it after the first lockfile is committed.
+- This repository's policy is **not inherited** by a project created from the
+  template, so its maintainer sets one after the first lockfile is committed.
+  An organization or enterprise can also set the policy for its repositories.
 - There is no dry run outside GitHub Enterprise Cloud. Verify the lockfile with
   the check workflow before switching the policy on.
 - A blocked run is expected to end as `startup_failure` with no jobs, so no
-  job log explains it. If every run of a workflow starts failing this way,
-  check the policy and whether the workflow is listed in the lockfile.
+  job log explains it; the policy's insights list blocked runs. If every run of
+  a workflow starts failing this way, check the policy and whether the workflow
+  is listed in the lockfile.
 - To disable it, set its enforcement to Disabled in the repository's Actions
-  settings, or through the REST API send the whole policy body with enforcement
-  `disabled` (a partial body can clear the rules), or delete the policy. Do this first if the policy blocks a workflow
-  that is locked, then investigate.
+  settings, or delete the policy. Through the REST API, send the whole policy
+  body with enforcement `disabled`: the API does not say what omitted fields
+  do. Disable it first if the policy blocks a workflow that is locked, then
+  investigate.
 
 Runner versions decide what is enforced:
 
@@ -188,9 +199,13 @@ Runner versions decide what is enforced:
 | v2.336.0 or later | The log line "Using locked action versions from the workflow's lockfile". |
 
 Check a self-hosted runner against this table; GitHub manages the version of
-its hosted runners. Once workflows are locked, an allowed actions list is
-checked against the locked commit SHAs. Review the list before you switch the
-policy on.
+its hosted runners. GitHub does not document whether the policy's block on
+unlisted workflows depends on the runner version.
+
+An allowed actions list is checked against the locked commit SHAs as soon as a
+workflow is in the lockfile, with or without the policy. Review the list before
+you commit the lockfile: entries pinned to a tag, such as `actions/checkout@v7`,
+no longer match once a workflow is locked. Use a wildcard or a commit SHA.
 
 ## What is not covered
 
