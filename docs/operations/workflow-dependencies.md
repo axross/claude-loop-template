@@ -37,6 +37,9 @@ gh extension install github/gh-actions-lock --pin v0.5.1
 gh actions-lock --version
 ```
 
+If an earlier version is already installed, add `--force` to replace it. The
+tool calls the GitHub API, so `gh` must be authenticated.
+
 Run every command below from the repository root.
 
 ## Add or bump an action
@@ -166,13 +169,14 @@ the "Require lockfile" protection of an Actions policy, described in
 
 - It is a **repository setting**. A project created from this template does not
   inherit it, so its maintainer sets it after the first lockfile is committed.
-- There is no dry run outside GitHub Enterprise. Verify the lockfile with the
-  check workflow before switching the policy on.
-- A blocked run ends as `startup_failure` with no jobs, so no job log explains
-  it. If every run of a workflow starts failing this way, check the policy and
-  whether the workflow is listed in the lockfile.
-- To disable it, send the whole policy body with its enforcement set to
-  disabled, or delete the policy. Do this first if the policy blocks a workflow
+- There is no dry run outside GitHub Enterprise Cloud. Verify the lockfile with
+  the check workflow before switching the policy on.
+- A blocked run is expected to end as `startup_failure` with no jobs, so no
+  job log explains it. If every run of a workflow starts failing this way,
+  check the policy and whether the workflow is listed in the lockfile.
+- To disable it, set its enforcement to Disabled in the repository's Actions
+  settings, or through the REST API send the whole policy body with enforcement
+  `disabled` (a partial body can clear the rules), or delete the policy. Do this first if the policy blocks a workflow
   that is locked, then investigate.
 
 Runner versions decide what is enforced:
@@ -193,7 +197,9 @@ policy on.
 The lockfile and its check do not cover:
 
 - **Runtime downloads.** What an action fetches while it runs, such as the
-  review plugin that floats inside the Claude review, is not locked.
+  review plugin that floats inside the Claude review, is not locked. The verify
+  action itself downloads the lock tool's binary at run time; it checks the
+  binary against checksums recorded in its locked commit.
 - **New major versions.** `actions/checkout@v7` stays on v7 until someone edits
   the reference. Nothing announces a v8.
 - **New lock tool releases.** The pinned tool and its verify action change only
@@ -224,7 +230,8 @@ project that adds a workflow or action later follows this page.
 - The lock tool supports github.com and GitHub Enterprise Cloud with data
   residency only. GitHub Enterprise Server is not supported.
 - An action from another private repository needs a token that can read it, or
-  verification cannot resolve it.
+  verification cannot resolve it. Pass one, such as a GitHub App installation
+  token with Contents read, as the verify action's `token` input.
 - `actions/setup-node@v7` caches npm automatically when `package.json` sets npm
   as its package manager. Check the workflow's cache settings and the cache
   size after adopting it.

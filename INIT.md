@@ -556,7 +556,7 @@ Then configure the two fixed pieces:
   last workflow change. Tell the adopter, and put in the project's README:
   - the maintainer sets the "Require lockfile" Actions policy; a repository
     created from the template does not inherit it, it has no dry run outside
-    GitHub Enterprise, and an allowed-actions list is checked against commit
+    GitHub Enterprise Cloud, and an allowed-actions list is checked against commit
     SHAs once workflows are locked;
   - the new action majors need runner v2.327.1 or later, lockfile enforcement
     needs v2.335.0, and the "Using locked action versions from the workflow's
@@ -565,8 +565,8 @@ Then configure the two fixed pieces:
   - the new `actions/setup-node` caches npm automatically when `package.json`
     sets npm as its package manager;
   - the lock tool supports github.com and GitHub Enterprise Cloud with data
-    residency only, and an action from another private repository needs a token
-    to verify.
+    residency only, and an action from another private repository needs a token,
+    passed as the verify action's `token` input, to verify.
 
   The [operations page](./docs/operations/workflow-dependencies.md) holds the
   detail; the README seed's "Workflow dependencies" section carries the summary.
@@ -808,7 +808,8 @@ human authorization, and an agent never grants it to itself.
   change loop, which is fixed infrastructure), the testing strategy and its
   commands, the tech stack, and related links (when applicable).
 - Run `./init.sh check` and resolve everything it reports.
-- Walk the completion checklist below **while the INIT tooling still exists** —
+- Walk the completion checklist below **while the INIT tooling still exists**,
+  except the lockfile item, which runs after the deletion step —
   several items run `./init.sh check`, and checking them after the deletion
   step would leave those items with no runnable command.
 - Then delete the INIT tooling — all of it, unconditionally: `INIT.md`,

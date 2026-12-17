@@ -164,10 +164,11 @@ change that leaves a reference unlocked. Relocking is manual: follow
 [Maintain workflow dependencies](./docs/operations/workflow-dependencies.md)
 to install the tool, add or bump an action, relock and read a lockfile diff.
 
-- GitHub enforces the lockfile only through the "Require lockfile" Actions
-  policy, which is a repository setting that this repository does not inherit
-  from the template. The maintainer sets it. The policy has no dry run outside
-  GitHub Enterprise, and an allowed-actions list is checked against commit SHAs
+- A workflow listed in the lockfile already runs its locked commits. The
+  "Require lockfile" Actions policy also blocks any workflow the lockfile does
+  not list. It is a repository setting that this repository does not inherit
+  from the template, so the maintainer sets it. The policy has no dry run
+  outside GitHub Enterprise Cloud, and an allowed-actions list is checked against commit SHAs
   once workflows are locked.
 - The runner enforces the lockfile. The new action major versions need runner
   v2.327.1 or later and enforcement needs v2.335.0, so a self-hosted runner older
@@ -177,7 +178,7 @@ to install the tool, add or bump an action, relock and read a lockfile diff.
   as its package manager.
 - The lock tool supports github.com and GitHub Enterprise Cloud with data
   residency only. An action from another private repository needs a token to
-  verify.
+  verify: pass one that can read it as the verify action's `token` input.
 
 ## Tech stack
 
