@@ -17,14 +17,16 @@ admin access.
 - Every workflow names each action by its **major tag**, such as
   `actions/checkout@v7`. The one exception is the lock tool's own verify
   action, whose documented tag is `verify/v0.5.1`. No action reference uses a
-  commit SHA or a `./` path.
+  commit SHA or a `./` path. Major tags let a relock advance a commit without a
+  workflow edit for every release; the cost is that a locked commit rewound
+  within its tag goes unnoticed (see [What is not covered](#what-is-not-covered)).
 - One lockfile, `.github/workflows/actions.lock`, records the commit behind each
   reference, including the actions that a composite action uses. A workflow run
   uses the recorded commit even after the tag moves upstream.
 - Only `gh actions-lock` writes the lockfile. Never edit it by hand.
 - Every workflow under `.github/workflows/` is listed in the lockfile.
 
-GitHub describes the file in [Workflow dependency lockfiles](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles)
+GitHub describes the file in [Locking action dependencies in a repository's workflows](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles)
 and the commands in [Lock workflow dependencies](https://docs.github.com/en/actions/how-tos/secure-your-work/lock-workflow-dependencies).
 
 ## Install the lock tool
@@ -37,8 +39,8 @@ gh extension install github/gh-actions-lock --pin v0.5.1
 gh actions-lock --version
 ```
 
-An install over an existing copy changes nothing, and `--force` drops the pin
-and takes the latest release. If any version is already installed, including
+An install over an existing copy changes nothing, and `--force` over an older
+pin drops the pin and takes the latest release. If any version is already installed, including
 an unpinned copy of the right version, remove it first:
 
 ```bash
@@ -141,9 +143,9 @@ rewritten history without a reader.
 
 The tool's version appears in several places. Change them together:
 
-1. The reference `github/gh-actions-lock@verify/v0.5.1` in the
+1. The reference `github/gh-actions-lock@verify/<current tag>` in the
    [check workflow](../../.github/workflows/actions-lock-check.yaml).
-2. The `verify/v0.5.1` tag named in [the rule](#the-rule) and the `--pin v0.5.1`
+2. The `verify/` tag named in [the rule](#the-rule) and the `--pin` version
    in [the install command](#install-the-lock-tool) on this page.
 3. The install command in the [README](../../README.md).
 4. Each contributor's installed copy: `gh extension remove gh-actions-lock`,
@@ -173,9 +175,9 @@ in [the lockfile diff](#read-a-lockfile-diff).
 
 GitHub can refuse to run any workflow that the lockfile does not cover. This is
 the "Require lockfile" protection of an Actions policy, described in
-[Control workflow execution](https://docs.github.com/en/actions/how-tos/administer/control-workflow-execution#require-lockfile).
+[Governing execution of GitHub Actions workflows](https://docs.github.com/en/actions/how-tos/administer/control-workflow-execution#require-lockfile).
 
-- This repository's policy is **not inherited** by a project created from the
+- A repository's Actions policy is **not inherited** by one created from the
   template, so its maintainer sets one after the first lockfile is committed.
   An organization or enterprise can also set the policy for its repositories.
 - There is no dry run outside GitHub Enterprise Cloud. Verify the lockfile with
@@ -186,15 +188,15 @@ the "Require lockfile" protection of an Actions policy, described in
   is listed in the lockfile.
 - To disable it, set its enforcement to Disabled in the repository's Actions
   settings, or delete the policy. Through the REST API, send the whole policy
-  body with enforcement `disabled`: the API does not say what omitted fields
-  do. Disable it first if the policy blocks a workflow that is locked, then
+  body with enforcement `disabled`: the reference documents only that omitting
+  `workflow_path` keeps the targeting. Disable it first if the policy blocks a workflow that is locked, then
   investigate.
 
 Runner versions decide what is enforced:
 
 | Runner | Needed for |
 | --- | --- |
-| v2.327.1 or later | The new major versions of the `actions/*` actions, which run on Node 24. |
+| v2.327.1 or later | The new major versions of the `actions/*` actions and the verify action, which run on Node 24. |
 | v2.335.0 or later | Lockfile enforcement. An older self-hosted runner ignores the lockfile, because only the runner enforces it. |
 | v2.336.0 or later | The log line "Using locked action versions from the workflow's lockfile". |
 
@@ -232,7 +234,7 @@ The lockfile and its check do not cover:
 ## Adopting this in a new project
 
 A project created from the template starts with the lockfile and the check.
-[INIT](../../INIT.md) regenerates the lockfile after the last change to the
+Initialization regenerates the lockfile after the last change to the
 workflows, because adaptation edits one workflow and deletes another. A
 project that adds a workflow or action later follows this page.
 

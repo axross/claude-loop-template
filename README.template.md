@@ -165,8 +165,8 @@ to install the tool, add or bump an action, relock and read a lockfile diff.
 
 - On runner v2.335.0 or later, a workflow listed in the lockfile runs its
   locked commits. The "Require lockfile" Actions policy also blocks any
-  workflow the lockfile does not list. The template's policy is not inherited,
-  so the maintainer sets one. The policy has no dry run outside GitHub
+  workflow the lockfile does not list. A template's Actions policy is not
+  inherited, so the maintainer sets one. The policy has no dry run outside GitHub
   Enterprise Cloud.
 - An allowed-actions list is checked against commit SHAs as soon as a workflow
   is in the lockfile, so tag-pinned entries stop matching. Review it before
