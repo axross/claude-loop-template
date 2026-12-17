@@ -1,0 +1,36 @@
+name: Actions Lock Check
+
+# Verifies .github/workflows/actions.lock: every action a workflow references
+# has a locked commit, and each locked commit still verifies upstream. It runs
+# on every pull request and default-branch push, with no path filter. It is
+# advisory unless the maintainer makes it a required status check; the
+# template does not.
+# Fixed infrastructure: template adaptation keeps this file. Adapt the default
+# branch below, as in review-workflow-check.yaml. The lock tool's version is
+# pinned in the action reference; docs/operations/workflow-dependencies.md
+# lists every place to bump it.
+
+on:
+  pull_request:
+  push:
+    branches: [main] # the project's default branch
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  actions-lock:
+    name: Actions Lock Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Verify the Workflow Lockfile
+        uses: github/gh-actions-lock@verify/v0.5.1

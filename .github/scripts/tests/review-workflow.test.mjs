@@ -53,7 +53,7 @@ describe("Claude CI", () => {
   });
 
   it("uses the official plugin with comments, one billing secret and no token override", () => {
-    assert.match(review.uses, /^anthropics\/claude-code-action@v\d+\.\d+\.\d+$/);
+    assert.match(review.uses, /^anthropics\/claude-code-action@v\d+$/);
     assert.equal(review.env, undefined);
     assert.equal(workflow.env, undefined);
     const { claude_args, ...inputs } = review.with;
