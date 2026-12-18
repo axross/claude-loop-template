@@ -573,8 +573,8 @@ Then configure the two fixed pieces:
   - the lock tool supports github.com and GitHub Enterprise Cloud with data
     residency only, and an action from another private repository needs a token,
     passed as the verify action's `token` input, to verify;
-  - the relock workflow and `.github/actions/` need no edit, and call each other
-    through the `$/` form, which needs runner v2.336.0 or later and is
+  - the relock workflow and `.github/actions/` need no edit; the workflow calls the
+    composite actions through the `$/` form, which needs runner v2.336.0 or later and is
     unavailable on GitHub Enterprise Server;
   - the weekly relock reports in an issue, so Issues must be enabled, and an
     organization-owned repository sets the repository variable

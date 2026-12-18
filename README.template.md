@@ -187,8 +187,8 @@ set up the relock report.
   residency only. An action from another private repository needs a token to
   verify: pass one that can read it as the verify action's `token` input.
 - The relock workflow and the composite actions under `.github/actions/` are
-  fixed infrastructure that adaptation keeps. They call each other through the
-  `$/` form, which needs runner v2.336.0 or later and is unavailable on GitHub
+  fixed infrastructure that adaptation keeps. The workflow calls the composite
+  actions through the `$/` form, which needs runner v2.336.0 or later and is unavailable on GitHub
   Enterprise Server.
 - The report is an issue, so Issues must be enabled. When an organization owns
   the repository, set the repository variable `ACTIONS_RELOCK_ASSIGNEE` to the

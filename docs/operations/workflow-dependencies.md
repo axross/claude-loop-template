@@ -269,11 +269,11 @@ workflow files. The token is optional. Without it the propose step succeeds,
 writes nothing and logs a notice, and the issue gives the manual steps. To
 opt in, a maintainer creates the repository secret `ACTIONS_RELOCK_TOKEN`:
 
-- Use a fine-grained personal access token or a GitHub App installation token
-  limited to this repository, with Contents, Pull requests and Workflows
+- Use a fine-grained personal access token limited to this repository, with Contents, Pull requests and Workflows
   write access. Workflows write is what allows a push that changes
   `.github/workflows/actions.lock`. A classic token needs the `repo` and
-  `workflow` scopes.
+  `workflow` scopes. A GitHub App installation token expires after an hour, so
+  it works as this secret only if automation you own refreshes it.
 - The pull request comes from the token's owner, not from the workflow token,
   so the project's checks run on it.
 - With the token, the run force-pushes the branch `actions-relock`, opens one
@@ -298,7 +298,8 @@ for t in .github/actions/*/test-*.sh; do bash "$t"; done
 node --test .github/actions/*/action.spec.mjs .github/scripts/tests/relock-workflow.test.mjs
 ```
 
-The shell tests need Bash, Git, awk and `jq`. The contract tests need
+The shell tests need Bash, Git, awk, `jq` and the standard `join`, `sort`,
+`cksum` and `cut` utilities. The contract tests need
 Node 22. One test asserts that every documentation anchor the scripts link to
 exists as a heading on this page or on the
 [reviewer page](./review-automation.md#configure-the-reviewer), so a renamed
@@ -331,7 +332,7 @@ Runner versions decide what is enforced:
 | --- | --- |
 | v2.327.1 or later | The new major versions of the `actions/*` actions and the verify action, which run on Node 24. |
 | v2.335.0 or later | Lockfile enforcement. An older self-hosted runner ignores the lockfile, because only the runner enforces it. |
-| v2.336.0 or later | The log line "Using locked action versions from the workflow's lockfile". |
+| v2.336.0 or later | The log line "Using locked action versions from the workflow's lockfile", and the `$/` form the relock workflow uses to call its composite actions. |
 
 Check a self-hosted runner against this table; GitHub manages the version of
 its hosted runners. GitHub does not document whether the policy's block on
@@ -378,8 +379,8 @@ project that adds a workflow or action later follows this page.
   Keep the workflow: it is fixed infrastructure that adaptation does not delete.
 - Keep the [relock workflow](../../.github/workflows/actions-relock.yaml) and
   the composite actions under `.github/actions/`: they are fixed infrastructure
-  that adaptation keeps, and they need no edit. They call each other through
-  the `$/` form, which needs runner v2.336.0 or later and is unavailable on
+  that adaptation keeps, and they need no edit. The workflow calls the
+  composite actions through the `$/` form, which needs runner v2.336.0 or later and is unavailable on
   GitHub Enterprise Server.
 - Enable Issues, because the relock reports in one. When an organization owns
   the repository, set the repository variable `ACTIONS_RELOCK_ASSIGNEE`.
