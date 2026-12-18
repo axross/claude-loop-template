@@ -1,0 +1,36 @@
+name: Propose Actions Relock
+description: >-
+  Downloads the actions-relock artifact and proposes the relocked lockfile as a pull request when a token that may push
+  exists. The caller must have checked out the repository, because the script reads the lockfile and uses git, and the
+  relock-actions-lock action must have uploaded the artifact in the same run.
+
+inputs:
+  github-token:
+    description: >-
+      A token that may push the proposal branch and manage pull requests. Optional: without it the script prints a notice and
+      the outcome is no-token.
+    required: false
+    default: ''
+
+outputs:
+  outcome:
+    description: What the proposal did, as the script records it
+    value: ${{ steps.propose.outputs.outcome }}
+  pull-request:
+    description: The URL of the pull request that the proposal opened or updated, when there is one
+    value: ${{ steps.propose.outputs.pull-request }}
+
+runs:
+  using: composite
+  steps:
+    - name: Download Relock Result
+      uses: actions/download-artifact@v8
+      with:
+        name: actions-relock
+        path: relock-output
+    - name: Propose Relock Pull Request
+      id: propose
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+      run: bash "$GITHUB_ACTION_PATH/propose-actions-relock.sh" relock-output

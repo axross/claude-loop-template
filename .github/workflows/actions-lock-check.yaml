@@ -4,7 +4,10 @@ name: Actions Lock Check
 # has a locked commit, and each locked commit still verifies upstream. It runs
 # on every pull request and default-branch push, with no path filter. It is
 # advisory unless the maintainer makes it a required status check; the
-# template does not.
+# template does not. A second job runs the tests of the weekly relock
+# (actions-relock.yaml and the composite actions under .github/actions). They
+# test fixed infrastructure, so they run in the template and in an adapted
+# project alike, with no initialization guard as in merge-checks.yaml.
 # Fixed infrastructure: template adaptation keeps this file. Adapt the default
 # branch below, as in review-workflow-check.yaml. The lock tool's version is
 # pinned in the action reference; docs/operations/workflow-dependencies.md
@@ -34,3 +37,39 @@ jobs:
           persist-credentials: false
       - name: Verify the Workflow Lockfile
         uses: github/gh-actions-lock@verify/v0.5.1
+
+  relock-tests:
+    name: Relock Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Run the Shell Tests
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          tests=(.github/actions/*/test-*.sh)
+          if [ "${#tests[@]}" -eq 0 ]; then
+            echo "::error::No shell test matches .github/actions/*/test-*.sh."
+            exit 1
+          fi
+          for test_script in "${tests[@]}"; do
+            bash "$test_script"
+          done
+      - name: Run the Contract Tests
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          specs=(.github/actions/*/action.spec.mjs)
+          if [ "${#specs[@]}" -eq 0 ]; then
+            echo "::error::No spec matches .github/actions/*/action.spec.mjs."
+            exit 1
+          fi
+          node --test "${specs[@]}" .github/scripts/tests/relock-workflow.test.mjs
