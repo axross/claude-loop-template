@@ -34,9 +34,15 @@ An existing workflow may already accept requests. Start with it disabled.
    A PR cannot invoke its proposed issue-comment workflow. Verify execution and
    posting on a separately authorized PR after integration.
 
-The Action tag and runtime plugin are mutable. On updates, check both.
+The workflow references the Action by its major tag, and the
+[workflow lockfile](./workflow-dependencies.md) fixes the commit that tag
+resolved to. A relock advances that commit. The runtime plugin is mutable and
+the lockfile does not cover it. On an update to either, check both. The source
+links on this page point at release v1.0.298, the release the reference named
+before it moved to the major tag.
 
 - Inspect the resolved source and [configuration restoration](https://github.com/anthropics/claude-code-action/blob/v1.0.298/docs/security.md#which-files-come-from-the-base-branch-on-pull-requests).
+  Compare the locked commit against the release these links name.
 - Verify Action argument parsing and default permission mode.
 - Check plugin grants for narrow commands and denials for unrelated tools.
 - Keep review synchronous without delegation.
@@ -123,7 +129,7 @@ Identify where the request stopped before considering a retry.
 - Compare the startup branch and commit IDs and confirm instructions are present.
 - Check the App installation and OIDC exchange for Action failures.
 - Match the billing secret to its input. Identify the failed credential before changing access.
-- Confirm Action tag resolution and plugin loading.
+- Confirm the Action's locked commit and plugin loading.
 - For missing posts inspect denied tools, timeouts and posting responses.
   Use inline body text for a PR comment. Recheck changed dependencies and
   the focused tests before widening permissions. Follow the

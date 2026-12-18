@@ -33,7 +33,7 @@ jobs:
       REVIEW_BRANCH: ${{ github.event.repository.default_branch }}
     steps:
       - name: Check out trusted instructions
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: refs/heads/${{ env.REVIEW_BRANCH }}
           persist-credentials: false
@@ -70,7 +70,7 @@ jobs:
           printf 'base=%s\nhead=%s\n' "$base" "$head" >> "$GITHUB_OUTPUT"
 
       - name: Claude Review
-        uses: anthropics/claude-code-action@v1.0.298
+        uses: anthropics/claude-code-action@v1
         with:
           base_branch: ${{ env.REVIEW_BRANCH }}
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}

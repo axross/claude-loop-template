@@ -18,7 +18,7 @@ Choose the question you need to answer:
 
 - [Contributing](./contributing/index.md) — Set up a Claude Code session, maintain skills and documentation, or take a change through review.
 - [Governance](./governance/index.md) — Find who may authorize a delivery action and which exceptions to installed rules the project has adopted.
-- [Operations](./operations/index.md) — Investigate a branch flagged by GitHub or a requested CI review that never appeared.
+- [Operations](./operations/index.md) — Investigate a branch flagged by GitHub or a requested CI review that never appeared, or maintain the actions the workflows run and their lockfile.
 
 For a new checkout, [activate the Claude Code settings](./contributing/agents/session-settings.md#activate-the-settings).
 For a change to the documentation itself, see [where the answer belongs](./contributing/documentation.md#choose-a-subject)

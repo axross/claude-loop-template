@@ -24,7 +24,8 @@ service.
 ├── docs/                    # engineering guidance in Open Knowledge Format (OKF) v0.3
 ├── .github/
 │   ├── scripts/             # fixed: the CI reviewer's workflow check and tests
-│   └── workflows/           # fixed: CI reviewer, review-workflow check, merge checks, branch-governance audit;
+│   └── workflows/           # fixed: CI reviewer, review-workflow check, actions-lock check, merge checks,
+│                            # branch-governance audit, and actions.lock, the generated workflow lockfile;
 │                            # plus template-checks.yaml, this repo's own CI (deleted during INIT)
 └── .claude/
     ├── skills/              # skills INSTALLED from axross/skills — generated, never hand-edited
@@ -61,6 +62,25 @@ refreshing them with `npx --yes skills@1.9.1` requires Node and network access. 
 check needs a one-time setup on each runner and can then run offline. See
 [Verify a documentation change](./docs/contributing/verify-documentation.md)
 for the setup and verification commands.
+
+### The workflows' actions are locked
+
+Every workflow names its actions by a major tag, and
+[`actions.lock`](./.github/workflows/actions.lock) records the commit behind
+each one, so CI runs the code a reviewer saw in the diff. Only the lock tool
+writes the file, and the [Actions Lock Check](./.github/workflows/actions-lock-check.yaml)
+fails a change that leaves a reference unlocked. Relocking is manual for now.
+The [procedure](./docs/operations/workflow-dependencies.md) covers installing
+the tool, adding or bumping an action, reading a lockfile diff and what the
+lock does not cover. The commands, from the repository root:
+
+| Task | Command |
+| ---- | ------- |
+| Install the lock tool, pinned | `gh extension install github/gh-actions-lock --pin v0.5.1` |
+| Verify the lockfile | `gh actions-lock --verify` |
+| Lock a changed workflow | `gh actions-lock --no-narrow .github/workflows/<workflow>.yaml` |
+| Lock after adding or deleting a workflow | `gh actions-lock --no-narrow` |
+| Relock every entry by hand | `gh actions-lock --relock --no-onboard --no-narrow` |
 
 ### This template is the canonical source for Claude Code guidance
 

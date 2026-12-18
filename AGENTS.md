@@ -62,6 +62,7 @@ distinguishes, so a session does not have to open the index for one of these.
 | Installing, restoring or renaming a skill | [docs/contributing/agents/install-skills.md](./docs/contributing/agents/install-skills.md) |
 | An accepted skill departure or gap | [docs/governance/skill-departures.md](./docs/governance/skill-departures.md) |
 | Working branches and review gates | [Deliver a change](./docs/contributing/change-delivery.md) |
+| An action reference in a workflow, or the workflow lockfile | [Maintain workflow dependencies](./docs/operations/workflow-dependencies.md) |
 | A branch flagged by GitHub | [Branch audit](./docs/operations/branch-audit.md) |
 | CI reviewer setup, target verification and workflow check, or a missing response | [Review automation](./docs/operations/review-automation.md) |
 | Permission to publish or monitor a change | [docs/governance/delivery-authorization.md](./docs/governance/delivery-authorization.md) |

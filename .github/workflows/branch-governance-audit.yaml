@@ -43,7 +43,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Flag claude/* branches pushed with no open pull request
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const GRACE_MINUTES = 30; // skip branches whose latest commit is still within an active delivery
