@@ -1,0 +1,93 @@
+name: Actions Relock
+
+# Weekly check for tags that moved since .github/workflows/actions.lock was
+# last relocked. It reports them in one issue per base branch, and it opens or
+# updates a relock pull request only when the optional secret
+# ACTIONS_RELOCK_TOKEN exists. Without the secret the run still succeeds and
+# the issue gives the steps to relock by hand. A relock that cannot run fails
+# the job and opens no issue: the failed scheduled run is the signal.
+# Fixed infrastructure: template adaptation keeps this file and the composite
+# actions under .github/actions that it calls. A scheduled run starts on the
+# repository's default branch and the scripts read that branch's name from the
+# API, so nothing here names it. GitHub can delay or drop a scheduled run, and
+# it disables schedules in a public repository after 60 days without activity.
+# docs/operations/workflow-dependencies.md covers the report, the secret's
+# permissions and the setup.
+
+on:
+  schedule:
+    - cron: '0 17 * * 5'
+  workflow_dispatch:
+
+# a second run would race the first one's force-push of the proposal branch and could report the same drift in two issues
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  relock:
+    name: Relock Workflow Dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.relock.outputs.changed }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Relock Workflow Dependencies
+        id: relock
+        uses: $/.github/actions/relock-actions-lock
+
+  propose:
+    name: Propose Relock Pull Request
+    needs: relock
+    if: needs.relock.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      outcome: ${{ steps.propose.outputs.outcome }}
+      pull-request: ${{ steps.propose.outputs.pull-request }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # the secret is optional: without it the script prints a notice and the report job tells a person to relock by hand
+      - name: Propose Relock Pull Request
+        id: propose
+        uses: $/.github/actions/propose-actions-relock
+        with:
+          github-token: ${{ secrets.ACTIONS_RELOCK_TOKEN }}
+
+  # the baseline: it holds no secret and reports through an issue, whether or not propose ran or succeeded
+  report:
+    name: Report Moved Action Refs
+    needs: [relock, propose]
+    if: ${{ !cancelled() && needs.relock.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Report Moved Action Refs
+        uses: $/.github/actions/report-actions-relock
+        with:
+          changed: ${{ needs.relock.outputs.changed }}
+          propose-result: ${{ needs.propose.result }}
+          propose-outcome: ${{ needs.propose.outputs.outcome }}
+          propose-pull-request: ${{ needs.propose.outputs.pull-request }}
+          assignee: ${{ vars.ACTIONS_RELOCK_ASSIGNEE }}

@@ -1,0 +1,31 @@
+name: Relock Actions Lock
+description: >-
+  Relocks the workflow lockfile .github/workflows/actions.lock with the locked github/gh-actions-lock verify action,
+  and uploads the relocked lockfile as the actions-relock artifact when it changed. It holds no secret and no write token; the verify action reads with the job's read-only token.
+  The caller must have checked out the repository, because the scripts read the lockfile and use git.
+
+outputs:
+  changed:
+    description: "'true' when the relock changed the lockfile and the artifact was uploaded, 'false' otherwise"
+    value: ${{ steps.collect.outputs.changed }}
+
+runs:
+  using: composite
+  steps:
+    - name: Relock Workflow Dependencies
+      uses: github/gh-actions-lock@verify/v0.5.1
+      with:
+        args: --relock --no-onboard --no-narrow
+    - name: Collect Relock Result
+      id: collect
+      shell: bash
+      run: bash "$GITHUB_ACTION_PATH/collect-actions-relock.sh" relock-output
+    - name: Upload Relock Result
+      if: steps.collect.outputs.changed == 'true'
+      uses: actions/upload-artifact@v7
+      with:
+        name: actions-relock
+        path: relock-output
+        if-no-files-found: error
+        overwrite: true
+        retention-days: 7

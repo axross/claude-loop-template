@@ -1,0 +1,46 @@
+name: Report Actions Relock
+description: >-
+  Reports the result of a relock in one issue per base branch, with the token of the calling job. The caller must have checked out
+  the repository, because the script reads the lockfile and uses git, and its job needs issues write. It downloads the
+  actions-relock artifact only when the relock changed the lockfile.
+
+inputs:
+  changed:
+    description: "The changed output of the relock-actions-lock action: 'true' or 'false'"
+    required: true
+  propose-result:
+    description: The result of the propose job, skipped when it did not run (empty only if the caller omits it)
+    required: false
+    default: ''
+  propose-outcome:
+    description: The outcome output of the propose-actions-relock action, empty when it did not run
+    required: false
+    default: ''
+  propose-pull-request:
+    description: The pull-request output of the propose-actions-relock action, empty when it did not run
+    required: false
+    default: ''
+  assignee:
+    description: The login that the report issue is assigned to; empty assigns nobody
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Download Relock Result
+      if: inputs.changed == 'true'
+      uses: actions/download-artifact@v8
+      with:
+        name: actions-relock
+        path: relock-output
+    - name: Report Moved Action Refs
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        CHANGED: ${{ inputs.changed }}
+        PROPOSE_RESULT: ${{ inputs.propose-result }}
+        PROPOSE_OUTCOME: ${{ inputs.propose-outcome }}
+        PROPOSE_PULL_REQUEST: ${{ inputs.propose-pull-request }}
+        ASSIGNEE: ${{ inputs.assignee }}
+      run: bash "$GITHUB_ACTION_PATH/report-actions-relock.sh" relock-output

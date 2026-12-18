@@ -4,7 +4,10 @@ name: Actions Lock Check
 # has a locked commit, and each locked commit still verifies upstream. It runs
 # on every pull request and default-branch push, with no path filter. It is
 # advisory unless the maintainer makes it a required status check; the
-# template does not.
+# template does not. A second job runs the tests of the weekly relock
+# (actions-relock.yaml and the composite actions under .github/actions). They
+# test fixed infrastructure, so they run in the template and in an adapted
+# project alike, with no INIT.md guard as in merge-checks.yaml.
 # Fixed infrastructure: template adaptation keeps this file. Adapt the default
 # branch below, as in review-workflow-check.yaml. The lock tool's version is
 # pinned in the action reference; docs/operations/workflow-dependencies.md
@@ -34,3 +37,30 @@ jobs:
           persist-credentials: false
       - name: Verify the Workflow Lockfile
         uses: github/gh-actions-lock@verify/v0.5.1
+
+  relock-tests:
+    name: Relock Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Run the Shell Tests
+        run: |
+          bash .github/actions/relock-actions-lock/test-actions-relock-lib.sh
+          bash .github/actions/relock-actions-lock/test-collect-actions-relock.sh
+          bash .github/actions/propose-actions-relock/test-propose-actions-relock.sh
+          bash .github/actions/report-actions-relock/test-report-actions-relock.sh
+      - name: Run the Contract Tests
+        run: >-
+          node --test
+          .github/actions/relock-actions-lock/action.spec.mjs
+          .github/actions/propose-actions-relock/action.spec.mjs
+          .github/actions/report-actions-relock/action.spec.mjs
+          .github/scripts/tests/relock-workflow.test.mjs
