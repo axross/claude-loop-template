@@ -39,7 +39,9 @@ working setup for one concrete project.
 > loop (`loop-engineering`), delegation (`multiagent-orchestration`) and the **post-push review channel** it drives
 > (`REVIEW.md`, the `.github/workflows/`, the `.github/scripts/` that guard the
 > CI reviewer, and the `github-operation` skill) are
-> **fixed infrastructure** — INIT *configures and adapts* them but **never asks
+> **fixed infrastructure** — as are the workflow lockfile, its check and the
+> weekly relock (`actions.lock`, `actions-lock-check.yaml`, `actions-relock.yaml`
+> and the composite actions under `.github/actions/`) — — INIT *configures and adapts* them but **never asks
 > whether to keep them, and never deletes them.** The installed core skills are
 > the cross-project set and all stay; what Step 1 and Step 4 resolve is which
 > *additional*, stack-specific skills to install beside them.
@@ -273,7 +275,8 @@ and conventions). Ask each area that applies:
     (`github-operation`), the change loop (`loop-engineering`),
     delegation (`multiagent-orchestration`), and the
     post-push review channel (`REVIEW.md`, the `.github/workflows/` and the
-    `.github/scripts/`) are **fixed infrastructure** (see the "Fixed vs.
+    `.github/scripts/`), and the workflow lockfile with its check and weekly relock
+    (`.github/actions/`), are **fixed infrastructure** (see the "Fixed vs.
     configured" note at the top).
     INIT configures and adapts them but never offers them up for deletion;
     record them as kept, and resolve their markers as "keep + adapt" in Step 4.
@@ -549,9 +552,11 @@ Then configure the two fixed pieces:
   adapt the push branch in `.github/workflows/review-workflow-check.yaml`.
   Run `node --test .github/scripts/tests/review-workflow.test.mjs` following
   [the check procedure](./docs/operations/review-automation.md#check-the-review-workflow).
-- **`actions-lock-check.yaml` and `actions.lock`** — fixed infrastructure that
-  INIT keeps. Adapt the default branch in the workflow's push trigger, as for
-  `review-workflow-check.yaml`. The workflows name their actions by major tag and
+- **`actions-lock-check.yaml`, `actions-relock.yaml`, `.github/actions/` and
+  `actions.lock`** — fixed infrastructure that INIT keeps. Adapt the default
+  branch in the check workflow's push trigger, as for
+  `review-workflow-check.yaml`; the relock workflow names no branch, because a
+  scheduled run starts on the default branch. The workflows name their actions by major tag and
   the lockfile fixes the commit behind each one; Step 7 regenerates it after the
   last workflow change. Tell the adopter, and put in the project's README:
   - the maintainer sets the "Require lockfile" Actions policy; a repository
@@ -567,7 +572,21 @@ Then configure the two fixed pieces:
     sets npm as its package manager;
   - the lock tool supports github.com and GitHub Enterprise Cloud with data
     residency only, and an action from another private repository needs a token,
-    passed as the verify action's `token` input, to verify.
+    passed as the verify action's `token` input, to verify;
+  - the relock workflow and `.github/actions/` need no edit, and call each other
+    through the `$/` form, which needs runner v2.336.0 or later and is
+    unavailable on GitHub Enterprise Server;
+  - the weekly relock reports in an issue, so Issues must be enabled, and an
+    organization-owned repository sets the repository variable
+    `ACTIONS_RELOCK_ASSIGNEE` to a login, because an organization cannot be an
+    assignee;
+  - GitHub can delay or drop a scheduled run and disables schedules in a public
+    repository after 60 days without activity, and a failed relock opens no
+    issue, so the failed scheduled run is the signal;
+  - the optional secret `ACTIONS_RELOCK_TOKEN` makes the relock propose a pull
+    request. Creating it is the maintainer's choice: it needs Contents, Pull
+    requests and Workflows write, and any run that a writer dispatches from a
+    branch can read it. Do not create it for the adopter.
 
   The [operations page](./docs/operations/workflow-dependencies.md) holds the
   detail; the README seed's "Workflow dependencies" section carries the summary.
@@ -821,9 +840,10 @@ human authorization, and an agent never grants it to itself.
   tooling — they ship inside installed skills and stay. `.github/scripts/` and
   `.github/workflows/review-workflow-check.yaml` belong to the CI reviewer, so
   they stay unconditionally, like the reviewer itself.
-  `.github/workflows/actions-lock-check.yaml` and
-  `.github/workflows/actions.lock` stay too: they are the workflow lockfile and
-  its check, not INIT tooling. Before deleting
+  `.github/workflows/actions-lock-check.yaml`,
+  `.github/workflows/actions-relock.yaml`, `.github/actions/` and
+  `.github/workflows/actions.lock` stay too: they are the workflow lockfile, its
+  check and its weekly relock, not INIT tooling. Before deleting
   `template-checks.yaml`, copy whichever of its two jobs the project wants as
   an ongoing gate into `merge-checks.yaml`: the relative-link check, and the
   whole-root documentation check. Copy the setup steps with each job you
@@ -910,7 +930,8 @@ human authorization, and an agent never grants it to itself.
       `--no-narrow` after the last workflow edit or deletion, and
       `gh actions-lock --verify` exits 0. Run this item after the deletion
       step, since deleting `template-checks.yaml` is what changes the lockfile.
-      The default branch in `actions-lock-check.yaml` matches the project's.
+      The default branch in `actions-lock-check.yaml` matches the project's, and
+      `actions-relock.yaml` and `.github/actions/` are still present.
 - [ ] `branch-governance-audit.yaml`'s `AGENT_PREFIX` matches the branch prefix
       `AGENTS.md` names. A mismatch makes the audit pass silently while
       checking nothing.

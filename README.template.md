@@ -137,6 +137,8 @@ tests cover versus e2e, and which checks gate a merge. -->
 | E2E tests | `{{E2E_TEST_CMD}}` <!-- INIT:OPTIONAL key=E2E_TESTS — delete this row if the project has no e2e suite. --> |
 | Review workflow check | `node --test .github/scripts/tests/review-workflow.test.mjs` (Node 22, Bash, Git and jq) |
 | Workflow lockfile | `gh actions-lock --verify` (needs the pinned extension; [install and maintain it](./docs/operations/workflow-dependencies.md)) |
+| Relock shell tests | `for t in .github/actions/*/test-*.sh; do bash "$t"; done` (Bash, Git, awk and GNU coreutils) |
+| Relock contract tests | `node --test .github/actions/*/action.spec.mjs .github/scripts/tests/relock-workflow.test.mjs` (Node 22) |
 
 This table is the authoritative list of the project's commands, for human
 contributors and agents alike. Run format and lint after every change, repeat
@@ -152,16 +154,20 @@ and the residual risk — rather than presenting the change as fully verified.
 
 <!-- INIT: Fixed — keep this section; it describes infrastructure INIT keeps.
 Confirm the default branch in `.github/workflows/actions-lock-check.yaml`.
-INIT Step 7 regenerates `.github/workflows/actions.lock` later; delete this
-comment with the others. -->
+`.github/workflows/actions-relock.yaml` and `.github/actions/` are fixed too and
+need no edit. INIT Step 7 regenerates `.github/workflows/actions.lock` later;
+delete this comment with the others. -->
 
 Every workflow names its actions by a major tag, and
 [`.github/workflows/actions.lock`](./.github/workflows/actions.lock) records
 the commit behind each one. Only `gh actions-lock` writes the file. The
 [Actions Lock Check](./.github/workflows/actions-lock-check.yaml) fails a
-change that leaves a reference unlocked. Relocking is manual: follow
+change that leaves a reference unlocked. Every Friday at 17:00 UTC the
+[Actions Relock](./.github/workflows/actions-relock.yaml) workflow looks for
+tags that moved since the last relock and reports them in one issue. Follow
 [Maintain workflow dependencies](./docs/operations/workflow-dependencies.md)
-to install the tool, add or bump an action, relock and read a lockfile diff.
+to install the tool, add or bump an action, relock, read a lockfile diff and
+set up the relock report.
 
 - On runner v2.335.0 or later, a workflow listed in the lockfile runs its
   locked commits. The "Require lockfile" Actions policy also blocks any
@@ -180,6 +186,22 @@ to install the tool, add or bump an action, relock and read a lockfile diff.
 - The lock tool supports github.com and GitHub Enterprise Cloud with data
   residency only. An action from another private repository needs a token to
   verify: pass one that can read it as the verify action's `token` input.
+- The relock workflow and the composite actions under `.github/actions/` are
+  fixed infrastructure that adaptation keeps. They call each other through the
+  `$/` form, which needs runner v2.336.0 or later and is unavailable on GitHub
+  Enterprise Server.
+- The report is an issue, so Issues must be enabled. When an organization owns
+  the repository, set the repository variable `ACTIONS_RELOCK_ASSIGNEE` to the
+  login that should receive it; without it the issue goes to the repository
+  owner, which an organization cannot be assigned.
+- GitHub can delay or drop a scheduled run, and it disables schedules in a
+  public repository after 60 days without activity. A failed relock opens no
+  issue: the failed scheduled run is the signal.
+- The relock proposes a pull request only when the optional secret
+  `ACTIONS_RELOCK_TOKEN` exists. It needs Contents, Pull requests and Workflows
+  write on this repository, and any run that a writer dispatches from a branch
+  can read it. [The procedure](./docs/operations/workflow-dependencies.md#set-up-the-relock-report-and-the-optional-token)
+  has the details.
 
 ## Tech stack
 

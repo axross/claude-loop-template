@@ -23,10 +23,11 @@ service.
 ├── skills-lock.json         # what is installed under .claude/skills/, and from where
 ├── docs/                    # engineering guidance in Open Knowledge Format (OKF) v0.3
 ├── .github/
-│   ├── scripts/             # fixed: the CI reviewer's workflow check and tests
-│   └── workflows/           # fixed: CI reviewer, review-workflow check, actions-lock check, merge checks,
-│                            # branch-governance audit, and actions.lock, the generated workflow lockfile;
-│                            # plus template-checks.yaml, this repo's own CI (deleted during INIT)
+│   ├── actions/             # fixed: the composite actions of the weekly relock, with their tests
+│   ├── scripts/             # fixed: the CI reviewer's workflow check, the relock's logging helper, and tests
+│   └── workflows/           # fixed: CI reviewer, review-workflow check, actions-lock check, weekly relock,
+│                            # merge checks, branch-governance audit, and actions.lock, the generated
+│                            # workflow lockfile; plus template-checks.yaml, this repo's own CI (deleted during INIT)
 └── .claude/
     ├── skills/              # skills INSTALLED from axross/skills — generated, never hand-edited
     ├── agents/              # implementer + reviewer + investigator, shared subagent definitions
@@ -69,10 +70,14 @@ Every workflow names its actions by a major tag, and
 [`actions.lock`](./.github/workflows/actions.lock) records the commit behind
 each one, so CI runs the code a reviewer saw in the diff. Only the lock tool
 writes the file, and the [Actions Lock Check](./.github/workflows/actions-lock-check.yaml)
-fails a change that leaves a reference unlocked. Relocking is manual for now.
-The [procedure](./docs/operations/workflow-dependencies.md) covers installing
-the tool, adding or bumping an action, reading a lockfile diff and what the
-lock does not cover. The commands, from the repository root:
+fails a change that leaves a reference unlocked. Every Friday the
+[Actions Relock](./.github/workflows/actions-relock.yaml) workflow looks for
+tags that moved and reports them in one issue; with an optional token it also
+proposes the relock as a pull request. The
+[procedure](./docs/operations/workflow-dependencies.md) covers installing the
+tool, adding or bumping an action, relocking, reading a lockfile diff, the
+report and the token, and what the lock does not cover. The commands, from the
+repository root:
 
 | Task | Command |
 | ---- | ------- |
@@ -81,6 +86,8 @@ lock does not cover. The commands, from the repository root:
 | Lock a changed workflow | `gh actions-lock --no-narrow .github/workflows/<workflow>.yaml` |
 | Lock after adding or deleting a workflow | `gh actions-lock --no-narrow` |
 | Relock every entry by hand | `gh actions-lock --relock --no-onboard --no-narrow` |
+| Run the relock's shell tests | `for t in .github/actions/*/test-*.sh; do bash "$t"; done` |
+| Run the relock's contract tests | `node --test .github/actions/*/action.spec.mjs .github/scripts/tests/relock-workflow.test.mjs` |
 
 ### This template is the canonical source for Claude Code guidance
 

@@ -1,13 +1,14 @@
 ---
 type: Procedure
 title: Maintain workflow dependencies
-description: Add, bump, relock and review the actions the workflows run, and verify the workflow lockfile that fixes each one to a commit.
+description: Add, bump, relock and review the actions the workflows run, verify the workflow lockfile that fixes each one to a commit, and operate the weekly relock report.
 ---
 
 # Maintain workflow dependencies
 
 Use this procedure when a change adds, removes or updates an action that a
-workflow runs, when the lockfile check fails, or when you review a change to
+workflow runs, when the lockfile check fails, when the weekly relock reports
+moved actions or its scheduled run fails, or when you review a change to
 [the lockfile](../../.github/workflows/actions.lock). Contributors with write
 access can run every step except the repository policy, which needs repository
 admin access.
@@ -74,6 +75,10 @@ Run every command below from the repository root.
    ```
 
 A reference changed without relocking fails the [check](#the-check-workflow).
+The runner also rejects a reference that a locked workflow does not list, so the
+changed workflow's own run ends as `startup_failure` with no jobs and no log,
+not only the check. If the workflow you changed is the check itself, nothing
+reports the cause: run `gh actions-lock --verify` locally.
 
 ## Add or delete a workflow
 
@@ -91,9 +96,12 @@ several at once.
 
 ## Relock by hand
 
-Relocking is manual for now. A major tag such as `v7` advances upstream as the
-action ships fixes, but the lockfile keeps the commit it recorded until you
-relock. To advance every recorded commit to the current commit of its tag:
+A major tag such as `v7` advances upstream as the action ships fixes, but the
+lockfile keeps the commit it recorded until someone relocks. The
+[weekly relock](#the-weekly-relock) reports the tags that moved and can propose
+the relock as a pull request; relock by hand when it reports one without a pull
+request, or when you do not want to wait. To advance every recorded commit to
+the current commit of its tag:
 
 ```bash
 gh actions-lock --relock --no-onboard --no-narrow
@@ -145,10 +153,14 @@ The tool's version appears in several places. Change them together:
 
 1. The reference `github/gh-actions-lock@verify/<current tag>` in the
    [check workflow](../../.github/workflows/actions-lock-check.yaml).
-2. The `verify/` tag named in [the rule](#the-rule) and the `--pin` version
+2. The same reference in the
+   [relock composite](../../.github/actions/relock-actions-lock/action.yml) and
+   in its [contract test](../../.github/actions/relock-actions-lock/action.spec.mjs),
+   which pins the reference.
+3. The `verify/` tag named in [the rule](#the-rule) and the `--pin` version
    in [the install command](#install-the-lock-tool) on this page.
-3. The install command in the [README](../../README.md).
-4. Each contributor's installed copy: `gh extension remove gh-actions-lock`,
+4. The install command in the [README](../../README.md).
+5. Each contributor's installed copy: `gh extension remove gh-actions-lock`,
    then `gh extension install github/gh-actions-lock --pin <new tag>`.
 
 Then run `gh actions-lock --no-narrow` unscoped, so the new verify tag is
@@ -167,9 +179,128 @@ It fails when a workflow references an action the lockfile does not list, when
 a reference changed without relocking, or when a locked commit no longer
 verifies upstream.
 
+A second job in the same workflow, Relock Tests, runs the
+[relock's tests](#test-the-relock) on every change. It tests fixed
+infrastructure, so it runs in the template and in an adapted project alike,
+without the `INIT.md` guard that the merge checks use.
+
 It does not catch what the [limits below](#what-is-not-covered) describe. It
 cannot tell a good dependency change from a bad one: that is the reader's job
 in [the lockfile diff](#read-a-lockfile-diff).
+
+## The weekly relock
+
+[Actions Relock](../../.github/workflows/actions-relock.yaml) runs every Friday
+at 17:00 UTC, and on demand from the Actions tab. It finds the tags that moved
+since the last relock and reports them. Its three jobs divide the access:
+
+| Job | Runs third-party code | Access |
+| --- | --- | --- |
+| Relock | Yes, the lock tool | Contents read through the job's read-only token, and no secret. |
+| Propose | No, only GitHub's checkout and artifact actions, `git` and `gh` | Contents read, plus the optional token. Only this job receives it. |
+| Report | No, only GitHub's checkout and artifact actions and `gh` | Contents read and issues write. |
+
+The relock job runs `gh actions-lock --relock --no-onboard --no-narrow` through
+the verify action and hands the relocked lockfile to the later jobs as an
+artifact. The later jobs accept that file only if it differs from the
+checked-out lockfile in commit values, and they build the list of changes
+themselves from the two files. Runs are serialized, so two cannot open
+duplicate issues.
+
+The workflow calls three composite actions under
+[`.github/actions/`](../../.github/actions), each only through the
+`$/.github/actions/<name>` form, which resolves at the running commit and lets
+the lock tool lock what the composites use. Each job that calls one needs
+`contents: read`. A composite's own manifest does not use `$/`.
+
+### Read the report issue
+
+The report is one issue per base branch, titled "Workflow actions moved since
+the last relock". A scheduled run reports for the default branch; a run
+dispatched on another branch reports for that branch, in an issue whose title
+starts with the branch name in brackets. A hidden marker line holds the branch,
+so renaming the title does not detach the issue.
+
+- When tags moved, the issue lists each moved action with its upstream compare
+  link, and the steps to update: review the relock pull request when the run
+  proposed one, or relock by hand. A later run rewrites the body instead of
+  opening a second issue, and comments when the set of moved actions changed,
+  because editing a body notifies nobody. Put your own notes in comments.
+- When nothing moved, the run comments and closes the issue. A closed issue is
+  never reopened: if you close it while tags are still moved, the next run opens
+  a new one. Most weekly runs will list `anthropics/claude-code-action`, which
+  releases often, so the closing path runs rarely.
+- A new issue is assigned to the `ACTIONS_RELOCK_ASSIGNEE` repository variable,
+  or to the repository owner when it is empty, only when GitHub says that login
+  can be assigned. An organization cannot be an assignee, so an
+  organization-owned repository sets the variable, or the issue stays
+  unassigned and the run logs a warning. A later run never assigns again.
+- A relocked lockfile that changes more than commit values, such as a new
+  entry, a changed `owner_id` or a changed format version, is refused before any
+  commit or push. The issue then says a manual relock is needed and the run
+  fails. Relock by hand and read the whole diff.
+- A relock that changes a file other than the lockfile fails the relock job and
+  opens no issue.
+
+Read each compare link as [a lockfile diff](#read-a-lockfile-diff) before the
+relocked lockfile merges.
+
+### Recover from a failed relock
+
+When the relock step itself fails, for example because a locked commit was
+force-pushed out of its repository, no issue is opened. The failed scheduled run
+is the signal, and GitHub notifies the person who last changed the schedule.
+Open the run's log, then follow
+[the recovery steps](#recover-a-locked-commit-that-is-no-longer-reachable).
+
+GitHub can delay or drop a scheduled run, and it disables the schedule in a
+public repository after 60 days without activity. An absence of issues is
+therefore not proof that no tag moved. Check the Actions tab, and enable the
+workflow again or dispatch a run when the schedule stopped.
+
+### Set up the relock report and the optional token
+
+The report needs Issues enabled in the repository and no secret.
+
+A pull request needs a token, because the workflow's own token cannot write
+workflow files. The token is optional. Without it the propose step succeeds,
+writes nothing and logs a notice, and the issue gives the manual steps. To
+opt in, a maintainer creates the repository secret `ACTIONS_RELOCK_TOKEN`:
+
+- Use a fine-grained personal access token or a GitHub App installation token
+  limited to this repository, with Contents, Pull requests and Workflows
+  write access. Workflows write is what allows a push that changes
+  `.github/workflows/actions.lock`. A classic token needs the `repo` and
+  `workflow` scopes.
+- The pull request comes from the token's owner, not from the workflow token,
+  so the project's checks run on it.
+- With the token, the run force-pushes the branch `actions-relock`, opens one
+  pull request onto the default branch and updates that pull request on later
+  runs. A run on another base branch uses its own branch, named with a key
+  of the base. The branch is outside the `claude/` prefix that the
+  [branch audit](./branch-audit.md) watches.
+- Any run that a user with write access dispatches from a branch can read a
+  repository secret, because that user can edit the workflow on the branch.
+  Create the token only if you accept that, and keep its scope to this
+  repository.
+- The token path has not yet run on GitHub. The shell tests exercise it with a
+  stand-in for `gh`; expect to read the first run's log.
+
+### Test the relock
+
+The shell tests and the contract tests cover the scripts, the composites and the
+workflow, without GitHub. From the repository root:
+
+```bash
+for t in .github/actions/*/test-*.sh; do bash "$t"; done
+node --test .github/actions/*/action.spec.mjs .github/scripts/tests/relock-workflow.test.mjs
+```
+
+The shell tests need Bash, Git, awk and GNU coreutils. The contract tests need
+Node 22. One test asserts that every documentation anchor the scripts link to
+exists as a heading on this page or on the
+[reviewer page](./review-automation.md#configure-the-reviewer), so a renamed
+heading fails it.
 
 ## Require the lockfile in the repository
 
@@ -224,9 +355,10 @@ The lockfile and its check do not cover:
 - **Reusable workflows and container images.** A `jobs.<id>.uses` call and an
   image reference are outside the lockfile. Reference a reusable workflow by a
   full commit SHA.
-- **Tags that moved since the last relock.** No job reports that a tag has
-  moved. Relocking is manual, so run [the relock](#relock-by-hand) on a
-  schedule you choose.
+- **Tags that moved since the last relock.** Only the
+  [weekly relock](#the-weekly-relock) reports them, so a tag that moved since
+  its last run, or a run that GitHub dropped, goes unreported until the next
+  one.
 - **A locked commit rewound to an older commit of the same tag.** Verification
   accepts any commit reachable from the tag, so only a reader of the diff
   catches it.
@@ -242,6 +374,19 @@ project that adds a workflow or action later follows this page.
   [check workflow](../../.github/workflows/actions-lock-check.yaml), as for the
   [review workflow check](./review-automation.md#check-the-review-workflow).
   Keep the workflow: it is fixed infrastructure that adaptation does not delete.
+- Keep the [relock workflow](../../.github/workflows/actions-relock.yaml) and
+  the composite actions under `.github/actions/`: they are fixed infrastructure
+  that adaptation keeps, and they need no edit. They call each other through
+  the `$/` form, which needs runner v2.336.0 or later and is unavailable on
+  GitHub Enterprise Server.
+- Enable Issues, because the relock reports in one. When an organization owns
+  the repository, set the repository variable `ACTIONS_RELOCK_ASSIGNEE`.
+- Know that GitHub can delay or drop a scheduled run, and disables schedules in
+  a public repository after 60 days without activity. A failed relock opens no
+  issue.
+- Decide whether to create the optional `ACTIONS_RELOCK_TOKEN` secret, as
+  [described above](#set-up-the-relock-report-and-the-optional-token), knowing
+  who can read it.
 - Set the "Require lockfile" policy yourself, as
   [above](#require-the-lockfile-in-the-repository).
 - The lock tool supports github.com and GitHub Enterprise Cloud with data
