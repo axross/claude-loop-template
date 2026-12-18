@@ -101,6 +101,10 @@ else
   proposal_branch="$default_proposal_branch-$(relock_base_key "$base_branch")"
 fi
 
+# the text the script writes shows the base through its sanitized form, because a branch name may hold a backtick or a mention.
+# the --base arguments keep the raw name.
+base_label=$(relock_sanitized_base "$base_branch")
+
 git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 git switch -C "$proposal_branch"
@@ -111,7 +115,7 @@ if git diff --cached --quiet; then
   ci_set_output outcome nothing
   exit 0
 fi
-git commit --quiet -m "$title" -m "Relocked with gh actions-lock --relock --no-onboard --no-narrow on ${base_branch} at ${source_commit}."
+git commit --quiet -m "$title" -m "Relocked with gh actions-lock --relock --no-onboard --no-narrow on ${base_label} at ${source_commit}."
 
 # the token goes through gh's credential helper, which reads GH_TOKEN. the empty
 # helper first clears any other helper the runner configured.
@@ -121,7 +125,7 @@ git -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
 {
   echo "## Summary"
   echo
-  echo "The [Actions Relock]($server/$repository/actions/workflows/actions-relock.yaml) workflow ran \`gh actions-lock --relock --no-onboard --no-narrow\` on \`${base_branch}\` at \`${source_commit}\`. Each floating reference that moved upstream now resolves to a different commit in \`.github/workflows/actions.lock\`, and that commit is what the workflows run after this merges."
+  echo "The [Actions Relock]($server/$repository/actions/workflows/actions-relock.yaml) workflow ran \`gh actions-lock --relock --no-onboard --no-narrow\` on \`${base_label}\` at \`${source_commit}\`. Each floating reference that moved upstream now resolves to a different commit in \`.github/workflows/actions.lock\`, and that commit is what the workflows run after this merges."
   echo
   echo "## Changed entries"
   echo

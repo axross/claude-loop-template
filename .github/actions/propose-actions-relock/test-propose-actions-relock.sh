@@ -9,16 +9,20 @@ set -euo pipefail
 # from the API) gets its own proposal branch, a downloaded lockfile that differs
 # by more than commits (an added entry, a changed key, a stray line, a symlink,
 # an empty or missing file) is refused before anything is pushed, a run on a tag
-# fails, an unreadable default branch and a missing input fail, and a missing
-# token is a notice, the output outcome=no-token and exit 0. each run records
-# its outputs (outcome, and pull-request when a pull request was opened or
-# updated). the token never reaches an argument or the remote URL. needs bash,
-# Git, awk, join and GNU coreutils.
+# fails, a base name with markdown or shell syntax reaches the body and the commit
+# message only in its sanitized form, an unreadable default branch and a missing
+# input fail, and a missing token is a notice, the output outcome=no-token and
+# exit 0. each run records its outputs (outcome, and pull-request when a pull
+# request was opened or updated). the token never reaches an argument or the
+# remote URL. needs bash, Git, awk and join.
 scripts_dir="$(cd -- "$(dirname "$0")" && pwd)"
 script="$scripts_dir/propose-actions-relock.sh"
 work_dir="$(mktemp -d)"
 trap 'rm -rf -- "$work_dir"' EXIT
 export GITHUB_ACTIONS=true
+# a hosted runner sets these (GITHUB_REF_NAME is `<n>/merge` on a pull request) and
+# the script reads them, so the test starts without them and sets each per call.
+unset GITHUB_REF_NAME GITHUB_REF_TYPE GITHUB_SERVER_URL GITHUB_TOKEN GITHUB_STEP_SUMMARY GH_TOKEN GH_DEFAULT_BRANCH GH_OPEN_PR GH_NEW_PR
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
 
 # fails the test when the command succeeds. a leading `!` would not stop the script under errexit.
@@ -202,6 +206,25 @@ test "$(git --git-dir="$work_dir/origin.git" for-each-ref --format='%(refname:sh
 git --git-dir="$work_dir/origin.git" branch -D "$(git --git-dir="$work_dir/origin.git" for-each-ref --format='%(refname:short)' 'refs/heads/actions-relock-*')" > /dev/null
 git --git-dir="$work_dir/origin.git" branch -D actions-relock > /dev/null
 lockfile_text "$commit_b" > "$downloaded/actions.lock"
+reset_checkout
+
+# a base name with markdown and shell syntax reaches the pull request body and the commit message only in its sanitized form, while the --base argument keeps the raw name.
+hostile='rel`ease$(id)'
+git switch --quiet -c "$hostile"
+GITHUB_REF_NAME=$hostile run_script "$downloaded"
+test "$status" -eq 0
+hostile_branch=$(git --git-dir="$work_dir/origin.git" for-each-ref --format='%(refname:short)' 'refs/heads/actions-relock-*')
+case "$hostile_branch" in
+  actions-relock-rel-ease--id--[0-9]*) ;;
+  *) echo "unexpected proposal branch: $hostile_branch" >&2; exit 1 ;;
+esac
+refute grep -qF -e "$hostile" "$GH_BODY"
+grep -qF -e 'on `rel-ease--id-` at' "$GH_BODY"
+hostile_message=$(git --git-dir="$work_dir/origin.git" log -1 --format=%B "$hostile_branch")
+refute grep -qF -e "$hostile" <<< "$hostile_message"
+grep -qF -e 'on rel-ease--id- at' <<< "$hostile_message"
+grep -qF -e "--base $hostile " "$GH_CALLS"
+git --git-dir="$work_dir/origin.git" branch -D "$hostile_branch" > /dev/null
 reset_checkout
 
 # the default branch is read from the API, not from the run: when it is another branch, main is a base like any other, with its keyed proposal branch.

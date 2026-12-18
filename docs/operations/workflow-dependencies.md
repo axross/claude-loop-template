@@ -10,8 +10,9 @@ Use this procedure when a change adds, removes or updates an action that a
 workflow runs, when the lockfile check fails, when the weekly relock reports
 moved actions or its scheduled run fails, or when you review a change to
 [the lockfile](../../.github/workflows/actions.lock). Contributors with write
-access can run every step except the repository policy, which needs repository
-admin access.
+access can run every step except the repository policy, the
+`ACTIONS_RELOCK_TOKEN` secret and the `ACTIONS_RELOCK_ASSIGNEE` variable, which
+need repository admin access.
 
 ## The rule
 
@@ -182,7 +183,7 @@ verifies upstream.
 A second job in the same workflow, Relock Tests, runs the
 [relock's tests](#test-the-relock) on every change. It tests fixed
 infrastructure, so it runs in the template and in an adapted project alike,
-without the `INIT.md` guard that the merge checks use.
+without the initialization guard that the merge checks use.
 
 It does not catch what the [limits below](#what-is-not-covered) describe. It
 cannot tell a good dependency change from a bad one: that is the reader's job
@@ -218,8 +219,9 @@ the lock tool lock what the composites use. Each job that calls one needs
 The report is one issue per base branch, titled "Workflow actions moved since
 the last relock". A scheduled run reports for the default branch; a run
 dispatched on another branch reports for that branch, in an issue whose title
-starts with the branch name in brackets. A hidden marker line holds the branch,
-so renaming the title does not detach the issue.
+starts with a sanitized form of the branch name in brackets: `release/1.2`
+becomes `[release-1.2]`, cut to 60 characters. A hidden marker line holds the
+branch, so renaming the title does not detach the issue.
 
 - When tags moved, the issue lists each moved action with its upstream compare
   link, and the steps to update: review the relock pull request when the run
@@ -296,7 +298,7 @@ for t in .github/actions/*/test-*.sh; do bash "$t"; done
 node --test .github/actions/*/action.spec.mjs .github/scripts/tests/relock-workflow.test.mjs
 ```
 
-The shell tests need Bash, Git, awk and GNU coreutils. The contract tests need
+The shell tests need Bash, Git, awk and `jq`. The contract tests need
 Node 22. One test asserts that every documentation anchor the scripts link to
 exists as a heading on this page or on the
 [reviewer page](./review-automation.md#configure-the-reviewer), so a renamed

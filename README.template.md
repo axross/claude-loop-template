@@ -137,7 +137,7 @@ tests cover versus e2e, and which checks gate a merge. -->
 | E2E tests | `{{E2E_TEST_CMD}}` <!-- INIT:OPTIONAL key=E2E_TESTS — delete this row if the project has no e2e suite. --> |
 | Review workflow check | `node --test .github/scripts/tests/review-workflow.test.mjs` (Node 22, Bash, Git and jq) |
 | Workflow lockfile | `gh actions-lock --verify` (needs the pinned extension; [install and maintain it](./docs/operations/workflow-dependencies.md)) |
-| Relock shell tests | `for t in .github/actions/*/test-*.sh; do bash "$t"; done` (Bash, Git, awk and GNU coreutils) |
+| Relock shell tests | `for t in .github/actions/*/test-*.sh; do bash "$t"; done` (Bash, Git, awk and `jq`) |
 | Relock contract tests | `node --test .github/actions/*/action.spec.mjs .github/scripts/tests/relock-workflow.test.mjs` (Node 22) |
 
 This table is the authoritative list of the project's commands, for human
@@ -193,7 +193,7 @@ set up the relock report.
 - The report is an issue, so Issues must be enabled. When an organization owns
   the repository, set the repository variable `ACTIONS_RELOCK_ASSIGNEE` to the
   login that should receive it; without it the issue goes to the repository
-  owner, which an organization cannot be assigned.
+  owner, and an organization owner cannot be assigned.
 - GitHub can delay or drop a scheduled run, and it disables schedules in a
   public repository after 60 days without activity. A failed relock opens no
   issue: the failed scheduled run is the signal.

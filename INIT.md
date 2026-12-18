@@ -41,7 +41,7 @@ working setup for one concrete project.
 > CI reviewer, and the `github-operation` skill) are
 > **fixed infrastructure** — as are the workflow lockfile, its check and the
 > weekly relock (`actions.lock`, `actions-lock-check.yaml`, `actions-relock.yaml`
-> and the composite actions under `.github/actions/`) — — INIT *configures and adapts* them but **never asks
+> and the composite actions under `.github/actions/`) — INIT *configures and adapts* them but **never asks
 > whether to keep them, and never deletes them.** The installed core skills are
 > the cross-project set and all stay; what Step 1 and Step 4 resolve is which
 > *additional*, stack-specific skills to install beside them.

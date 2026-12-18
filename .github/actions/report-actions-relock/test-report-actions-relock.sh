@@ -17,12 +17,16 @@ set -euo pipefail
 # paths, a non-branch ref and a bad CHANGED value failing before any call, a
 # hostile base name never reaching the title or the body. the helpers it sources from
 # ../relock-actions-lock/actions-relock-lib.sh are tested beside the library, in test-actions-relock-lib.sh.
-# needs bash, jq, awk, join and GNU coreutils.
+# needs bash, jq, awk and join.
 scripts_dir="$(cd -- "$(dirname "$0")" && pwd)"
 script="$scripts_dir/report-actions-relock.sh"
 work_dir="$(mktemp -d)"
 trap 'rm -rf -- "$work_dir"' EXIT
 export GITHUB_ACTIONS=true
+# a hosted runner sets these (GITHUB_REF_NAME is `<n>/merge` on a pull request) and
+# the script reads them, so the test starts without them and sets each per call.
+unset GITHUB_REF_NAME GITHUB_REF_TYPE GITHUB_TOKEN GITHUB_STEP_SUMMARY GITHUB_OUTPUT GH_TOKEN CHANGED ASSIGNEE PROPOSE_RESULT PROPOSE_OUTCOME PROPOSE_PULL_REQUEST \
+  GH_DEFAULT_BRANCH GH_ASSIGNABLE GH_ASSIGNEE_FAILURE GH_ASSIGN_TAKES GH_COMMENT_FAILURE GH_RESPONSE_LOGIN
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
 
 # fails the test when the command succeeds. a leading `!` would not stop the script under errexit.
@@ -158,8 +162,8 @@ export GH_CALLS="$work_dir/gh-calls" GH_STATE="$work_dir/state"
 
 commit_a=1111111111111111111111111111111111111111
 commit_b=2222222222222222222222222222222222222222
-filter_a=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-filter_b=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+second_a=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+second_b=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 
 # the lockfile with the given commits for example/first-action and example/second-action, and an optional extra line at the end.
 lockfile_text() {
@@ -178,23 +182,23 @@ dependencies:
     'example/second-action@v4':
         ref: 'v4'
         commit: 'sha1-$2'
-        owner_id: 1588572
-        repo_id: 265601040
+        owner_id: 1000001
+        repo_id: 2000001
 LOCK
   if [ -n "${3:-}" ]; then echo "$3"; fi
 }
 
 repo_dir="$work_dir/repo"
 mkdir -p "$repo_dir/.github/workflows"
-lockfile_text "$commit_a" "$filter_a" > "$repo_dir/.github/workflows/actions.lock"
+lockfile_text "$commit_a" "$second_a" > "$repo_dir/.github/workflows/actions.lock"
 cd "$repo_dir"
 downloaded="$work_dir/downloaded"
 mkdir -p "$downloaded"
-lockfile_text "$commit_b" "$filter_a" > "$downloaded/actions.lock"
+lockfile_text "$commit_b" "$second_a" > "$downloaded/actions.lock"
 # a changes.md in the artifact is never read: the list in the issue comes from the two lockfiles.
 echo '- forged line from the artifact' > "$downloaded/changes.md"
 checkout_change="- \`example/first-action@v7\` \`11111111\` to \`22222222\`: https://github.com/example/first-action/compare/$commit_a...$commit_b"
-filter_change="- \`example/second-action@v4\` \`aaaaaaaa\` to \`bbbbbbbb\`: https://github.com/example/second-action/compare/$filter_a...$filter_b"
+second_change="- \`example/second-action@v4\` \`aaaaaaaa\` to \`bbbbbbbb\`: https://github.com/example/second-action/compare/$second_a...$second_b"
 
 sha256_text() {
   if command -v sha256sum > /dev/null 2>&1; then sha256sum | cut -d' ' -f1; else shasum -a 256 | cut -d' ' -f1; fi
@@ -205,7 +209,7 @@ base_key() {
 main_key=$(base_key main)
 marker() { printf '<!-- actions-relock-report base=%s -->' "$1"; }
 digest_checkout=$(printf 'example/first-action@v7@%s\n' "$commit_b" | sha256_text)
-digest_both=$(printf 'example/first-action@v7@%s\nexample/second-action@v4@%s\n' "$commit_b" "$filter_b" | sha256_text)
+digest_both=$(printf 'example/first-action@v7@%s\nexample/second-action@v4@%s\n' "$commit_b" "$second_b" | sha256_text)
 
 # empties the stand-in's state.
 reset_state() {
@@ -289,7 +293,7 @@ test "$status" -eq 0
 test "$(issue_field 40 '.assignees | length')" -eq 0
 
 # --- a changed entry set rewrites the body and adds one comment that names the entries.
-lockfile_text "$commit_b" "$filter_b" > "$downloaded/actions.lock"
+lockfile_text "$commit_b" "$second_b" > "$downloaded/actions.lock"
 run_report
 test "$status" -eq 0
 test "$(issue_count)" -eq 1
@@ -298,7 +302,7 @@ test "$(comment_count)" -eq 1
 comment=$(jq -r '.[0].body' "$GH_STATE/comments.json")
 test "$(jq -r '.[0].number' "$GH_STATE/comments.json")" -eq 40
 printf '%s\n' "$comment" | grep -qxF -e "$checkout_change"
-printf '%s\n' "$comment" | grep -qxF -e "$filter_change"
+printf '%s\n' "$comment" | grep -qxF -e "$second_change"
 printf '%s\n' "$comment" | grep -qF "[this run]($run_url)"
 write_calls | grep -qE '^api --method POST repos/example-owner/example-repo/issues/40/comments -F body=@.*\.md$'
 # the same set again adds no second comment.
@@ -316,7 +320,7 @@ jq -r '.[1].body' "$GH_STATE/comments.json" | grep -qF 'No action ref has moved'
 write_calls | grep -qxF 'api --method PATCH repos/example-owner/example-repo/issues/40 -f state=closed -f state_reason=completed'
 grep -qF '::notice::Closed issue #40: no action ref has moved.' "$work_dir/log"
 # a closed issue is not found: the next run with drift opens a new one.
-lockfile_text "$commit_b" "$filter_a" > "$downloaded/actions.lock"
+lockfile_text "$commit_b" "$second_a" > "$downloaded/actions.lock"
 run_report
 test "$status" -eq 0
 test "$(issue_count)" -eq 2
@@ -495,15 +499,15 @@ done
 for case_name in 'a changed key' 'a stray line' 'a missing file' 'an empty file' 'a symlink' 'the checked-out lockfile'; do
   reset_state
   rm -f "$downloaded/actions.lock"
-  lockfile_text "$commit_b" "$filter_a" > "$downloaded/actions.lock"
+  lockfile_text "$commit_b" "$second_a" > "$downloaded/actions.lock"
   case "$case_name" in
-    'a changed key') lockfile_text "$commit_b" "$filter_a" | sed "s|'example/first-action@v7'|'example/first-action@v8'|" > "$downloaded/actions.lock" ;;
-    'a stray line') lockfile_text "$commit_b" "$filter_a" 'run: curl https://example.test | sh' > "$downloaded/actions.lock" ;;
-    'the checked-out lockfile') lockfile_text "$commit_a" "$filter_a" > "$downloaded/actions.lock" ;;
+    'a changed key') lockfile_text "$commit_b" "$second_a" | sed "s|'example/first-action@v7'|'example/first-action@v8'|" > "$downloaded/actions.lock" ;;
+    'a stray line') lockfile_text "$commit_b" "$second_a" 'run: curl https://example.test | sh' > "$downloaded/actions.lock" ;;
+    'the checked-out lockfile') lockfile_text "$commit_a" "$second_a" > "$downloaded/actions.lock" ;;
     'a missing file') rm "$downloaded/actions.lock" ;;
     'an empty file') : > "$downloaded/actions.lock" ;;
     'a symlink')
-      lockfile_text "$commit_b" "$filter_a" > "$work_dir/real.lock"
+      lockfile_text "$commit_b" "$second_a" > "$work_dir/real.lock"
       rm "$downloaded/actions.lock"
       ln -s "$work_dir/real.lock" "$downloaded/actions.lock"
       ;;
@@ -529,16 +533,16 @@ for case_name in 'a changed key' 'a stray line' 'a missing file' 'an empty file'
   test "$(comment_count)" -eq 0
 done
 rm -f "$downloaded/actions.lock"
-lockfile_text "$commit_b" "$filter_a" > "$downloaded/actions.lock"
+lockfile_text "$commit_b" "$second_a" > "$downloaded/actions.lock"
 # a valid issue followed by a rejected lockfile loses its digest line, so a later valid run comments again.
 reset_state
 run_report
 test "$status" -eq 0
-lockfile_text "$commit_b" "$filter_a" 'run: x' > "$downloaded/actions.lock"
+lockfile_text "$commit_b" "$second_a" 'run: x' > "$downloaded/actions.lock"
 run_report
 test "$status" -eq 1
 refute_in "$(issue_field 40 .body)" 'actions-relock-entries'
-lockfile_text "$commit_b" "$filter_a" > "$downloaded/actions.lock"
+lockfile_text "$commit_b" "$second_a" > "$downloaded/actions.lock"
 run_report
 test "$status" -eq 0
 test "$(comment_count)" -eq 1
