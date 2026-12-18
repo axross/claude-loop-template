@@ -59,7 +59,7 @@ jobs:
           fi
       - name: Setup Node # ← replace with the project's toolchain setup
         if: steps.adapted.outputs.run == 'true'
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
           cache: npm
