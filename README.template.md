@@ -158,7 +158,7 @@ Confirm the default branch in `.github/workflows/actions-lock-check.yaml`.
 need no edit. INIT Step 7 regenerates `.github/workflows/actions.lock` later;
 delete this comment with the others. -->
 
-Every workflow names its actions by a major tag, and
+Every workflow names its third-party actions by a major tag, and
 [`.github/workflows/actions.lock`](./.github/workflows/actions.lock) records
 the commit behind each one. Only `gh actions-lock` writes the file. The
 [Actions Lock Check](./.github/workflows/actions-lock-check.yaml) fails a

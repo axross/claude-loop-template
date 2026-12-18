@@ -556,7 +556,7 @@ Then configure the two fixed pieces:
   `actions.lock`** — fixed infrastructure that INIT keeps. Adapt the default
   branch in the check workflow's push trigger, as for
   `review-workflow-check.yaml`; the relock workflow names no branch, because a
-  scheduled run starts on the default branch. The workflows name their actions by major tag and
+  scheduled run starts on the default branch. The workflows name their third-party actions by major tag and
   the lockfile fixes the commit behind each one; Step 7 regenerates it after the
   last workflow change. Tell the adopter, and put in the project's README:
   - the maintainer sets the "Require lockfile" Actions policy; a repository
@@ -880,7 +880,7 @@ human authorization, and an agent never grants it to itself.
   ```
 
   Commit the lockfile with the workflow changes. Check that `--verify` exits 0
-  with no warnings and that every `uses:` is still a major tag.
+  with no warnings and that every third-party `uses:` is still a major tag.
 
 ### Completion checklist
 

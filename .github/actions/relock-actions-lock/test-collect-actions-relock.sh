@@ -8,8 +8,8 @@ set -euo pipefail
 # cannot be read, and --compare of a lockfile that moved commits only and of
 # lockfiles that differ by more, or that move a SHA-keyed entry to another
 # commit, or that are missing, empty or a symlink, and the pairs file of changed
-# entries that --compare writes on request. needs bash, Git, awk, join and GNU
-# coreutils.
+# entries that --compare writes on request. needs bash, Git, awk and the
+# standard join, sort, cksum and cut utilities.
 scripts_dir="$(cd -- "$(dirname "$0")" && pwd)"
 script="$scripts_dir/collect-actions-relock.sh"
 work_dir="$(mktemp -d)"

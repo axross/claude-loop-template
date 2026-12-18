@@ -16,12 +16,15 @@ need repository admin access.
 
 ## The rule
 
-- Every workflow names each action by its **major tag**, such as
+- Every workflow names each third-party action by its **major tag**, such as
   `actions/checkout@v7`. The one exception is the lock tool's own verify
   action, whose documented tag is `verify/v0.5.1`. No action reference uses a
   commit SHA or a `./` path. Major tags let a relock advance a commit without a
   workflow edit for every release; the cost is that a locked commit rewound
   within its tag goes unnoticed (see [What is not covered](#what-is-not-covered)).
+- A workflow calls this repository's own composite actions through `$/`, never
+  `./`. A `$/` reference runs at the workflow's own commit, so it needs no
+  lockfile entry; see [the weekly relock](#the-weekly-relock).
 - One lockfile, `.github/workflows/actions.lock`, records the commit behind each
   reference, including the actions that a composite action uses. A workflow run
   uses the recorded commit even after the tag moves upstream.
@@ -76,7 +79,7 @@ Run every command below from the repository root.
    ```
 
 A reference changed without relocking fails the [check](#the-check-workflow).
-The runner also rejects a reference that a locked workflow does not list, so the
+GitHub also rejects a reference that a locked workflow does not list, so the
 changed workflow's own run ends as `startup_failure` with no jobs and no log,
 not only the check. If the workflow you changed is the check itself, nothing
 reports the cause: run `gh actions-lock --verify` locally.
@@ -220,8 +223,8 @@ The report is one issue per base branch, titled "Workflow actions moved since
 the last relock". A scheduled run reports for the default branch; a run
 dispatched on another branch reports for that branch, in an issue whose title
 starts with a sanitized form of the branch name in brackets: `release/1.2`
-becomes `[release-1.2]`, cut to 60 characters. A hidden marker line holds the
-branch, so renaming the title does not detach the issue.
+becomes `[release-1.2]`, cut to 60 characters. A hidden marker line holds a key
+of the branch, so renaming the title does not detach the issue.
 
 - When tags moved, the issue lists each moved action with its upstream compare
   link, and the steps to update: review the relock pull request when the run
@@ -251,7 +254,8 @@ relocked lockfile merges.
 
 When the relock step itself fails, for example because a locked commit was
 force-pushed out of its repository, no issue is opened. The failed scheduled run
-is the signal, and GitHub notifies the person who last changed the schedule.
+is the signal, and GitHub notifies the person who last changed the schedule, if their
+notification settings allow it.
 Open the run's log, then follow
 [the recovery steps](#recover-a-locked-commit-that-is-no-longer-reachable).
 
@@ -269,10 +273,11 @@ workflow files. The token is optional. Without it the propose step succeeds,
 writes nothing and logs a notice, and the issue gives the manual steps. To
 opt in, a maintainer creates the repository secret `ACTIONS_RELOCK_TOKEN`:
 
-- Use a fine-grained personal access token limited to this repository, with Contents, Pull requests and Workflows
-  write access. Workflows write is what allows a push that changes
-  `.github/workflows/actions.lock`. A classic token needs the `repo` and
-  `workflow` scopes. A GitHub App installation token expires after an hour, so
+- Use a fine-grained personal access token limited to this repository, with
+  Contents, Pull requests and Workflows write access. Workflows write is what allows a push that changes
+  `.github/workflows/actions.lock`. A classic token, which would need the `repo`
+  and `workflow` scopes, cannot be limited to this repository, so do not use
+  one. A personal access token expires; rotate it before it does. A GitHub App installation token expires after an hour, so
   it works as this secret only if automation you own refreshes it.
 - The pull request comes from the token's owner, not from the workflow token,
   so the project's checks run on it.

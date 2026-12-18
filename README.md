@@ -66,7 +66,7 @@ for the setup and verification commands.
 
 ### The workflows' actions are locked
 
-Every workflow names its actions by a major tag, and
+Every workflow names its third-party actions by a major tag, and
 [`actions.lock`](./.github/workflows/actions.lock) records the commit behind
 each one, so CI runs the code a reviewer saw in the diff. Only the lock tool
 writes the file, and the [Actions Lock Check](./.github/workflows/actions-lock-check.yaml)

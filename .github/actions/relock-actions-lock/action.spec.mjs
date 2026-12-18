@@ -104,7 +104,7 @@ describe(NAME, () => {
     assert.deepEqual(Object.keys(collect.env ?? {}).sort(), listEnv(COLLECT_SCRIPT).sort());
   });
 
-  it('calls no local action through $/, which needs a newer runner inside an action manifest', () => {
+  it('keeps the manifest free of $/, as the operations page documents', () => {
     assert.ok(!text.includes('$/'), 'the composite uses $/');
   });
 

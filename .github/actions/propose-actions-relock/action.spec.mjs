@@ -106,7 +106,7 @@ describe(NAME, () => {
     assert.match(readFileSync(join(ROOT, PROPOSE_SCRIPT), 'utf8'), /^default_proposal_branch=actions-relock$/m);
   });
 
-  it('calls no local action through $/, which needs a newer runner inside an action manifest', () => {
+  it('keeps the manifest free of $/, as the operations page documents', () => {
     assert.ok(!text.includes('$/'), 'the composite uses $/');
   });
 
